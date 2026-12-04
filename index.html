@@ -14,12 +14,12 @@
 <meta property="og:url" content="https://www.crusadersvolleyballclub.org/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: proud, welcoming, a little gritty: a small-town club with a big first
    IDEA: a team banner hung in a school gym
    PICTURE: the club's own action photo, framed beside the headline
-   COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial (club-supplied) + Anton
+   COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial headings, Anton buttons and nav, Montserrat body
    LAYOUT: black nav, red hero, black facts strip, white bands, photo gallery */
 @font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#141416,#f2f2f4);--mute:light-dark(#55565c,#a9aab2);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#111113;--gold:#ffffff}
@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Anton,system-ui,sans-serif;letter-spacing:.02em;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Montserrat,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .in{max-width:1140px;margin:0 auto}
@@ -39,9 +39,9 @@ p{margin:0 0 14px;max-width:66ch}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--red2);color:#fff}
 nav .in{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.logo{font:400 22px BPimperial,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo{font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
 nav .links{display:flex;gap:16px;flex-wrap:wrap}
-nav .links a{text-transform:uppercase;letter-spacing:.06em;text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
+nav .links a{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;font-size:16px;opacity:.9}
 nav .links a:hover{opacity:1;text-decoration:underline}
 @media(max-width:600px){nav .links{display:none}}
 /* hero */
@@ -51,7 +51,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .hero h1{font-size:clamp(44px,7vw,84px);line-height:1.02}
 .hero p{font-size:19px;margin:18px 0 26px;color:#ffe9ec}
 .cta{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:clamp(36px,6vw,80px)}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none;text-transform:uppercase;letter-spacing:.05em}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:17px;text-decoration:none;text-transform:uppercase;letter-spacing:.06em}
 .btn.main{background:#fff;color:var(--red2)}
 .btn.ghost{border:2px solid #ffffffaa;color:#fff}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -96,10 +96,10 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .cform .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:560px){.cform .row{grid-template-columns:1fr}}
 .cform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#3a3a40}
-.cform input,.cform select,.cform textarea{font:16px Anton,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+.cform input,.cform select,.cform textarea{font:16px Montserrat,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
 .cform textarea{resize:vertical}
 .cform input:focus,.cform select:focus,.cform textarea:focus{outline:3px solid #cd0b3f55;border-color:#cd0b3f}
-.cform .btn{justify-self:start;border:0;cursor:pointer;font:600 16px Anton,sans-serif}
+.cform .btn{justify-self:start;border:0;cursor:pointer}
 .cf-status{margin:0;font-size:15px;color:#3a3a40;min-height:1.2em}
 .cf-status.ok{color:#0f7a3d}.cf-status.err{color:#b00020}
 .hp{position:absolute;left:-9999px}
@@ -133,7 +133,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:start}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
 .quote{background:var(--soft);border-radius:16px;padding:26px;font:400 24px/1.25 BPimperial,Impact,sans-serif}
-.quote small{display:block;margin-top:10px;font:400 15px Anton,sans-serif;color:var(--mute)}
+.quote small{display:block;margin-top:10px;font:400 15px Montserrat,sans-serif;color:var(--mute)}
 .soft{background:var(--soft)}
 .values{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .values li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
