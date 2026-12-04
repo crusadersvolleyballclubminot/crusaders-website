@@ -22,7 +22,7 @@
    COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial headings, Anton buttons and nav, Montserrat body
    LAYOUT: black nav, red hero, black facts strip, white bands, photo gallery */
 @font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#141416,#f2f2f4);--mute:light-dark(#55565c,#a9aab2);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#111113;--gold:#ffffff}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#000000,#ffffff);--mute:var(--ink);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#000000;--gold:#ffffff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -49,7 +49,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
 .kicker{font-weight:600;color:var(--gold);margin-bottom:10px}
 .hero h1{font-size:clamp(44px,7vw,84px);line-height:1.02}
-.hero p{font-size:19px;margin:18px 0 26px;color:#ffe9ec}
+.hero p{font-size:19px;margin:18px 0 26px;color:#fff}
 .cta{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:clamp(36px,6vw,80px)}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:17px;text-decoration:none;text-transform:uppercase;letter-spacing:.06em}
 .btn.main{background:#fff;color:var(--red2)}
@@ -57,7 +57,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hero .in{align-items:center}
 .art{position:relative;margin-bottom:clamp(36px,6vw,80px)}
-.kicker{color:#ffd9e2}
+.kicker{color:#fff}
 @media(max-width:760px){.hero .in{grid-template-columns:1fr}.art{order:-1;max-width:420px;margin:0 0 8px 18px}.cta{padding-bottom:40px}}
 .nav-logo{width:32px;height:32px;border-radius:50%;object-fit:cover}
 
@@ -92,16 +92,16 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sponsors{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
 .sponsors img{height:110px;width:auto;border-radius:12px;border:1px solid var(--line);display:block}
-.cform{background:#fff;color:#141416;border-radius:18px;padding:clamp(18px,4vw,30px);max-width:620px;margin:22px auto 6px;text-align:left;display:grid;gap:14px;box-shadow:0 18px 40px #00000033}
+.cform{background:#fff;color:#000;border-radius:18px;padding:clamp(18px,4vw,30px);max-width:620px;margin:22px auto 6px;text-align:left;display:grid;gap:14px;box-shadow:0 18px 40px #00000033}
 .cform .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:560px){.cform .row{grid-template-columns:1fr}}
-.cform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#3a3a40}
-.cform input,.cform select,.cform textarea{font:16px Montserrat,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+.cform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#000}
+.cform input,.cform select,.cform textarea{font:16px Montserrat,sans-serif;color:#000;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
 .cform textarea{resize:vertical}
 .cform input:focus,.cform select:focus,.cform textarea:focus{outline:3px solid #cd0b3f55;border-color:#cd0b3f}
 .cform .btn{justify-self:start;border:0;cursor:pointer}
-.cf-status{margin:0;font-size:15px;color:#3a3a40;min-height:1.2em}
-.cf-status.ok{color:#0f7a3d}.cf-status.err{color:#b00020}
+.cf-status{margin:0;font-size:15px;color:#000;min-height:1.2em}
+.cf-status.ok{color:#000}.cf-status.err{color:#cd0b3f}
 .hp{position:absolute;left:-9999px}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,24vw,300px);grid-auto-flow:dense;gap:12px;margin-top:22px}
 .gallery img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
@@ -127,7 +127,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .facts{background:var(--red2);color:#fff;padding:18px max(5vw,16px)}
 .facts .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .facts b{display:block;font:400 26px BPimperial,Impact,sans-serif;color:var(--gold)}
-.facts span{font-size:15px;color:#ffdfe4}
+.facts span{font-size:15px;color:#fff}
 @media(max-width:520px){.facts .in{grid-template-columns:1fr}}
 /* layouts */
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:start}
@@ -152,7 +152,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .tier h3{font-size:20px;margin:2px 0 8px}
 .tier p{font-size:15px;color:var(--mute);margin:0}
 .contact{background:var(--red);color:#fff;text-align:center}
-.contact p{margin-inline:auto;color:#ffe9ec}
+.contact p{margin-inline:auto;color:#fff}
 .contact .cta{justify-content:center;padding:6px 0 0}
 footer{padding:26px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
