@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crusaders Volleyball Club</title>
+<meta name="description" content="Crusaders Volleyball Club: North Dakota's first boys' volleyball club, based in Minot. No experience needed.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crusaders Volleyball Club | Make history.">
+<meta property="og:description" content="North Dakota's first boys' volleyball club, based in Minot. No experience needed.">
+<meta property="og:image" content="https://www.crusadersvolleyballclub.org/img/share.jpg">
+<meta property="og:url" content="https://www.crusadersvolleyballclub.org/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proud, welcoming, a little gritty: a small-town club with a big first
+   IDEA: a team banner hung in a school gym
+   PICTURE: the club's own action photo, framed beside the headline
+   COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial (club-supplied) + Barlow
+   LAYOUT: black nav, red hero, black facts strip, white bands, photo gallery */
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#141416,#f2f2f4);--mute:light-dark(#55565c,#a9aab2);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#111113;--gold:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.in{max-width:1140px;margin:0 auto}
+h1,h2,h3{font-family:BPimperial,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:14px}
+h3{font-size:24px}
+p{margin:0 0 14px;max-width:66ch}
+.todo{background:light-dark(#fff3c4,#4a3b0a);color:light-dark(#5a4500,#ffe28a);padding:1px 6px;border-radius:4px;font-size:.92em;white-space:nowrap}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--red2);color:#fff}
+nav .in{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{font:400 22px BPimperial,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+nav .links{display:flex;gap:16px;flex-wrap:wrap}
+nav .links a{text-transform:uppercase;letter-spacing:.06em;text-decoration:none;font-weight:600;font-size:15px;opacity:.9}
+nav .links a:hover{opacity:1;text-decoration:underline}
+@media(max-width:600px){nav .links{display:none}}
+/* hero */
+.hero{background:var(--red);color:#fff;padding:clamp(36px,6vw,80px) max(5vw,16px) 0;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.kicker{font-weight:600;color:var(--gold);margin-bottom:10px}
+.hero h1{font-size:clamp(44px,7vw,84px);line-height:1.02}
+.hero p{font-size:19px;margin:18px 0 26px;color:#ffe9ec}
+.cta{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:clamp(36px,6vw,80px)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn.main{background:#fff;color:var(--red2)}
+.btn.ghost{border:2px solid #ffffffaa;color:#fff}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hero .in{align-items:center}
+.art{position:relative;margin-bottom:clamp(36px,6vw,80px)}
+.art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%;border-radius:18px;box-shadow:0 24px 50px #00000055;border:4px solid #fff}
+.art .badge{position:absolute;left:-18px;bottom:-18px;width:96px;height:96px;border-radius:50%;border:4px solid #fff;overflow:hidden;box-shadow:0 10px 24px #00000055}
+.art .badge img{aspect-ratio:1;border:0;border-radius:0;box-shadow:none}
+.kicker{color:#ffd9e2}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}.art{order:-1;max-width:420px;margin:0 0 8px 18px}.cta{padding-bottom:40px}}
+.nav-logo{width:32px;height:32px;border-radius:50%;object-fit:cover}
+
+.coaches{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,300px));gap:18px;margin-top:22px}
+.coach{padding:0;overflow:hidden}
+.coach img,.coach .ph{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;background:var(--soft)}
+.coach h3,.coach p{padding:0 18px}
+.coach h3{margin:16px 0 2px}
+.coach .role{color:var(--red);font-weight:600;margin:0 0 6px}
+.coach p:last-child{padding-bottom:18px}
+.reach{font-size:19px;font-weight:600;color:#fff;overflow-wrap:anywhere;margin-top:16px}
+.social{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.btn.shop{background:var(--red);color:#fff}
+.merch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.merch img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;display:block}
+.partner{display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(24px,5vw,48px);min-height:200px}
+.partner img{width:100%;max-width:360px;height:auto;display:block}
+.press{border-block:1px solid var(--line);padding:22px max(5vw,16px)}
+.press .in{display:flex;align-items:center;gap:20px 32px;flex-wrap:wrap}
+.press-label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.press-list{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center}
+.press-item{text-decoration:none;display:flex;flex-direction:column;opacity:.85}
+.press-item:hover{opacity:1}
+.press-name{font:700 21px/1.1 Georgia,"Times New Roman",serif;color:var(--ink)}
+.press-head{font-size:13px;color:var(--mute)}
+.press-item img{height:34px;width:auto;display:block}
+.keys-title{margin-top:34px}
+.keys{counter-reset:k;list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.keys li{counter-increment:k;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
+.keys li::before{content:counter(k);flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font:400 18px BPimperial,Impact,sans-serif}
+.soft .card{background:var(--bg)}
+.press-item img{height:44px;width:auto;margin-bottom:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sponsors{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.sponsors img{height:110px;width:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.cform{background:#fff;color:#141416;border-radius:18px;padding:clamp(18px,4vw,30px);max-width:620px;margin:22px auto 6px;text-align:left;display:grid;gap:14px;box-shadow:0 18px 40px #00000033}
+.cform .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.cform .row{grid-template-columns:1fr}}
+.cform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#3a3a40}
+.cform input,.cform select,.cform textarea{font:16px Barlow,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+.cform textarea{resize:vertical}
+.cform input:focus,.cform select:focus,.cform textarea:focus{outline:3px solid #cd0b3f55;border-color:#cd0b3f}
+.cform .btn{justify-self:start;border:0;cursor:pointer;font:600 16px Barlow,sans-serif}
+.cf-status{margin:0;font-size:15px;color:#3a3a40;min-height:1.2em}
+.cf-status.ok{color:#0f7a3d}.cf-status.err{color:#b00020}
+.hp{position:absolute;left:-9999px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,24vw,300px);grid-auto-flow:dense;gap:12px;margin-top:22px}
+.gallery img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.gallery .tall{grid-row:span 2}
+.gallery .wide{grid-column:span 2;object-position:50% 40%}
+@media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(130px,42vw,240px)}}
+.credit{font-size:13px;color:var(--mute);margin-top:10px}
+/* facts strip */
+.facts{background:var(--red2);color:#fff;padding:18px max(5vw,16px)}
+.facts .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.facts b{display:block;font:400 26px BPimperial,Impact,sans-serif;color:var(--gold)}
+.facts span{font-size:15px;color:#ffdfe4}
+@media(max-width:520px){.facts .in{grid-template-columns:1fr}}
+/* layouts */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.quote{background:var(--soft);border-radius:16px;padding:26px;font:400 24px/1.25 BPimperial,Impact,sans-serif}
+.quote small{display:block;margin-top:10px;font:400 15px Barlow,sans-serif;color:var(--mute)}
+.soft{background:var(--soft)}
+.values{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.values li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.values b{display:block;font:400 22px BPimperial,Impact,sans-serif;color:var(--red);margin-bottom:4px}
+.values span{font-size:16px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin-bottom:8px}
+.card p{font-size:16px;color:var(--mute);margin:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font:400 22px BPimperial,Impact,sans-serif}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.tier{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tier b{font:400 30px BPimperial,Impact,sans-serif;color:var(--red);display:block}
+.tier h3{font-size:20px;margin:2px 0 8px}
+.tier p{font-size:15px;color:var(--mute);margin:0}
+.contact{background:var(--red);color:#fff;text-align:center}
+.contact p{margin-inline:auto;color:#ffe9ec}
+.contact .cta{justify-content:center;padding:6px 0 0}
+footer{padding:26px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="#top"><img class="nav-logo" src="img/logo.jpg" alt="">Crusaders Volleyball</a>
+  <div class="links"><a href="#about">About</a><a href="#values">Our values</a><a href="#photos">Photos</a><a href="#play">Play</a><a href="#coaches">Staff</a><a href="#merch">Merch</a><a href="#sponsor">Sponsor</a><a href="#contact">Contact</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="in">
+  <div>
+    <div class="kicker">Boys' volleyball · Minot, North Dakota</div>
+    <h1>North Dakota's first boys' volleyball club</h1>
+    <p>The Crusaders give boys in grades 6–12 in Minot a place to learn the game, compete against teams across the region, and grow into men of character. No experience needed.</p>
+    <div class="cta"><a class="btn main" href="#play">Come play with us</a><a class="btn ghost" href="#sponsor">Support the club</a></div>
+  </div>
+  <div class="art">
+    <img src="img/serve.jpg" alt="A Crusaders player in a red Crusaders jersey tosses the ball to serve">
+    <div class="badge"><img src="img/logo.jpg" alt="Crusaders Volleyball logo"></div>
+  </div>
+</div></header>
+
+<section class="facts"><div class="in">
+  <div><b>2024</b><span>Founded in Minot</span></div>
+  <div><b>Grades 6–12</b><span>Boys, all skill levels</span></div>
+  <div><b>Nonprofit</b><span>Registered in North Dakota</span></div>
+</div></section>
+
+<section class="band" id="about"><div class="in two">
+  <div>
+    <h2>Built from the ground up</h2>
+    <p>The Crusaders started in 2024 as the idea of Chuchu Ugobi, then a senior at Our Redeemer's Christian School. With no boys' volleyball in North Dakota schools, he built a team from scratch: finding players, coaches, gyms and games.</p>
+    <p>That first season, the Crusaders played the Jamestown Pioneers in what we believe was the first official boys' volleyball game in North Dakota. Since then the club has traveled to tournaments in Canada and keeps growing.</p>
+    <p>We are an independent, faith-based nonprofit club, separate from any one school, and open to boys from across Minot and the surrounding area. Boys of every background and faith are welcome. Our mission is to blaze a new path for boys' volleyball and develop athletes who excel on the court, impact their community and succeed in life.</p>
+  </div>
+  <div class="quote">"Character is as important as skill in our club."<small>Chuchu Ugobi, founder and director</small></div>
+</div></section>
+
+<section class="press" aria-label="As seen on"><div class="in">
+  <span class="press-label">As seen on</span>
+  <div class="press-list">
+    <a class="press-item" href="https://www.minotdailynews.com/news/local-news/2024/06/student-led-mens-volleyball-team-plays-debut-season"><span class="press-name">Minot Daily News</span><span class="press-head">Student-led men's volleyball team plays debut season</span></a>
+    <a class="press-item" href="https://www.kxnet.com/national-sports/local-sports/minot-welcomes-in-first-ever-boys-volleyball-club/"><img src="img/press-kx.png" alt="KX News"><span class="press-name sr">KX News</span><span class="press-head">Minot welcomes in first-ever boys volleyball club</span></a>
+    <a class="press-item" href="https://www.valleynewslive.com/video/2024/11/19/north-dakota-today-crusaders-volleyball/"><span class="press-name">Valley News Live</span><span class="press-head">North Dakota Today: Crusaders Volleyball</span></a>
+  </div>
+</div></section>
+
+<section class="band soft" id="values"><div class="in">
+  <h2>Our values</h2>
+  <p>No politics. No cliques. Every player and coach is held to the same standard, no matter how talented. Character and conduct are evaluated before any player or staff member joins the club.</p>
+  <ul class="values">
+    <li><b>Respect</b><span>Treat teammates, coaches, opponents, officials and families well, win or lose.</span></li>
+    <li><b>Integrity</b><span>Be honest and do the right thing, even when no one is watching.</span></li>
+    <li><b>Discipline</b><span>Show up on time, work hard and stay coachable.</span></li>
+    <li><b>Encouragement</b><span>Build each other up. No cliques, no tearing down.</span></li>
+    <li><b>Service</b><span>Use what we have to help others, in Minot and beyond.</span></li>
+  </ul>
+  <h3 class="keys-title">The 7 Keys to Success</h3>
+  <ol class="keys">
+    <li>Never give up on the play.</li>
+    <li>Communicate.</li>
+    <li>Build your teammates up.</li>
+    <li>Always look to improve.</li>
+    <li>No complaining or excuses.</li>
+    <li>Bring your best effort.</li>
+    <li>Enjoy yourself!</li>
+  </ol>
+</div></section>
+
+<section class="band" id="photos"><div class="in">
+  <h2>On the court</h2>
+  <p>Our boys compete against club teams across the region, including tournaments in Manitoba.</p>
+  <div class="gallery">
+    <img class="tall" src="img/spike.jpg" alt="A Crusaders player attacking at the net">
+    <img src="img/set.jpg" alt="A Crusaders player setting the ball at the net">
+    <img src="img/rhein-bw.jpg" alt="Black and white photo of Crusaders #10 looking over his shoulder on court">
+    <img class="wide" src="img/celebrate.jpg" alt="Crusaders players celebrating a point together during a tournament in Canada">
+    <img class="wide" src="img/huddle.jpg" alt="Coach Mark Amano talking strategy with Crusaders players during a timeout">
+    <img class="tall" src="img/player34.jpg" alt="Crusaders #34 smiling and pointing to his jersey">
+    <img src="img/lift.jpg" alt="A smiling Crusaders player lifted onto a teammate's shoulders">
+    <img src="img/pass.jpg" alt="A Crusaders player passing the ball in warmups">
+  </div>
+  <p class="credit">Photos by Tora Multimedia and the Crusaders</p>
+</div></section>
+
+<section class="band soft" id="play"><div class="in">
+  <h2>Come play. Make history.</h2>
+  <p>Never played before? Perfect. Many of our players started with zero volleyball experience. If you're a boy in grades 6–12 in the Minot area, there's a spot for you.</p>
+  <div class="grid3">
+    <div class="card"><h3>Who</h3><p>Boys in grades 6–12, all skill levels. No experience needed. This season we compete as a 17/18U team because of the age of our oldest players.</p></div>
+    <div class="card"><h3>When and where</h3><p>Season runs December to early May, with practices two to three times a week in Minot.</p></div>
+    <div class="card"><h3>The season</h3><p>We make 4–5 tournament trips across Canada and play exhibition games to show off boys' volleyball. Schedules and updates go out through the SportsYou app.</p></div>
+    <div class="card"><h3>Cost</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Covers uniforms, team events, home games and tournaments, and staff travel. Families cover their own travel and hotels; with shared rooms, hotels usually run about $40–50 per trip. Need-based scholarships available.</p></div>
+  </div>
+  <h3 style="margin-top:34px">How to join</h3>
+  <ol class="steps">
+    <li><div><b>Reach out.</b> Message us on social media or email us (see below).</div></li>
+    <li><div><b>Come to a practice.</b> Bring athletic shoes, water and a friend if you like.</div></li>
+    <li><div><b>Sign up.</b> After we get to know you, including your character and conduct, fill out the registration and parent forms and choose a payment option.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="coaches"><div class="in">
+  <h2>Our staff</h2>
+  <p>The Crusaders are led by the player who started it all, alongside coaches who bring experience from programs in other cities. The club invests in their training and certification so our players get the best coaching we can offer.</p>
+  <div class="coaches">
+    <div class="card coach"><img src="img/chuchu.jpg" alt="Chuchu Ugobi, founder and director, in a red Crusaders hoodie"><h3>Chuchu Ugobi</h3><p class="role">Founder and director</p><p>Chuchu started the Crusaders in 2024 as a high school senior, building North Dakota's first boys' volleyball club from the ground up.</p></div>
+    <div class="card coach"><img src="img/coach-liberty.jpg" alt="Liberty Sateren, head coach, in a Minot Crusaders shirt"><h3>Liberty Sateren</h3><p class="role">Head coach</p><p>Volleyball has always been a huge part of Liberty's life. She played on a number of teams in high school, then went on to coach both boys' and girls' club volleyball in Minnesota after her playing career ended. She's looking forward to being part of this revolutionary club and helping these incredible athletes grow as players and people.</p></div>
+    <div class="card coach"><img src="img/coach-mark.jpg" alt="Coach Mark Amano tossing a volleyball in front of the net"><h3>Mark Amano</h3><p class="role">Coach</p></div>
+    <div class="card coach"><img src="img/chaplain-sanders.jpg" alt="Sanders Shumway, team chaplain"><h3>Sanders Shumway</h3><p class="role">Chaplain</p></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="more"><div class="in">
+  <h2>More than volleyball</h2>
+  <p>We want our players to succeed on and off the court.</p>
+  <div class="grid3">
+    <div class="card"><h3>Crusaders Creators</h3><p>Players interested in YouTube, podcasting or live streaming make content for the Crusaders channels and learn how to be creators, with access to a professional recording studio at Minot State thanks to the Minot Sports Podcast.</p></div>
+    <div class="card"><h3>Team chaplain</h3><p>Our chaplain, Sanders Shumway, is available to talk with any player who has questions about faith, God or the Bible.</p></div>
+    <div class="card"><h3>Crusaders Support Army</h3><p>Parents are part of the club too. Help as a line judge, host a team potluck or put together snack packs for home games. Email or call us to join.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="merch"><div class="in two">
+  <div>
+    <h2>Rep the Crusaders</h2>
+    <p>Hoodies, tees and more in club colors. Every purchase supports the team, from tournament travel to keeping dues affordable.</p>
+    <p>Orders are printed and shipped straight to your door through our official Bonfire store.</p>
+    <div class="cta" style="padding:8px 0 0"><a class="btn shop" href="https://www.bonfire.com/store/crusaders-volleyball/">Shop Crusaders gear</a></div>
+  </div>
+  <div class="merch">
+    <img src="img/merch-hood.jpg" alt="Charcoal Crusaders Volleyball hoodie with the knight logo">
+    <img src="img/merch-crew.jpg" alt="Red Crusaders Volleyball crewneck sweatshirt">
+  </div>
+</div></section>
+
+<section class="band soft" id="sponsor"><div class="in">
+  <h2>Support the Crusaders</h2>
+  <p>Local sponsors keep the club affordable for every family and help us travel to tournaments. Every sponsor gets a thank-you on our social media and a short end-of-season report with photos and results.</p>
+  <div class="tiers">
+    <div class="tier"><b>$1,000</b><h3>Diamond Crusader</h3><p>Limited to two sponsors. Logo on team warmups, banner at home events, featured posts all season.</p></div>
+    <div class="tier"><b>$500</b><h3>Gold</h3><p>Logo on the team shirt and banner, website listing, two social posts.</p></div>
+    <div class="tier"><b>$250</b><h3>Community Partner</h3><p>Logo on our website and a thank-you post.</p></div>
+    <div class="tier"><b>$100</b><h3>Friend of the Club</h3><p>Name on our website and a thank-you post.</p></div>
+  </div>
+  <p style="margin-top:22px"><b>Sponsor a Coach ($300):</b> want your gift to go straight to coaching? Fund one coach's certification and clinic.</p>
+  <p>We also welcome in-kind support, like tournament travel discounts, team meals or printing.</p>
+  <div class="cta" style="padding:6px 0 0"><a class="btn shop" href="mailto:crusadersvolleyballclub@gmail.com?subject=Sponsoring%20the%20Crusaders">Become a sponsor</a></div>
+  <h3 style="margin-top:30px">Thank you to our sponsors</h3>
+  <div class="sponsors"><img src="img/sponsor-gourmet-chef.jpg" alt="Gourmet Chef, Minot, North Dakota, est. 1993"></div>
+</div></section>
+
+<section class="band" id="giving"><div class="in two">
+  <div>
+    <h2>Beyond the court</h2>
+    <p>Part of every donation to the Crusaders goes to Agape International Missions (AIM), which works to rescue, heal and empower survivors of trafficking and to fight child exploitation.</p>
+    <p>Part of being a Crusader is using what we have to protect others.</p>
+    <div class="cta" style="padding:8px 0 0"><a class="btn shop" href="https://aimfree.org/">Learn about AIM</a></div>
+  </div>
+  <a class="partner" href="https://aimfree.org/"><img src="img/aim-logo.png" alt="Agape International Missions (AIM) logo"></a>
+</div></section>
+
+<section class="band contact" id="contact"><div class="in">
+  <h2>Get in touch</h2>
+  <p>Players, parents, sponsors and future coaches: we would love to hear from you.</p>
+  <div class="cta"><a class="btn main" href="mailto:crusadersvolleyballclub@gmail.com">Email us</a><a class="btn ghost" href="tel:+17015525041">Call or text</a></div>
+  <form class="cform" id="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
+    <input type="hidden" name="form-name" value="contact">
+    <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+    <div class="row">
+      <label>Name<input id="cf-name" name="name" required autocomplete="name"></label>
+      <label>I'm a…<select id="cf-who" name="who">
+        <option>Parent</option><option>Player</option><option>Sponsor</option><option>Future coach or volunteer</option><option>Other</option>
+      </select></label>
+    </div>
+    <div class="row">
+      <label>Email<input id="cf-email" name="email" type="email" required autocomplete="email"></label>
+      <label>Phone (optional)<input id="cf-phone" name="phone" type="tel" autocomplete="tel"></label>
+    </div>
+    <label>Message<textarea id="cf-msg" name="message" rows="4" required></textarea></label>
+    <button class="btn shop" type="submit">Send message</button>
+    <p class="cf-status" id="cf-status" role="status"></p>
+  </form>
+  <p class="reach">crusadersvolleyballclub@gmail.com · (701) 552-5041</p>
+  <p>Follow us: <a class="social" href="https://www.instagram.com/crusadersvolleyballclub/">Instagram</a> · <a class="social" href="https://www.facebook.com/minotcrusadersboysvolleyball">Facebook</a> · <a class="social" href="https://www.youtube.com/@CrusadersVolleyballClub">YouTube</a></p>
+</div></section>
+
+<footer><div class="in">
+  <span><b>Make history.</b> © 2026 Crusaders Volleyball Club · Minot, North Dakota · A registered North Dakota nonprofit</span>
+  <a href="#top">Back to top</a>
+</div></footer>
+<script>
+{
+  const f=document.getElementById('cform'), st=document.getElementById('cf-status');
+  const val=id=>document.getElementById(id).value.trim();
+  const live=/crusadersvolleyballclub\.org$|netlify\.app$/.test(location.hostname);
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    st.className='cf-status';
+    if(!val('cf-name')||!val('cf-email')||!val('cf-msg')){st.textContent='Please add your name, email and a message.';st.classList.add('err');return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('cf-email'))){st.textContent='Please check your email address.';st.classList.add('err');return}
+    if(live){
+      try{
+        const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
+        if(!r.ok) throw new Error();
+        f.reset();st.textContent='Thanks! Your message was sent. We\'ll get back to you soon.';st.classList.add('ok');
+      }catch(_){st.textContent='Something went wrong. Please email crusadersvolleyballclub@gmail.com or call (701) 552-5041.';st.classList.add('err')}
+    }else{
+      const body='Name: '+val('cf-name')+'\nI am a: '+val('cf-who')+'\nEmail: '+val('cf-email')+'\nPhone: '+val('cf-phone')+'\n\n'+val('cf-msg');
+      location.href='mailto:crusadersvolleyballclub@gmail.com?subject='+encodeURIComponent('Website message from '+val('cf-name'))+'&body='+encodeURIComponent(body);
+      st.textContent='Opening your email app. If nothing opens, email crusadersvolleyballclub@gmail.com.';st.classList.add('ok');
+    }
+  });
+}
+</script>
+</body>
+</html>
