@@ -22,6 +22,7 @@
    COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial headings, Anton buttons and nav, Montserrat body
    LAYOUT: black nav, red hero, black facts strip, white bands, photo gallery */
 @font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial-Italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#000000,#ffffff);--mute:var(--ink);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#000000;--gold:#ffffff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,9 +38,10 @@ h3{font-size:24px}
 p{margin:0 0 14px;max-width:66ch}
 .todo{background:light-dark(#fff3c4,#4a3b0a);color:light-dark(#5a4500,#ffe28a);padding:1px 6px;border-radius:4px;font-size:.92em;white-space:nowrap}
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:var(--red2);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--red2);color:#fff;transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 6px 20px #00000055}
 nav .in{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.logo{font:400 22px Anton,Impact,sans-serif;letter-spacing:.03em;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo{font:italic 400 22px BPimperial,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
 nav .links{display:flex;gap:16px;flex-wrap:wrap}
 nav .links a{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;font-size:16px;opacity:.9}
 nav .links a:hover{opacity:1;text-decoration:underline}
@@ -122,6 +124,21 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff77}
 .dots button[aria-current="true"]::before{background:#fff}
 .dots button:focus-visible{outline:2px solid #fff;border-radius:50%}
+/* motion */
+.btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #00000033;filter:brightness(1.05)}
+.card,.tier,.values li,.keys li,.coach{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover,.tier:hover,.values li:hover,.keys li:hover{transform:translateY(-4px);box-shadow:0 12px 26px #00000022}
+.gallery img,.merch img,.press-item img{transition:transform .4s ease,filter .3s ease}
+.gallery img:hover,.merch img:hover{transform:scale(1.03)}
+.press-item img{filter:grayscale(1)}
+.press-item:hover img,.press-item:focus-visible img{filter:none;transform:scale(1.05)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.anim .hero h1,.anim .hero p,.anim .hero .cta{animation:rise .8s ease both}
+.anim .hero p{animation-delay:.15s}.anim .hero .cta{animation-delay:.3s}
+.anim .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.anim .reveal.in-view{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.anim .hero h1,.anim .hero p,.anim .hero .cta{animation:none}.anim .reveal{opacity:1;transform:none;transition:none}.btn:hover,.card:hover,.tier:hover,.values li:hover,.keys li:hover,.gallery img:hover,.merch img:hover{transform:none}}
 .credit{font-size:13px;color:var(--mute);margin-top:10px}
 /* facts strip */
 .facts{background:var(--red2);color:#fff;padding:18px max(5vw,16px)}
@@ -392,6 +409,21 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   const start=()=>{clearInterval(t);if(!reduce)t=setInterval(()=>show(i+1),4500)};
   show(0);start();
   document.addEventListener('visibilitychange',()=>document.hidden?clearInterval(t):start());
+}
+</script>
+<script>
+{
+  const root=document.documentElement;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav=document.querySelector('nav');
+  const onScroll=()=>nav.classList.toggle('scrolled',window.scrollY>10);
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  if('IntersectionObserver' in window && !reduce){
+    root.classList.add('anim');
+    const targets=document.querySelectorAll('.band h2, .band .card, .band .tier, .values li, .keys li, .gallery img, .merch img, .podcast, .partner, .cform, .press-item, .facts .in > div');
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('in-view');io.unobserve(el);setTimeout(()=>{el.classList.remove('reveal','in-view');el.style.transitionDelay=''},1200)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    targets.forEach((el,k)=>{el.classList.add('reveal');el.style.transitionDelay=((k%4)*80)+'ms';io.observe(el)});
+  }
 }
 </script>
 </body>
