@@ -111,6 +111,11 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .gallery .tall{grid-row:span 2}
 .gallery .wide{grid-column:span 2;object-position:50% 40%}
 @media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(130px,42vw,240px)}}
+.podcast{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(18px,4vw,36px);align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);margin-top:20px}
+.podcast img{width:100%;height:auto;display:block;background:#fff;border-radius:14px;padding:10px}
+.podcast h3{margin-bottom:6px}
+.podcast p{color:var(--mute);margin-bottom:6px}
+@media(max-width:600px){.podcast{grid-template-columns:1fr}.podcast img{max-width:200px}}
 .credit{font-size:13px;color:var(--mute);margin-top:10px}
 /* facts strip */
 .facts{background:var(--red2);color:#fff;padding:18px max(5vw,16px)}
@@ -259,6 +264,14 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <section class="band soft" id="more"><div class="in">
   <h2>More than volleyball</h2>
   <p>We want our players to succeed on and off the court.</p>
+  <div class="podcast">
+    <img src="img/raise-the-net.png" alt="Raise the Net podcast logo, from Crusaders Volleyball">
+    <div>
+      <h3>Raise the Net</h3>
+      <p>The Crusaders' own podcast, made by our players through Crusaders Creators. Conversations about boys' volleyball, our team and growing the sport in North Dakota.</p>
+      <div class="cta" style="padding:6px 0 0"><a class="btn shop" href="https://www.youtube.com/@CrusadersVolleyballClub">Watch on YouTube</a></div>
+    </div>
+  </div>
   <div class="grid3">
     <div class="card"><h3>Crusaders Creators</h3><p>Players interested in YouTube, podcasting or live streaming make content for the Crusaders channels and learn how to be creators, with access to a professional recording studio at Minot State thanks to the Minot Sports Podcast.</p></div>
     <div class="card"><h3>Team chaplain</h3><p>Our chaplain, Sanders Shumway, is available to talk with any player who has questions about faith, God or the Bible.</p></div>
