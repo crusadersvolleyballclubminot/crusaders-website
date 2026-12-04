@@ -22,7 +22,7 @@
   var strip = document.createElement('div');
   strip.className = 'xmas-strip';
   strip.innerHTML = '<div class="inner"><span>Merry Christmas from the Crusaders!</span>' +
-    '<button class="xmas-btn" type="button" aria-pressed="false">♪ Holiday jazz</button></div>';
+    '<button class="xmas-btn" type="button" aria-pressed="false">♪ Holiday music</button></div>';
   var nav = document.querySelector('nav');
   if (nav && nav.parentNode) nav.parentNode.insertBefore(strip, nav.nextSibling);
   else document.body.insertBefore(strip, document.body.firstChild);

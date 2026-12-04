@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Players &amp; Families · Crusaders Volleyball Club</title>
+<meta name="description" content="Everything Crusaders players and parents need for the season: registration, waivers, dues, schedule, travel and team expectations.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, warm, practical, for busy parents
+   IDEA: a season checklist you can tick through
+   COLOUR and TYPE: red #cd0b3f, black, white; BP Imperial headings, Anton buttons, Montserrat body */
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial-Italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#000000,#ffffff);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:BPimperial,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+nav{position:sticky;top:0;z-index:5;background:#000;color:#fff}
+nav .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:1140px;margin:0 auto}
+.logo{font:italic 400 22px BPimperial,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+nav .back{font:400 16px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.title{background:var(--red);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.title .in{max-width:1140px;margin:0 auto}
+.title h1{font-size:clamp(40px,7vw,72px)}
+.title p{margin:10px 0 22px;max-width:62ch}
+.quick{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;border:0;cursor:pointer;font:400 17px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--red);color:#fff;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #00000033}
+.title .btn{background:#fff;color:#000}
+.btn.off{background:transparent!important;color:inherit!important;border:2px dashed currentColor;cursor:default;opacity:1}
+.btn.off:hover{transform:none;box-shadow:none}
+.btn:focus-visible{outline:3px solid #000;outline-offset:2px}
+main{max-width:1140px;margin:0 auto;padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+section{margin-bottom:clamp(40px,6vw,64px);scroll-margin-top:70px}
+section>h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:8px}
+.lead{max-width:70ch;margin:0 0 20px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;border:2px solid var(--ink);border-radius:16px;padding:18px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;font:400 28px Anton,Impact,sans-serif}
+.steps h3{font-size:26px;margin-bottom:4px}
+.steps p{margin:0 0 10px}
+.steps .btn{margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--soft);border-radius:16px;padding:22px}
+.card h3{font-size:24px;margin-bottom:6px}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:6px}
+.cal{border:4px solid #000;border-radius:16px;overflow:hidden;background:#fff}
+.cal iframe{display:block;width:100%;height:600px;border:0}
+.note{border-left:5px solid var(--red);background:var(--soft);padding:14px 18px;border-radius:0 12px 12px 0;max-width:80ch}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px}
+details p{margin:8px 0 0;max-width:75ch}
+footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14px;text-align:center}
+@media(max-width:560px){.steps li{grid-template-columns:minmax(0,1fr)}.steps li::before{width:44px;height:44px;font-size:22px}}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="index.html"><img src="img/logo.jpg" alt="">Crusaders Volleyball Club</a>
+  <a class="back" href="index.html">← Back to site</a>
+</div></nav>
+
+<header class="title"><div class="in">
+  <h1>Players and Families</h1>
+  <p>Everything you need for the 2026–27 season in one place: sign-up, forms, dues, the schedule and travel. Questions? Email or text us any time.</p>
+  <div class="quick">
+    <a class="btn" data-link="register">Register</a>
+    <a class="btn" data-link="waiver">Waiver &amp; medical</a>
+    <a class="btn" data-link="pay">Pay dues</a>
+    <a class="btn" href="#schedule">Schedule</a>
+    <a class="btn" data-link="packet">Info packet</a>
+  </div>
+</div></header>
+
+<main>
+  <section id="checklist">
+    <h2>Season checklist</h2>
+    <p class="lead">New and returning players complete every step before their first tournament.</p>
+    <ol class="steps">
+      <li><div><h3>Register</h3><p>Fill out the player registration form: player info, grade, parent contacts and shirt size. One form per player.</p><a class="btn" data-link="register">Open registration</a></div></li>
+      <li><div><h3>Sign the waiver and medical form</h3><p>A parent or guardian signs the participation waiver and fills in emergency contacts, allergies and medical notes. This goes straight to the coaches and is kept private.</p><a class="btn" data-link="waiver">Open waiver &amp; medical form</a></div></li>
+      <li><div><h3>Pay dues</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Need-based scholarships are available. Just ask, and it stays between you and the director.</p><a class="btn" data-link="pay">Pay dues</a></div></li>
+      <li><div><h3>Read the info packet</h3><p>Season dates, costs, expectations, travel and who to contact. Please read it together as a family.</p><a class="btn" data-link="packet">Download the packet</a></div></li>
+      <li><div><h3>Join team communication</h3><p>All schedule changes and announcements go out through our team group. Parents and players should both join.</p><a class="btn" data-link="chat">Join the team group</a></div></li>
+    </ol>
+  </section>
+
+  <section id="schedule">
+    <h2>Schedule</h2>
+    <p class="lead">The season runs December through early May. We practice 2–3 times a week. Practice times and locations are shared with registered families in the team group.</p>
+    <div id="calbox"></div>
+  </section>
+
+  <section id="travel">
+    <h2>Tournament travel</h2>
+    <p class="lead">We travel to tournaments across Canada and the Midwest. Families cover their own travel and hotels. With shared rooms, hotels usually run about $40–50 per trip.</p>
+    <div class="grid2">
+      <div class="card"><h3>Crossing into Canada</h3>
+        <ul>
+          <li><b>Passport or passport card</b> is best if your son has one.</li>
+          <li>If not, bring his <b>birth certificate</b> (original or copy). For driving back into the U.S., boys under 16, and players under 19 travelling with the team under adult supervision, can use a birth certificate instead of a passport.</li>
+          <li><b>Signed parent consent letter</b> for any player not travelling with both parents. We'll send a template before each trip.</li>
+          <li>Shared custody? Bring copies of custody papers.</li>
+        </ul>
+        <p style="margin:10px 0 0;font-size:14px">Rules can change. Check before each trip: <a href="https://www.cbp.gov/travel/us-citizens/western-hemisphere-travel-initiative/faqs">U.S. Customs and Border Protection</a> · <a href="https://travel.gc.ca/returning/customs/entering-canada">Canada border travel</a>.</p>
+      </div>
+      <div class="card"><h3>Carpools and rooms</h3>
+        <ul>
+          <li>We organize carpools in the team group before each trip.</li>
+          <li>Players room with teammates; families share costs.</li>
+          <li>Every trip has an adult from the club with the team at all times.</li>
+          <li>Players follow the team schedule, curfew and code of conduct on the road.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="expectations">
+    <h2>What we expect</h2>
+    <div class="grid2">
+      <div class="card"><h3>Players</h3><ul><li>Show up on time, ready to work.</li><li>Respect coaches, teammates, opponents and officials.</li><li>Keep up with school. Grades come first.</li><li>Live our values: Respect, Integrity, Discipline, Encouragement, Service.</li></ul></div>
+      <div class="card"><h3>Parents</h3><ul><li>Cheer for every player, not just your own.</li><li>Leave the coaching to the coaches.</li><li><b>24-hour rule:</b> wait a day after a match before bringing a concern to a coach.</li><li>Let us know early about absences or rides.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>What if we can't afford dues right now?</summary><p>Ask about a need-based scholarship or a payment plan. Every request stays private.</p></details>
+    <details><summary>What gear does my son need?</summary><p>Knee pads, court shoes and a water bottle. Your dues cover the team uniform.</p></details>
+    <details><summary>Can my son still join mid-season?</summary><p>Yes, if there's room. Contact us and we'll set up a time to meet. Character and conduct matter as much as skill.</p></details>
+    <details><summary>Who do I talk to with a concern?</summary><p>Start with the coach (after the 24-hour rule), then the club director. You can always email the club directly.</p></details>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p class="lead">Email <a href="mailto:crusadersvolleyballclub@gmail.com"><b>crusadersvolleyballclub@gmail.com</b></a> or call or text <a href="tel:+17015525041"><b>701-552-5041</b></a>.</p>
+    <p class="note"><b>Your privacy:</b> this page never collects personal information. Registration, waivers and payments open in secure, separate forms that only club staff can see.</p>
+  </section>
+</main>
+
+<footer><b>Make history.</b> Crusaders Volleyball Club · <a href="index.html">crusadersvolleyballclub.org</a></footer>
+
+<script>
+/* ===== EDIT THESE LINKS =====
+   Paste each link between the quotes. Leave it empty ('') and the button shows "Coming soon". */
+const LINKS={
+  register:'',   // player registration form (Jotform or Google Form)
+  waiver:'',     // waiver + medical/emergency form (Jotform recommended, it has e-signatures)
+  pay:'',        // payment page
+  packet:'',     // parent info packet PDF
+  chat:'',       // team group invite link
+  calendar:''    // Google Calendar "embed" link (Settings → Integrate calendar → Embed code src)
+};
+document.querySelectorAll('[data-link]').forEach(a=>{
+  const url=LINKS[a.dataset.link];
+  if(url){a.href=url;a.target='_blank';a.rel='noopener'}
+  else{a.classList.add('off');a.setAttribute('aria-disabled','true');a.textContent=a.textContent+': coming soon'}
+});
+const box=document.getElementById('calbox');
+if(LINKS.calendar){box.className='cal';box.innerHTML='<iframe title="Crusaders season calendar" loading="lazy"></iframe>';box.firstChild.src=LINKS.calendar}
+else{box.innerHTML='<p class="note">The full season calendar will appear here soon. In the meantime, watch the team group for dates.</p>'}
+</script>
+<script src="holiday.js"></script>
+</body>
+</html>
