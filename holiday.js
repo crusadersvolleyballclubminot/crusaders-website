@@ -1,6 +1,5 @@
 /* Crusaders holiday mode: runs only in December (or with #holiday in the address for a preview).
-   Snowfall, a greeting strip, and an opt-in Jingle Bells chime player built with Web Audio
-   (the 1857 melody is public domain; the sound is generated here, no recording is used). */
+   Snowfall, a greeting strip, and an opt-in holiday music button playing the club's licensed track. */
 (function () {
   var now = new Date();
   var preview = /holiday/.test(location.search + location.hash);
@@ -23,7 +22,7 @@
   var strip = document.createElement('div');
   strip.className = 'xmas-strip';
   strip.innerHTML = '<div class="inner"><span>Merry Christmas from the Crusaders!</span>' +
-    '<button class="xmas-btn" type="button" aria-pressed="false">♪ Holiday music</button></div>';
+    '<button class="xmas-btn" type="button" aria-pressed="false">♪ Holiday jazz</button></div>';
   var nav = document.querySelector('nav');
   if (nav && nav.parentNode) nav.parentNode.insertBefore(strip, nav.nextSibling);
   else document.body.insertBefore(strip, document.body.firstChild);
@@ -67,46 +66,24 @@
     });
   }
 
-  /* ---------- Jingle Bells chimes ---------- */
-  var N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99, C4: 261.63, G3: 196.0, F3: 174.61 };
-  var tune = [
-    ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
-    ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['E',1],['D',1],['D',1],['E',1], ['D',2],['G',2],
-    ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
-    ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['G',1],['G',1],['F',1],['D',1], ['C',4]
-  ];
-  var bass = ['C4','C4','C4','C4','F3','C4','G3','G3','C4','C4','C4','C4','F3','C4','G3','C4'];
-  var beat = 60 / 150, actx = null, master = null, playing = false, timer = 0;
-  var bell = function (freq, at, dur, vol) {
-    [1, 2.01, 3.03].forEach(function (m, idx) {
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = freq * m;
-      var v = vol * [1, .35, .12][idx];
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(0.35, dur * 1.6));
-      o.connect(g); g.connect(master); o.start(at); o.stop(at + Math.max(0.4, dur * 1.7));
-    });
-  };
-  var playLoop = function () {
-    if (!playing) return;
-    var t = actx.currentTime + 0.08, start = t;
-    tune.forEach(function (n) { bell(N[n[0]], t, n[1] * beat, 0.22); t += n[1] * beat; });
-    bass.forEach(function (b, i) { bell(N[b], start + i * 4 * beat, 2 * beat, 0.12); });
-    timer = setTimeout(playLoop, (t - actx.currentTime) * 1000 + 600);
-  };
+  /* ---------- holiday music (club-supplied track, plays only when tapped) ---------- */
+  var tracks = ['audio/jingle-bells.mp3', 'audio/jingle-bells-2.mp3'], ti = 0;
+  var audio = new Audio(tracks[0]);
+  audio.preload = 'none'; audio.volume = 0.6;
+  audio.addEventListener('ended', function () { ti = (ti + 1) % tracks.length; audio.src = tracks[ti]; audio.play(); });
   var btn = strip.querySelector('.xmas-btn');
+  var setBtn = function (on) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? '\u266A Music on (tap to stop)' : '\u266A Holiday music';
+  };
   btn.addEventListener('click', function () {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) { btn.textContent = 'Music not supported'; return; }
-    if (!actx) { actx = new AC(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination); }
-    playing = !playing;
-    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    btn.textContent = playing ? '♪ Music on (tap to stop)' : '♪ Holiday music';
-    if (playing) { if (actx.state === 'suspended') actx.resume(); playLoop(); }
-    else { clearTimeout(timer); master.gain.setTargetAtTime(0, actx.currentTime, 0.05);
-      setTimeout(function () { if (!playing) { master.disconnect(); master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination); } }, 300); }
+    if (audio.paused) {
+      var pr = audio.play();
+      if (pr && pr.then) pr.then(function () { setBtn(true); }, function () { btn.textContent = 'Tap again to play'; });
+      else setBtn(true);
+    } else { audio.pause(); setBtn(false); }
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && playing) btn.click();
+    if (document.hidden && !audio.paused) { audio.pause(); setBtn(false); }
   });
 })();
