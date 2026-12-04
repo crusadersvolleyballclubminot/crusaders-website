@@ -14,12 +14,12 @@
 <meta property="og:url" content="https://www.crusadersvolleyballclub.org/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <style>
 /* VOICE: proud, welcoming, a little gritty: a small-town club with a big first
    IDEA: a team banner hung in a school gym
    PICTURE: the club's own action photo, framed beside the headline
-   COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial (club-supplied) + Barlow
+   COLOUR and TYPE: club red #cd0b3f (from the logo), black, white; BP Imperial (club-supplied) + Anton
    LAYOUT: black nav, red hero, black facts strip, white bands, photo gallery */
 @font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#141416,#f2f2f4);--mute:light-dark(#55565c,#a9aab2);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f;--red2:#111113;--gold:#ffffff}
@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Anton,system-ui,sans-serif;letter-spacing:.02em;overflow-x:clip}
 a{color:inherit}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .in{max-width:1140px;margin:0 auto}
@@ -88,7 +88,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .keys li{counter-increment:k;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600}
 .keys li::before{content:counter(k);flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font:400 18px BPimperial,Impact,sans-serif}
 .soft .card{background:var(--bg)}
-.press-item img{height:44px;width:auto;max-width:none;align-self:flex-start;object-fit:contain;display:block;margin-bottom:4px}
+.press-item img{height:64px;width:auto;max-width:none;object-fit:contain;display:block;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sponsors{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
 .sponsors img{height:110px;width:auto;border-radius:12px;border:1px solid var(--line);display:block}
@@ -96,10 +96,10 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .cform .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:560px){.cform .row{grid-template-columns:1fr}}
 .cform label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#3a3a40}
-.cform input,.cform select,.cform textarea{font:16px Barlow,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+.cform input,.cform select,.cform textarea{font:16px Anton,sans-serif;color:#141416;background:#fff;border:1px solid #cfcfd6;border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
 .cform textarea{resize:vertical}
 .cform input:focus,.cform select:focus,.cform textarea:focus{outline:3px solid #cd0b3f55;border-color:#cd0b3f}
-.cform .btn{justify-self:start;border:0;cursor:pointer;font:600 16px Barlow,sans-serif}
+.cform .btn{justify-self:start;border:0;cursor:pointer;font:600 16px Anton,sans-serif}
 .cf-status{margin:0;font-size:15px;color:#3a3a40;min-height:1.2em}
 .cf-status.ok{color:#0f7a3d}.cf-status.err{color:#b00020}
 .hp{position:absolute;left:-9999px}
@@ -133,7 +133,7 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:start}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
 .quote{background:var(--soft);border-radius:16px;padding:26px;font:400 24px/1.25 BPimperial,Impact,sans-serif}
-.quote small{display:block;margin-top:10px;font:400 15px Barlow,sans-serif;color:var(--mute)}
+.quote small{display:block;margin-top:10px;font:400 15px Anton,sans-serif;color:var(--mute)}
 .soft{background:var(--soft)}
 .values{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .values li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -189,21 +189,20 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div><b>Nonprofit</b><span>Registered in North Dakota</span></div>
 </div></section>
 
-<section class="band" id="about"><div class="in two">
+<section class="band" id="about"><div class="in">
   <div>
     <h2>Built from the ground up</h2>
     <p>In 2024, a high school senior and his friends built a boys' team from scratch in a state with no boys' volleyball. That first season, we played the Jamestown Pioneers in North Dakota's first official boys' volleyball game.</p>
     <p>Today we're an independent, faith-based nonprofit open to boys of every background from across the Minot area.</p>
   </div>
-  <div class="quote">"Character is as important as skill in our club."<small>Chuchu Ugobi, founder and director</small></div>
 </div></section>
 
 <section class="press" aria-label="As seen on"><div class="in">
   <span class="press-label">As seen on</span>
   <div class="press-list">
-    <a class="press-item" href="https://www.minotdailynews.com/news/local-news/2024/06/student-led-mens-volleyball-team-plays-debut-season"><span class="press-name">Minot Daily News</span><span class="press-head">Student-led men's volleyball team plays debut season</span></a>
-    <a class="press-item" href="https://www.kxnet.com/national-sports/local-sports/minot-welcomes-in-first-ever-boys-volleyball-club/"><img src="img/press-kx.png" alt="KX News"><span class="press-name sr">KX News</span><span class="press-head">Minot welcomes in first-ever boys volleyball club</span></a>
-    <a class="press-item" href="https://www.valleynewslive.com/video/2024/11/19/north-dakota-today-crusaders-volleyball/"><span class="press-name">Valley News Live</span><span class="press-head">North Dakota Today: Crusaders Volleyball</span></a>
+    <a class="press-item" href="https://www.minotdailynews.com/news/local-news/2024/06/student-led-mens-volleyball-team-plays-debut-season"><img src="img/press-mdn.jpg" alt="Minot Daily News"></a>
+    <a class="press-item" href="https://www.kxnet.com/national-sports/local-sports/minot-welcomes-in-first-ever-boys-volleyball-club/"><img src="img/press-kx.png" alt="KX News"></a>
+    <a class="press-item" href="https://www.valleynewslive.com/video/2024/11/19/north-dakota-today-crusaders-volleyball/"><img src="img/press-ndtoday.jpg" alt="North Dakota Today on Valley News Live"></a>
   </div>
 </div></section>
 
