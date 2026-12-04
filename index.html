@@ -57,9 +57,6 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hero .in{align-items:center}
 .art{position:relative;margin-bottom:clamp(36px,6vw,80px)}
-.art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 45%;border-radius:18px;box-shadow:0 24px 50px #00000055;border:4px solid #fff}
-.art .badge{position:absolute;left:-18px;bottom:-18px;width:96px;height:96px;border-radius:50%;border:4px solid #fff;overflow:hidden;box-shadow:0 10px 24px #00000055}
-.art .badge img{aspect-ratio:1;border:0;border-radius:0;box-shadow:none}
 .kicker{color:#ffd9e2}
 @media(max-width:760px){.hero .in{grid-template-columns:1fr}.art{order:-1;max-width:420px;margin:0 0 8px 18px}.cta{padding-bottom:40px}}
 .nav-logo{width:32px;height:32px;border-radius:50%;object-fit:cover}
@@ -116,6 +113,15 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .podcast h3{margin-bottom:6px}
 .podcast p{color:var(--mute);margin-bottom:6px}
 @media(max-width:600px){.podcast{grid-template-columns:1fr}.podcast img{max-width:200px}}
+.slides{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 24px 50px #00000055;border:4px solid #fff;background:#111}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity .9s ease}
+.slides img.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.slides img{transition:none}}
+.dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.dots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff77}
+.dots button[aria-current="true"]::before{background:#fff}
+.dots button:focus-visible{outline:2px solid #fff;border-radius:50%}
 .credit{font-size:13px;color:var(--mute);margin-top:10px}
 /* facts strip */
 .facts{background:var(--red2);color:#fff;padding:18px max(5vw,16px)}
@@ -164,9 +170,16 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <p>The Crusaders give boys in grades 6–12 in Minot a place to learn the game, compete against teams across the region, and grow into men of character. No experience needed.</p>
     <div class="cta"><a class="btn main" href="#play">Come play with us</a><a class="btn ghost" href="#sponsor">Support the club</a></div>
   </div>
-  <div class="art">
-    <img src="img/serve.jpg" alt="A Crusaders player in a red Crusaders jersey tosses the ball to serve">
-    <div class="badge"><img src="img/logo.jpg" alt="Crusaders Volleyball logo"></div>
+  <div class="art" aria-roledescription="slideshow" aria-label="Crusaders photos">
+    <div class="slides" id="slides">
+      <img class="on" src="img/serve.jpg" alt="A Crusaders player in a red Crusaders jersey tosses the ball to serve">
+      <img src="img/spike.jpg" alt="A Crusaders player attacking at the net" loading="lazy">
+      <img src="img/player34.jpg" alt="Crusaders #34 smiling and pointing to his jersey" loading="lazy">
+      <img src="img/lift.jpg" alt="A smiling Crusaders player lifted onto a teammate's shoulders" loading="lazy">
+      <img src="img/set.jpg" alt="A Crusaders player setting the ball at the net" loading="lazy">
+      <img src="img/pass.jpg" alt="A Crusaders player passing the ball in warmups" loading="lazy">
+    </div>
+    <div class="dots" id="dots"></div>
   </div>
 </div></header>
 
@@ -369,6 +382,18 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       st.textContent='Opening your email app. If nothing opens, email crusadersvolleyballclub@gmail.com.';st.classList.add('ok');
     }
   });
+}
+</script>
+<script>
+{
+  const box=document.getElementById('slides'), dots=document.getElementById('dots');
+  const imgs=[...box.querySelectorAll('img')]; let i=0, t;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  imgs.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show photo '+(k+1));b.addEventListener('click',()=>{show(k);start()});dots.appendChild(b)});
+  const show=k=>{imgs[i].classList.remove('on');dots.children[i].removeAttribute('aria-current');i=(k+imgs.length)%imgs.length;imgs[i].classList.add('on');dots.children[i].setAttribute('aria-current','true')};
+  const start=()=>{clearInterval(t);if(!reduce)t=setInterval(()=>show(i+1),4500)};
+  show(0);start();
+  document.addEventListener('visibilitychange',()=>document.hidden?clearInterval(t):start());
 }
 </script>
 </body>
