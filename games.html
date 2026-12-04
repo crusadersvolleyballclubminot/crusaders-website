@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crusaders Games</title>
+<meta name="description" content="Play volleyball games from the Crusaders Volleyball Club: Bump, Set, Spike!, Volley-dle and Crusaders Trivia.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade for players 6-12, still in club colors
+   IDEA: a gym scoreboard with three games on it
+   PICTURE: the live game itself, top of the page
+   COLOUR and TYPE: red #cd0b3f, black, white; BP Imperial headings, Anton buttons, Montserrat body
+   LAYOUT: black nav, red title band, tabs, one game at a time */
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:BPimperial;src:url("fonts/BPimperial-Italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#000000,#ffffff);--soft:light-dark(#f4f4f5,#1b1b1e);--line:light-dark(#e4e4e7,#2c2c31);--red:#cd0b3f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:BPimperial,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+nav{position:sticky;top:0;z-index:5;background:#000;color:#fff}
+nav .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:1140px;margin:0 auto}
+.logo{font:italic 400 22px BPimperial,Impact,sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+nav .back{font:400 16px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.title{background:var(--red);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
+.title .in{max-width:1140px;margin:0 auto}
+.title h1{font-size:clamp(40px,7vw,72px)}
+.title p{margin:8px 0 18px;max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{font:400 17px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#fff;padding:12px 18px;border-radius:12px 12px 0 0;background:#00000033;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current="page"]{background:var(--bg);color:var(--ink)}
+main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 56px}
+.panel[hidden]{display:none}
+.panel h2{font-size:clamp(30px,4vw,42px);margin-bottom:6px}
+.how{margin:0 0 14px;max-width:70ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;border:0;cursor:pointer;font:400 17px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:var(--red);color:#fff;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #00000033}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.tabs a:focus-visible,.opt:focus-visible,.key:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* arcade */
+.stage{position:relative;border-radius:18px;overflow:hidden;border:4px solid #000;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.stat{font:400 20px Anton,Impact,sans-serif;letter-spacing:.04em}
+/* wordle */
+.wd{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}
+.grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px}
+.grid .r{display:grid;grid-template-columns:repeat(5,clamp(44px,12vw,58px));gap:6px}
+.tile{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font:400 clamp(24px,6vw,32px) Anton,Impact,sans-serif;text-transform:uppercase;color:var(--ink);background:var(--bg)}
+.tile.filled{border-color:var(--ink)}
+.tile.g{background:var(--red);border-color:var(--red);color:#fff}
+.tile.y{background:#000;border-color:#000;color:#fff}
+.tile.x{background:light-dark(#c9c9cc,#3a3a3f);border-color:transparent;color:var(--ink)}
+.tile.pop{animation:pop .12s}
+.tile.flip{animation:flip .45s both}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.kb{display:grid;gap:6px;width:min(100%,520px)}
+.kb .r{display:flex;gap:5px;justify-content:center}
+.key{flex:1;min-width:0;height:54px;border:0;border-radius:8px;background:light-dark(#e4e4e7,#2c2c31);color:var(--ink);font:400 18px Anton,Impact,sans-serif;cursor:pointer;text-transform:uppercase}
+.key.wide{flex:1.6;font-size:14px;letter-spacing:.04em}
+.key.g{background:var(--red);color:#fff}.key.y{background:#000;color:#fff}.key.x{background:light-dark(#9c9ca2,#55555c);color:#fff}
+.msg{min-height:26px;font-weight:700;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:18px;border-radius:4px;display:inline-block}
+.def{max-width:520px;text-align:center;border:2px solid var(--ink);border-radius:12px;padding:12px 16px}
+.def b{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;color:var(--red)}
+/* trivia */
+.quiz{max-width:720px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;font:400 18px Anton,Impact,sans-serif;letter-spacing:.04em}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:8px 0 18px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.q{font-size:clamp(20px,3vw,24px);font-weight:700;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:600 16px Montserrat,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;min-height:52px;cursor:pointer;transition:transform .15s}
+.opt:hover:not(:disabled){transform:translateX(4px)}
+.opt.right{background:var(--red);border-color:var(--red);color:#fff}
+.opt.wrong{background:#000;border-color:#000;color:#fff;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.explain{margin:14px 0 0;padding:12px 16px;border-left:5px solid var(--red);background:var(--soft);border-radius:0 10px 10px 0}
+.end{text-align:center;padding:20px 0}
+.end .big{font:400 clamp(60px,12vw,96px)/1 Anton,Impact,sans-serif;color:var(--red)}
+footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14px;text-align:center}
+@media(prefers-reduced-motion:reduce){.tile.flip,.tile.pop{animation:none}.btn:hover,.opt:hover:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="index.html"><img src="img/logo.jpg" alt="">Crusaders Volleyball</a>
+  <a class="back" href="index.html">← Back to site</a>
+</div></nav>
+
+<header class="title"><div class="in">
+  <h1>Crusaders Games</h1>
+  <p>Take a break and play. Three volleyball games, made for Crusaders fans.</p>
+  <div class="tabs" role="tablist">
+    <a href="#spike" id="tab-spike">Bump, Set, Spike!</a>
+    <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
+    <a href="#trivia" id="tab-trivia">Trivia</a>
+  </div>
+</div></header>
+
+<main>
+  <!-- ARCADE -->
+  <section class="panel" id="panel-spike" aria-labelledby="tab-spike">
+    <h2>Bump, Set, Spike!</h2>
+    <p class="how">Move your Crusader under the ball to send it back over the net. <b>Tap, click or press Space</b> just before the ball reaches you to <b>SPIKE</b> for 2 points. Let it hit the floor and the game is over. It gets faster as you go!</p>
+    <div class="stage" id="stage"><canvas id="cv" width="800" height="450" aria-label="Bump, Set, Spike volleyball game. Move with mouse, finger or arrow keys; tap or press space to spike."></canvas></div>
+    <div class="row"><span class="stat">Score: <span id="sc">0</span></span><span class="stat">Best: <span id="bs">0</span></span><span>Keys: ← → or A D to move, Space to spike</span></div>
+  </section>
+
+  <!-- WORDLE -->
+  <section class="panel" id="panel-volleydle" aria-labelledby="tab-volleydle" hidden>
+    <h2>Volley-dle</h2>
+    <p class="how">Guess the 5-letter volleyball word in 6 tries. A new word every day, plus practice mode for unlimited play.</p>
+    <div class="wd">
+      <div class="legend"><span><i style="background:var(--red)"></i>Right spot</span><span><i style="background:#000"></i>In the word</span><span><i style="background:#c9c9cc"></i>Not in the word</span></div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="msg" id="wmsg" role="status"></div>
+      <div class="kb" id="kb"></div>
+      <div id="wend"></div>
+      <div class="row"><button class="btn ghost" id="mode" type="button">Practice mode</button></div>
+    </div>
+  </section>
+
+  <!-- TRIVIA -->
+  <section class="panel" id="panel-trivia" aria-labelledby="tab-trivia" hidden>
+    <h2>Crusaders Trivia</h2>
+    <p class="how">10 questions about volleyball and the Crusaders. How many can you get?</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+</main>
+
+<footer><b>Make history.</b> Crusaders Volleyball Club · <a href="index.html">crusadersvolleyballclub.org</a></footer>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- tabs ---------- */
+const names=['spike','volleydle','trivia'];
+let arcadeActive=false;
+function route(){
+  const h=(location.hash||'#spike').slice(1); const cur=names.includes(h)?h:'spike';
+  names.forEach(n=>{$('panel-'+n).hidden=n!==cur; const t=$('tab-'+n); if(n===cur)t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current')});
+  arcadeActive=cur==='spike'; if(!arcadeActive) Arcade.pause();
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- ARCADE ---------- */
+const Arcade=(()=>{
+  const cv=$('cv'), ctx=cv.getContext('2d'), W=800, H=450, FLOOR=400, NET_X=400, NET_TOP=248, HIT_Y=318, R=12, G=0.34;
+  let state='ready', score=0, best=store.get('cvc-spike-best',0), p, o, b, lastTap=-1e9, popups=[], keys={}, pointerX=null, last=0, raf=0, hitAnim=0, oAnim=0, rally=0, shake=0;
+  $('bs').textContent=best;
+  function reset(){p={x:200,vx:0};o={x:640};b={x:640,y:300,vx:0,vy:0,spin:0};score=0;rally=0;popups=[];$('sc').textContent=0;serve(true)}
+  function launch(x0,y0,tx,ty,T){
+    for(let k=0;k<60;k++){
+      const vx=(tx-x0)/T, vy=(ty-y0-0.5*G*T*T)/T, t=(NET_X-x0)/vx;
+      if(t>0&&t<T){const y=y0+vy*t+0.5*G*t*t; if(y<NET_TOP-R-10) return {vx,vy}} else return {vx,vy};
+      T+=4;
+    }
+    return {vx:(tx-x0)/T,vy:-9};
+  }
+  function serve(first){
+    const T=Math.max(50,96-rally*2.2);
+    const tx=70+Math.random()*270, x0=first?640:b.x, y0=first?300:b.y;
+    const v=launch(x0,y0,tx,HIT_Y,T); b.x=x0;b.y=y0;b.vx=v.vx;b.vy=v.vy; oAnim=12;
+  }
+  function playerHit(spike){
+    const tx=spike?560+Math.random()*190:490+Math.random()*250, T=spike?40:68;
+    const v=launch(b.x,b.y,tx,300,T); b.vx=v.vx;b.vy=v.vy; hitAnim=14;
+    const pts=spike?2:1; score+=pts; rally++; $('sc').textContent=score;
+    popups.push({x:b.x,y:b.y-30,t:50,txt:spike?'SPIKE! +2':'+1'}); if(spike) shake=8;
+  }
+  function tap(){lastTap=performance.now(); if(state!=='play'){reset();state='play';loop0()}}
+  function step(dt){
+    // player move
+    const sp=8.5;
+    if(keys.left&&!keys.right) p.x-=sp*dt; else if(keys.right&&!keys.left) p.x+=sp*dt;
+    else if(pointerX!==null){const d=pointerX-p.x; p.x+=Math.max(-sp*1.3*dt,Math.min(sp*1.3*dt,d))}
+    p.x=Math.max(40,Math.min(NET_X-30,p.x));
+    // opponent drifts toward ball on its side
+    const ot=b.x>NET_X?b.x:650; o.x+=Math.max(-6*dt,Math.min(6*dt,ot-o.x)); o.x=Math.max(NET_X+40,Math.min(W-40,o.x));
+    // ball
+    b.vy+=G*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.spin+=b.vx*0.02*dt;
+    if(b.vy>0&&b.x<NET_X&&b.y>=HIT_Y-26&&b.y<=FLOOR-30&&Math.abs(b.x-p.x)<54){
+      playerHit(performance.now()-lastTap<320);
+    } else if(b.vy>0&&b.x>NET_X&&b.y>=300){
+      serve(false);
+    }
+    if(b.y>=FLOOR-R){b.y=FLOOR-R; state='over'; if(score>best){best=score;store.set('cvc-spike-best',best);$('bs').textContent=best}}
+    if(hitAnim>0)hitAnim-=dt; if(oAnim>0)oAnim-=dt; if(shake>0)shake-=dt;
+    popups.forEach(q=>{q.y-=0.8*dt;q.t-=dt}); popups=popups.filter(q=>q.t>0);
+  }
+  function person(x,jersey,trim,num,armsUp,facing){
+    const f=FLOOR; ctx.save();
+    // shadow
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,f+2,30,6,0,0,Math.PI*2);ctx.fill();
+    // legs
+    ctx.fillStyle='#e8b896';ctx.fillRect(x-16,f-46,11,40);ctx.fillRect(x+5,f-46,11,40);
+    ctx.fillStyle='#fff';ctx.fillRect(x-16,f-22,11,8);ctx.fillRect(x+5,f-22,11,8);
+    ctx.fillStyle='#111';ctx.fillRect(x-19,f-8,16,8);ctx.fillRect(x+3,f-8,16,8);
+    // shorts
+    ctx.fillStyle='#111';ctx.fillRect(x-21,f-72,42,30);
+    // torso
+    ctx.fillStyle=jersey;ctx.beginPath();ctx.roundRect(x-23,f-128,46,60,8);ctx.fill();
+    ctx.fillStyle=trim;ctx.fillRect(x-23,f-128,46,14);ctx.fillRect(x-23,f-114,7,46);ctx.fillRect(x+16,f-114,7,46);
+    ctx.fillStyle='#fff';ctx.font='22px Anton, Impact, sans-serif';ctx.textAlign='center';ctx.fillText(num,x,f-80);
+    // arms
+    ctx.strokeStyle='#e8b896';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();
+    if(armsUp){ctx.moveTo(x-18,f-118);ctx.lineTo(x-14+facing*8,f-170);ctx.moveTo(x+18,f-118);ctx.lineTo(x+14+facing*8,f-172);}
+    else{ctx.moveTo(x-18,f-116);ctx.lineTo(x+facing*16,f-88);ctx.moveTo(x+18,f-116);ctx.lineTo(x+facing*20,f-90);}
+    ctx.stroke();
+    // head
+    ctx.fillStyle='#e8b896';ctx.beginPath();ctx.arc(x,f-144,15,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#3b2416';ctx.beginPath();ctx.arc(x,f-148,15,Math.PI,0);ctx.fill();
+    ctx.restore();
+  }
+  function draw(){
+    ctx.save(); if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    // wall
+    const g=ctx.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,'#1c1c20');g.addColorStop(1,'#34343a');ctx.fillStyle=g;ctx.fillRect(0,0,W,FLOOR);
+    ctx.fillStyle='#cd0b3f';ctx.fillRect(0,96,W,10);
+    ctx.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(80+i*130,40,26,0,Math.PI*2);ctx.fill()}
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='28px BPimperial, Impact, sans-serif';ctx.textAlign='center';ctx.fillText('CRUSADERS',W/2,80);
+    // floor
+    const fg=ctx.createLinearGradient(0,FLOOR,0,H);fg.addColorStop(0,'#d9a066');fg.addColorStop(1,'#b97d45');ctx.fillStyle=fg;ctx.fillRect(0,FLOOR,W,H-FLOOR);
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,FLOOR+6);ctx.lineTo(W-20,FLOOR+6);ctx.stroke();
+    // ball shadow
+    if(state!=='ready'){const s=Math.max(4,18-(FLOOR-b.y)/18);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(b.x,FLOOR+3,s,4,0,0,Math.PI*2);ctx.fill()}
+    // players
+    person(o.x,'#111','#cd0b3f','00',oAnim>0,-1);
+    person(p.x,'#cd0b3f','#111','24',hitAnim>0,1);
+    // net
+    ctx.fillStyle='#ddd';ctx.fillRect(NET_X-3,NET_TOP,6,FLOOR-NET_TOP);
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;
+    for(let y=NET_TOP;y<=NET_TOP+70;y+=10){ctx.beginPath();ctx.moveTo(NET_X-14,y);ctx.lineTo(NET_X+14,y);ctx.stroke()}
+    ctx.fillStyle='#fff';ctx.fillRect(NET_X-15,NET_TOP-4,30,7);
+    // ball
+    if(state!=='ready'||true){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.spin);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#cd0b3f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,R-3,-.6,1.6);ctx.stroke();ctx.beginPath();ctx.arc(0,0,R-6,2.2,4.4);ctx.stroke();
+      ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();ctx.restore()}
+    // popups
+    ctx.textAlign='center';popups.forEach(q=>{ctx.globalAlpha=Math.min(1,q.t/20);ctx.fillStyle='#fff';ctx.font='26px Anton, Impact, sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#cd0b3f';ctx.strokeText(q.txt,q.x,q.y);ctx.fillText(q.txt,q.x,q.y)});ctx.globalAlpha=1;
+    // score
+    ctx.fillStyle='#fff';ctx.font='34px Anton, Impact, sans-serif';ctx.textAlign='left';ctx.fillText(score,24,48);
+    // overlays
+    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';
+      ctx.font='54px BPimperial, Impact, sans-serif';ctx.fillText(state==='over'?'GAME OVER':'BUMP, SET, SPIKE!',W/2,H/2-30);
+      ctx.font='24px Anton, Impact, sans-serif';
+      if(state==='over')ctx.fillText('Score '+score+'   ·   Best '+best,W/2,H/2+12);
+      ctx.fillStyle='#cd0b3f';ctx.beginPath();ctx.roundRect(W/2-130,H/2+36,260,54,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='24px Anton, Impact, sans-serif';ctx.fillText(state==='over'?'TAP TO PLAY AGAIN':'TAP TO START',W/2,H/2+72)}
+    ctx.restore();
+  }
+  function frame(t){const dt=Math.min(2.2,(t-last)/16.67||1);last=t; if(state==='play')step(dt); draw(); if(state==='play'&&arcadeActive&&!document.hidden) raf=requestAnimationFrame(frame); else raf=0}
+  function loop0(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
+  function toX(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
+  cv.addEventListener('pointerdown',e=>{pointerX=toX(e);tap();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure>0)pointerX=toX(e)});
+  window.addEventListener('keydown',e=>{if(!arcadeActive)return; const k=e.key.toLowerCase();
+    if(k==='arrowleft'||k==='a'){keys.left=true;pointerX=null;e.preventDefault()}
+    else if(k==='arrowright'||k==='d'){keys.right=true;pointerX=null;e.preventDefault()}
+    else if(k===' '||k==='enter'){if(document.activeElement===document.body||document.activeElement===cv){tap();e.preventDefault()}}});
+  window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='play'&&arcadeActive)loop0()});
+  reset(); state='ready';
+  return {draw, pause(){if(state==='play'){state='over'} draw()}, resume(){draw()}};
+})();
+
+/* ---------- VOLLEY-DLE ---------- */
+const WORDS=[
+ ['SPIKE','A hard, downward attack hit over the net.'],['BLOCK','Jumping at the net to stop or deflect an attack.'],['SERVE','The hit that starts every rally, from behind the end line.'],
+ ['COURT','The 18 by 9 meter playing area.'],['POINT','What you win on every rally with rally scoring.'],['SWING','The arm motion a hitter uses to attack.'],
+ ['SHANK','A pass that flies off in the wrong direction.'],['KILLS','Attacks that score a point right away.'],['RALLY','The back-and-forth play from serve until the ball is dead.'],
+ ['MATCH','A full contest, usually best of three or five sets.'],['CROSS','A cross-court shot, hit diagonally across the net.'],['FLOAT','A serve with no spin that wobbles through the air.'],
+ ['TOUCH','A light contact, like a soft tip over the block.'],['DINKS','Soft tips placed just over or around the block.'],['SLIDE','A quick attack where the hitter takes off from one foot.'],
+ ['QUICK','A fast, low set to a middle hitter.'],['PIPES','Back-row attacks from the middle of the court.'],['FEINT','A fake that fools the defense.'],
+ ['LINES','The boundaries of the court. A ball on the line is in!'],['ROOFS','Big blocks that send the ball straight down.'],['TOOLS','Hits off the blockers\' hands that go out of bounds for a point.'],
+ ['SCORE','Keeping track of points. Sets go to 25, win by 2.'],['SQUAD','Your team, the whole Crusaders crew.'],['COACH','The person who plans practice and calls timeouts.'],
+ ['SHOTS','Placed attacks aimed at open spots on the court.'],['JUMPS','What hitters and blockers do at the net, again and again.'],['BENCH','Where substitutes wait to check in.'],
+ ['KNEES','What knee pads protect when you dive for a dig.'],['SHOES','Court shoes with grip for quick moves.'],['CHEER','What teammates do for every great play.'],
+ ['SIDES','Teams switch these between sets.'],['CALLS','Signals from the referees, like in, out or net.'],['SETUP','Getting the ball ready for a hitter.'],
+ ['DRILL','A practice exercise that builds a skill.'],['BUMPS','Forearm passes, the most basic contact.'],['ACING','Scoring directly off your serve.'],
+ ['DIVES','Full-out efforts to keep the ball alive.'],['ROLLS','Soft, spinning attacks over the block.'],['TEAMS','Six players per side on the court.'],['MINTO','Short for Mintonette, volleyball\'s original name.']
+].filter(w=>w[0]!=='MINTO');
+const START=Date.UTC(2026,11,1);
+const dayIndex=()=>Math.floor((Date.now()-START)/864e5);
+const order=(()=>{let s=20261201;const a=WORDS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+let practice=false, answer, def, rowI, colI, guesses, done;
+const grid=$('grid'), kb=$('kb');
+grid.innerHTML=Array.from({length:6},()=>'<div class="r">'+'<div class="tile"></div>'.repeat(5)+'</div>').join('');
+const rowsKB=['QWERTYUIOP','ASDFGHJKL','⏎ZXCVBNM⌫'];
+kb.innerHTML=rowsKB.map(r=>'<div class="r">'+[...r].map(c=>c==='⏎'?'<button class="key wide" data-k="ENTER" type="button">Enter</button>':c==='⌫'?'<button class="key wide" data-k="BACK" type="button" aria-label="Delete">⌫</button>':`<button class="key" data-k="${c}" type="button">${c}</button>`).join('')+'</div>').join('');
+function newGame(){
+  const w=practice?WORDS[Math.floor(Math.random()*WORDS.length)]:WORDS[order[((dayIndex()%WORDS.length)+WORDS.length)%WORDS.length]];
+  answer=w[0];def=w[1];rowI=0;colI=0;guesses=[];done=false;
+  grid.querySelectorAll('.tile').forEach(t=>{t.textContent='';t.className='tile'});
+  kb.querySelectorAll('.key').forEach(k=>k.classList.remove('g','y','x'));
+  $('wmsg').textContent=practice?'Practice mode: unlimited words':'Today\'s word';$('wend').innerHTML='';
+  $('mode').textContent=practice?'Back to today\'s word':'Practice mode';
+  if(!practice){const saved=store.get('cvc-wd-'+dayIndex(),null); if(saved&&saved.word===answer){saved.guesses.forEach(g=>{typeRow(g);score(g,false)})}}
+}
+function tiles(r){return grid.children[r].children}
+function typeRow(g){[...g].forEach((c,i)=>{const t=tiles(rowI)[i];t.textContent=c;t.classList.add('filled')});colI=5}
+function key(k){
+  if(done)return;
+  if(k==='ENTER'){ if(colI<5){flash('Not enough letters');return} const g=[...tiles(rowI)].map(t=>t.textContent).join(''); score(g,true); return}
+  if(k==='BACK'){ if(colI>0){colI--;const t=tiles(rowI)[colI];t.textContent='';t.classList.remove('filled')} return}
+  if(/^[A-Z]$/.test(k)&&colI<5){const t=tiles(rowI)[colI];t.textContent=k;t.classList.add('filled','pop');setTimeout(()=>t.classList.remove('pop'),150);colI++}
+}
+function score(g,animate){
+  const res=Array(5).fill('x'), a=[...answer], used=Array(5).fill(false);
+  [...g].forEach((c,i)=>{if(c===a[i]){res[i]='g';used[i]=true}});
+  [...g].forEach((c,i)=>{if(res[i]==='g')return; const j=a.findIndex((x,k)=>x===c&&!used[k]); if(j>-1){res[i]='y';used[j]=true}});
+  const row=tiles(rowI);
+  res.forEach((r,i)=>{const t=row[i]; const apply=()=>{t.classList.add(r);const kk=kb.querySelector(`[data-k="${g[i]}"]`); if(kk){if(r==='g'){kk.classList.remove('y','x');kk.classList.add('g')}else if(r==='y'&&!kk.classList.contains('g')){kk.classList.remove('x');kk.classList.add('y')}else if(r==='x'&&!kk.classList.contains('g')&&!kk.classList.contains('y'))kk.classList.add('x')}};
+    if(animate){setTimeout(()=>{t.classList.add('flip');setTimeout(apply,220)},i*180)}else apply()});
+  guesses.push(g);
+  if(!practice) store.set('cvc-wd-'+dayIndex(),{word:answer,guesses});
+  const win=g===answer, lose=!win&&rowI===5;
+  const finish=()=>{ if(win||lose){done=true;
+      $('wmsg').textContent=win?['Ace!','Kill!','Great dig!','Nice set!','Solid pass!','Phew, saved it!'][rowI]:'The word was '+answer;
+      $('wend').innerHTML=`<div class="def"><b>${answer}</b> · ${def}</div>`+(win&&!practice?'<div class="row" style="justify-content:center"><button class="btn" id="share" type="button">Copy my result</button></div>':'');
+      const sh=$('share'); if(sh) sh.addEventListener('click',async()=>{const txt='Crusaders Volley-dle '+(rowI+1)+'/6\n'+guesses.map(gg=>[...gg].map((c,i)=>c===answer[i]?'🟥':answer.includes(c)?'⬛':'⬜').join('')).join('\n');try{await navigator.clipboard.writeText(txt);sh.textContent='Copied!'}catch(e){sh.textContent='Copy not allowed here'}});
+    } else {rowI++;colI=0} };
+  if(animate) setTimeout(finish,5*180+260); else finish();
+}
+function flash(m){$('wmsg').textContent=m;setTimeout(()=>{if(!done)$('wmsg').textContent=practice?'Practice mode: unlimited words':'Today\'s word'},1400)}
+kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(b)key(b.dataset.k)});
+window.addEventListener('keydown',e=>{if($('panel-volleydle').hidden||e.ctrlKey||e.metaKey||e.altKey)return; const k=e.key; if(k==='Enter'){key('ENTER');e.preventDefault()}else if(k==='Backspace'){key('BACK');e.preventDefault()}else if(/^[a-zA-Z]$/.test(k))key(k.toUpperCase())});
+$('mode').addEventListener('click',()=>{practice=!practice;newGame()});
+
+/* ---------- TRIVIA ---------- */
+const QS=[
+ ['How many players does each team have on the court in indoor volleyball?',['6','5','7','4'],'Six per side: three in the front row and three in the back row.'],
+ ['How many points do you need to win a regular set?',['25, win by 2','21, win by 2','15, win by 1','30, win by 3'],'Regular sets go to 25, and you have to win by 2.'],
+ ['A deciding fifth set is played to how many points?',['15','25','11','21'],'The fifth set is shorter: first to 15, win by 2.'],
+ ['What is the most contacts a team can use to send the ball back over?',['3','2','4','Unlimited'],'Three contacts, usually a pass, a set and a hit. A block doesn\'t count as one.'],
+ ['Which player wears a different-colored jersey?',['The libero','The setter','The captain','The server'],'The libero is a back-row defensive specialist and wears a contrasting jersey.'],
+ ['Who invented volleyball in 1895?',['William G. Morgan','James Naismith','Abner Doubleday','Walter Camp'],'William G. Morgan created it in Holyoke, Massachusetts. (Naismith invented basketball.)'],
+ ['What was volleyball\'s original name?',['Mintonette','Netball','Bounceball','Skyball'],'Morgan first called his new game Mintonette.'],
+ ['In what year did indoor volleyball first appear in the Olympics?',['1964','1936','1984','1996'],'Volleyball debuted at the 1964 Tokyo Olympics. Beach volleyball joined in 1996.'],
+ ['What is a "kill"?',['An attack that scores right away','A blocked serve','A pass to the setter','A missed serve'],'A kill is an attack that ends the rally with a point.'],
+ ['What is an "ace"?',['A serve that scores directly','A perfect set','A two-person block','A back-row attack'],'An ace is a serve the other team can\'t return.'],
+ ['What is a "dig"?',['Passing a hard-hit attack, usually low','A serve into the net','A set from the back row','A blocked spike'],'A dig keeps an opponent\'s attack alive, often with a low, quick pass.'],
+ ['When your team wins back the serve, which way do you rotate?',['Clockwise','Counterclockwise','Front to back','You don\'t rotate'],'Teams rotate clockwise each time they win the right to serve.'],
+ ['Which player usually takes the second contact and runs the offense?',['Setter','Libero','Middle blocker','Outside hitter'],'The setter is like a quarterback, setting up the hitters.'],
+ ['What is a "pancake"?',['Sliding a flat hand under the ball to save it','A soft serve','A high set','A double block'],'A pancake keeps the ball off the floor with your hand flat on the court.'],
+ ['A ball that lands on the boundary line is…',['In','Out','Replayed','A fault for the server'],'The lines are part of the court, so a ball on the line is in.'],
+ ['What happens if a player touches the net during play?',['It\'s a fault, point to the other team','Nothing','The rally is replayed','The player sits out a set'],'Touching the net during play is a fault.'],
+ ['With rally scoring, when is a point scored?',['On every rally','Only when your team serves','Only on kills','Only on aces'],'Every rally ends with a point for someone.'],
+ ['About how tall is the net for high school and men\'s volleyball?',['About 7 feet 11 inches','About 6 feet','About 9 feet','About 10 feet'],'The men\'s net is 2.43 meters, just under 8 feet.'],
+ ['What year were the Crusaders founded?',['2024','2020','2022','2025'],'The Crusaders started in 2024 in Minot.'],
+ ['Who did the Crusaders play in North Dakota\'s first official boys\' volleyball game?',['Jamestown Pioneers','Bismarck Demons','Fargo Davies','Williston Coyotes'],'The Crusaders faced the Jamestown Pioneers in that historic first game.'],
+ ['What is the first of the Crusaders\' 7 Keys to Success?',['Never give up on the play','Communicate','Enjoy yourself!','Bring your best effort'],'Key #1: Never give up on the play.'],
+ ['What are the Crusaders\' club colors?',['Red, black and white','Blue and gold','Green and white','Purple and black'],'Red, black and white, all the way.'],
+ ['What is the Crusaders\' motto?',['Make history.','Never back down.','Play hard.','One team.'],'Make history. It\'s on our banner, our hoodies and our website.'],
+ ['What is the name of the Crusaders\' podcast?',['Raise the Net','Net Talk','Spike Zone','Set Point'],'Raise the Net is made by Crusaders players through Crusaders Creators.'],
+ ['Part of every donation to the Crusaders goes to which organization?',['Agape International Missions (AIM)','Red Cross','Habitat for Humanity','Special Olympics'],'Part of every donation supports AIM\'s fight against child exploitation.'],
+ ['Which of these is one of the Crusaders\' five values?',['Encouragement','Fame','Speed','Luck'],'Our values: Respect, Integrity, Discipline, Encouragement and Service.']
+];
+let qs, qi, right, answered;
+const quiz=$('quiz');
+function startQuiz(){qs=shuffle(QS).slice(0,10).map(q=>({q:q[0],opts:shuffle(q[1].map((t,i)=>({t,ok:i===0}))),ex:q[2]}));qi=0;right=0;showQ()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showQ(){
+  answered=false; const q=qs[qi];
+  quiz.innerHTML=`<div class="qhead"><span>Question ${qi+1} of 10</span><span>Score: ${right}</span></div><div class="bar"><i style="width:${qi*10}%"></i></div>
+  <p class="q">${esc(q.q)}</p><div class="opts">${q.opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><div id="after"></div>`;
+}
+quiz.addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(b&&!answered){answered=true; const q=qs[qi], o=q.opts[+b.dataset.i];
+    quiz.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true; if(q.opts[i].ok)x.classList.add('right')}); if(!o.ok)b.classList.add('wrong'); else right++;
+    $('after').innerHTML=`<p class="explain"><b>${o.ok?'Correct!':'Not quite.'}</b> ${esc(q.ex)}</p><div class="row"><button class="btn" id="next" type="button">${qi<9?'Next question':'See my score'}</button></div>`;
+    $('next').focus(); return}
+  if(e.target.id==='next'){ qi++; if(qi<10)showQ(); else endQuiz() }
+  if(e.target.id==='again') startQuiz();
+});
+function endQuiz(){
+  const best=Math.max(store.get('cvc-trivia-best',0),right); store.set('cvc-trivia-best',best);
+  const msg=right===10?'Perfect! You\'re a true Crusader.':right>=8?'Excellent! Starting lineup material.':right>=5?'Nice work! Keep practicing.':'Good effort! Play again to learn more.';
+  quiz.innerHTML=`<div class="end"><div class="big">${right}/10</div><p class="q">${msg}</p><p>Your best: ${best}/10</p><button class="btn" id="again" type="button">Play again</button></div>`;
+}
+
+/* ---------- init ---------- */
+newGame(); startQuiz(); route(); Arcade.draw();
+}
+</script>
+</body>
+</html>
