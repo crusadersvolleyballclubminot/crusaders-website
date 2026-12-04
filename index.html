@@ -343,9 +343,8 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <h2>Get in touch</h2>
   <p>Players, parents, sponsors and future coaches: we would love to hear from you.</p>
   <div class="cta"><a class="btn main" href="mailto:crusadersvolleyballclub@gmail.com">Email us</a><a class="btn ghost" href="tel:+17015525041">Call or text</a></div>
-  <form class="cform" id="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="company" novalidate>
-    <input type="hidden" name="form-name" value="contact">
-    <p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+  <form class="cform" id="cform" name="contact" novalidate>
+    <p class="hp"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
     <div class="row">
       <label>Name<input id="cf-name" name="name" required autocomplete="name"></label>
       <label>I'm a…<select id="cf-who" name="who">
@@ -372,15 +371,17 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 {
   const f=document.getElementById('cform'), st=document.getElementById('cf-status');
   const val=id=>document.getElementById(id).value.trim();
-  const live=/crusadersvolleyballclub\.org$|netlify\.app$/.test(location.hostname);
+  /* Paste a Formspree endpoint here (e.g. https://formspree.io/f/abcd1234) to send messages straight to the club inbox.
+     Left empty, the form opens the visitor's email app instead. */
+  const FORM_ENDPOINT='';
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     st.className='cf-status';
     if(!val('cf-name')||!val('cf-email')||!val('cf-msg')){st.textContent='Please add your name, email and a message.';st.classList.add('err');return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('cf-email'))){st.textContent='Please check your email address.';st.classList.add('err');return}
-    if(live){
+    if(FORM_ENDPOINT){
       try{
-        const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});
+        const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)});
         if(!r.ok) throw new Error();
         f.reset();st.textContent='Thanks! Your message was sent. We\'ll get back to you soon.';st.classList.add('ok');
       }catch(_){st.textContent='Something went wrong. Please email crusadersvolleyballclub@gmail.com or call (701) 552-5041.';st.classList.add('err')}
