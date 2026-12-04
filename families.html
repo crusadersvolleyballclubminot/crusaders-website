@@ -48,6 +48,7 @@ section>h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:8px}
 .steps h3{font-size:26px;margin-bottom:4px}
 .steps p{margin:0 0 10px}
 .steps .btn{margin-top:4px}
+#dues{scroll-margin-top:70px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .card{background:var(--soft);border-radius:16px;padding:22px}
 .card h3{font-size:24px;margin-bottom:6px}
@@ -76,7 +77,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <div class="quick">
     <a class="btn" data-link="register">Register</a>
     <a class="btn" data-link="waiver">Waiver &amp; medical</a>
-    <a class="btn" data-link="pay">Pay dues</a>
+    <a class="btn" href="#dues">Pay dues</a>
     <a class="btn" href="#schedule">Schedule</a>
     <a class="btn" data-link="packet">Info packet</a>
   </div>
@@ -89,7 +90,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <ol class="steps">
       <li><div><h3>Register</h3><p>Fill out the player registration form: player info, grade, parent contacts and shirt size. One form per player.</p><a class="btn" data-link="register">Open registration</a></div></li>
       <li><div><h3>Sign the waiver and medical form</h3><p>A parent or guardian signs the participation waiver and fills in emergency contacts, allergies and medical notes. This goes straight to the coaches and is kept private.</p><a class="btn" data-link="waiver">Open waiver &amp; medical form</a></div></li>
-      <li><div><h3>Pay dues</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Need-based scholarships are available. Just ask, and it stays between you and the director.</p><a class="btn" data-link="pay">Pay dues</a></div></li>
+      <li id="dues"><div><h3>Pay dues</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Need-based scholarships are available. Just ask, and it stays between you and the director.</p><div class="quick"><a class="btn" data-link="pay">New player: pay $250</a><a class="btn" data-link="payReturning">Returning: pay $190</a></div></div></li>
       <li><div><h3>Read the info packet</h3><p>Season dates, costs, expectations, travel and who to contact. Please read it together as a family.</p><a class="btn" data-link="packet">Download the packet</a></div></li>
       <li><div><h3>Join team communication</h3><p>All schedule changes and announcements go out through our team group. Parents and players should both join.</p><a class="btn" data-link="chat">Join the team group</a></div></li>
     </ol>
@@ -156,7 +157,8 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 const LINKS={
   register:'',   // player registration form (Jotform or Google Form)
   waiver:'',     // waiver + medical/emergency form (Jotform recommended, it has e-signatures)
-  pay:'https://buy.stripe.com/bJecMXgXQ6Ty36f020afS01',        // payment page (Stripe)
+  pay:'https://buy.stripe.com/bJecMXgXQ6Ty36f020afS01',  // Stripe: new player $250
+  payReturning:'',  // Stripe: returning player $190
   packet:'',     // parent info packet PDF
   chat:'',       // team group invite link
   calendar:''    // Google Calendar "embed" link (Settings → Integrate calendar → Embed code src)
