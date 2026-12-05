@@ -45,7 +45,16 @@ nav .in{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex
 nav .links{display:flex;gap:16px;flex-wrap:wrap}
 nav .links a{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;font-size:16px;opacity:.9}
 nav .links a:hover{opacity:1;text-decoration:underline}
-@media(max-width:600px){nav .links{display:none}}
+.menu-btn{display:none;background:none;border:2px solid #fff;color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font:400 16px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;align-items:center;gap:8px}
+.menu-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.menu-btn i{display:inline-block;width:18px;height:2px;background:#fff;box-shadow:0 -6px #fff,0 6px #fff}
+@media(max-width:860px){
+  .menu-btn{display:inline-flex}
+  nav .links{display:none;flex-basis:100%;flex-direction:column;gap:0;padding:6px 0 10px}
+  nav.open .links{display:flex}
+  nav .links a{font-size:20px;padding:12px 4px;border-top:1px solid #ffffff33;opacity:1}
+}
+@media(max-width:480px){nav .in{gap:10px}.logo{font-size:17px;gap:6px}.logo img{width:28px;height:28px}.menu-btn{padding:0 10px;font-size:14px}}
 /* hero */
 .hero{background:var(--red);color:#fff;padding:clamp(36px,6vw,80px) max(5vw,16px) 0;overflow:hidden}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
@@ -178,7 +187,8 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <body>
 <nav><div class="in">
   <a class="logo" href="#top"><img class="nav-logo" src="img/logo.jpg" alt="">Crusaders Volleyball Club</a>
-  <div class="links"><a href="#about">About</a><a href="#values">Our values</a><a href="#photos">Photos</a><a href="#play">Play</a><a href="#coaches">Staff</a><a href="#merch">Merch</a><a href="games.html">Games</a><a href="families.html">Families</a><a href="#sponsor">Sponsor</a><a href="#contact">Contact</a></div>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks"><i aria-hidden="true"></i>Menu</button>
+  <div class="links" id="navlinks"><a href="#about">About</a><a href="#values">Our values</a><a href="#photos">Photos</a><a href="#play">Play</a><a href="#coaches">Staff</a><a href="#merch">Merch</a><a href="games.html">Games</a><a href="families.html">Families</a><a href="#sponsor">Sponsor</a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="in">
@@ -295,7 +305,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="grid3">
     <div class="card"><h3>Crusaders Creators</h3><p>Players interested in YouTube, podcasting or live streaming make content for the Crusaders channels and learn how to be creators, with access to a professional recording studio at Minot State thanks to the Minot Sports Podcast.</p></div>
     <div class="card"><h3>Team chaplain</h3><p>Our chaplain, Sanders Shumway, is available to talk with any player who has questions about faith, God or the Bible.</p></div>
-    <div class="card"><h3>Crusaders Games</h3><p>Play Bump, Set, Spike!, Knight's Charge, the daily Volley-dle word game and Crusaders Trivia.</p><p style="margin-top:12px"><a class="btn shop" href="games.html">Play now</a></p></div>
+    <div class="card"><h3>Crusaders Games</h3><p>Have fun!</p><p style="margin-top:12px"><a class="btn shop" href="games.html">Play now</a></p></div>
     <div class="card"><h3>Crusaders Support Army</h3><p>Parents are part of the club too. Help as a line judge, host a team potluck or put together snack packs for home games. Email or call us to join.</p></div>
   </div>
 </div></section>
@@ -418,6 +428,15 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add('in-view');io.unobserve(el);setTimeout(()=>{el.classList.remove('reveal','in-view');el.style.transitionDelay=''},1200)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
     targets.forEach((el,k)=>{el.classList.add('reveal');el.style.transitionDelay=((k%4)*80)+'ms';io.observe(el)});
   }
+}
+</script>
+<script>
+{
+  const nav=document.querySelector('nav'), btn=nav.querySelector('.menu-btn');
+  const set=o=>{nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+  btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
+  nav.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>set(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
 }
 </script>
 <script src="holiday.js"></script>
