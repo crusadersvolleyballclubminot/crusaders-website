@@ -76,7 +76,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <p>Everything you need for the 2026–27 season in one place: sign-up, forms, dues, the schedule and travel. Questions? Email or text us any time.</p>
   <div class="quick">
     <a class="btn" data-link="register">Register</a>
-    <a class="btn" data-link="waiver">Waiver &amp; medical</a>
+    <a class="btn" href="conduct.html">Code of Conduct</a>
     <a class="btn" href="#dues">Pay dues</a>
     <a class="btn" href="#schedule">Schedule</a>
     <a class="btn" data-link="packet">Info packet</a>
@@ -88,8 +88,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <h2>Season checklist</h2>
     <p class="lead">New and returning players complete every step before their first tournament.</p>
     <ol class="steps">
-      <li><div><h3>Register</h3><p>Fill out the player registration form: player info, grade, parent contacts and shirt size. One form per player.</p><a class="btn" data-link="register">Open registration</a></div></li>
-      <li><div><h3>Sign the waiver and medical form</h3><p>A parent or guardian signs the participation waiver and fills in emergency contacts, allergies and medical notes. This goes straight to the coaches and is kept private.</p><a class="btn" data-link="waiver">Open waiver &amp; medical form</a></div></li>
+      <li><div><h3>Register and sign the waiver</h3><p>Fill out the player registration form: player info, parent contacts, medical info and the waiver. Please read the <a href="conduct.html">Code of Conduct</a> first. You agree to it when you sign. One form per player.</p><a class="btn" data-link="register">Open registration</a></div></li>
       <li id="dues"><div><h3>Pay dues</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Need-based scholarships are available. Just ask, and it stays between you and the director.</p><div class="quick"><a class="btn" data-link="pay">New player: pay $250</a><a class="btn" data-link="payReturning">Returning: pay $190</a></div></div></li>
       <li><div><h3>Read the info packet</h3><p>Season dates, costs, expectations, travel and who to contact. Please read it together as a family.</p><a class="btn" data-link="packet">Download the packet</a></div></li>
       <li><div><h3>Join us on sportsYou</h3><p>Our schedule, announcements and team chat all live in the free <b>sportsYou</b> app. Once you register, we'll send you our team access code. Parents and players should both join. Players under 13 use a parent's account.</p><a class="btn" href="https://sportsyou.com" target="_blank" rel="noopener">Get sportsYou</a></div></li>
@@ -127,6 +126,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 
   <section id="expectations">
     <h2>What we expect</h2>
+    <p class="lead">The short version is below. Every family should read the full <a href="conduct.html"><b>Player and Parent Code of Conduct</b></a> before signing the registration form.</p>
     <div class="grid2">
       <div class="card"><h3>Players</h3><ul><li>Show up on time, ready to work.</li><li>Respect coaches, teammates, opponents and officials.</li><li>Keep up with school. Grades come first.</li><li>Live our values: Respect, Integrity, Discipline, Encouragement, Service.</li></ul></div>
       <div class="card"><h3>Parents</h3><ul><li>Cheer for every player, not just your own.</li><li>Leave the coaching to the coaches.</li><li><b>24-hour rule:</b> wait a day after a match before bringing a concern to a coach.</li><li>Let us know early about absences or rides.</li></ul></div>
@@ -155,7 +155,6 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
    Paste each link between the quotes. Leave it empty ('') and the button shows "Coming soon". */
 const LINKS={
   register:'https://form.jotform.com/263376981680167',   // Jotform player registration
-  waiver:'',     // waiver + medical/emergency form (Jotform recommended, it has e-signatures)
   pay:'https://buy.stripe.com/bJecMXgXQ6Ty36f020afS01',  // Stripe: new player $250
   payReturning:'https://buy.stripe.com/fZu14f6jc3Hm5eneWUafS00',  // Stripe: returning player $190
   packet:'',     // parent info packet PDF
