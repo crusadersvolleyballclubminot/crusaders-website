@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <p>Have fun!</p>
   <div class="tabs" role="tablist">
     <a href="#spike" id="tab-spike">Bump, Set, Spike!</a>
-    <a href="#knight" id="tab-knight">Knight's Charge</a>
+    <a href="#knight" id="tab-knight">Crusaders Charge</a>
     <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
     <a href="#trivia" id="tab-trivia">Trivia</a>
   </div>
@@ -121,9 +121,9 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 
   <!-- KNIGHT -->
   <section class="panel" id="panel-knight" aria-labelledby="tab-knight" hidden>
-    <h2>Knight's Charge</h2>
+    <h2>Crusaders Charge</h2>
     <p class="how">Ride the Crusader knight as far as you can! <b>Tap, click or press Space</b> to jump over cones, nets and puddles. Tap again in the air for a <b>double jump</b>. Grab volleyballs for +25 bonus points. The charge gets faster the longer you ride.</p>
-    <div class="stage"><canvas id="kcv" width="800" height="450" aria-label="Knight's Charge runner game. Tap or press space to jump."></canvas></div>
+    <div class="stage"><canvas id="kcv" width="800" height="450" aria-label="Crusaders Charge runner game. Tap or press space to jump."></canvas></div>
     <div class="row"><span class="stat">Score: <span id="ksc">0</span></span><span class="stat">Best: <span id="kbs">0</span></span><span>Keys: Space or ↑ to jump</span></div>
   </section>
 
@@ -289,7 +289,7 @@ const Arcade=(()=>{
   return {draw, pause(){if(state==='play'){state='over'} draw()}, resume(){draw()}};
 })();
 
-/* ---------- KNIGHT'S CHARGE ---------- */
+/* ---------- CRUSADERS CHARGE ---------- */
 let knightActive=false;
 const Knight=(()=>{
   const cv=$('kcv'), ctx=cv.getContext('2d'), W=800, H=450, GROUND=372;
@@ -408,7 +408,7 @@ const Knight=(()=>{
       const r=62,cx=W/2,cy=118; ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.closePath();ctx.fillStyle='#cd0b3f';ctx.fill();ctx.clip();
       if(logo.complete&&logo.naturalWidth)ctx.drawImage(logo,cx-r,cy-r,r*2,r*2);ctx.restore();
       ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
-      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='48px BPimperial, Impact, sans-serif';ctx.fillText(state==='over'?'FALLEN CRUSADER!':"KNIGHT'S CHARGE",W/2,232);
+      ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='48px BPimperial, Impact, sans-serif';ctx.fillText(state==='over'?'FALLEN CRUSADER!':"CRUSADERS CHARGE",W/2,232);
       ctx.font='22px Anton, Impact, sans-serif';
       ctx.fillText(state==='over'?('Score '+(score+bonus)+'   ·   Best '+best):'Tap to jump · tap twice to double jump',W/2,268);
       ctx.fillStyle='#cd0b3f';ctx.beginPath();ctx.roundRect(W/2-130,292,260,54,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='24px Anton, Impact, sans-serif';ctx.fillText(state==='over'?'CHARGE AGAIN':'TAP TO CHARGE',W/2,328);
