@@ -92,14 +92,13 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
       <li><div><h3>Sign the waiver and medical form</h3><p>A parent or guardian signs the participation waiver and fills in emergency contacts, allergies and medical notes. This goes straight to the coaches and is kept private.</p><a class="btn" data-link="waiver">Open waiver &amp; medical form</a></div></li>
       <li id="dues"><div><h3>Pay dues</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Pay in full or in three payments. Need-based scholarships are available. Just ask, and it stays between you and the director.</p><div class="quick"><a class="btn" data-link="pay">New player: pay $250</a><a class="btn" data-link="payReturning">Returning: pay $190</a></div></div></li>
       <li><div><h3>Read the info packet</h3><p>Season dates, costs, expectations, travel and who to contact. Please read it together as a family.</p><a class="btn" data-link="packet">Download the packet</a></div></li>
-      <li><div><h3>Join team communication</h3><p>All schedule changes and announcements go out through our team group. Parents and players should both join.</p><a class="btn" data-link="chat">Join the team group</a></div></li>
+      <li><div><h3>Join us on sportsYou</h3><p>Our schedule, announcements and team chat all live in the free <b>sportsYou</b> app. Once you register, we'll send you our team access code. Parents and players should both join. Players under 13 use a parent's account.</p><a class="btn" href="https://sportsyou.com" target="_blank" rel="noopener">Get sportsYou</a></div></li>
     </ol>
   </section>
 
   <section id="schedule">
     <h2>Schedule</h2>
-    <p class="lead">The season runs December through early May. We practice 2–3 times a week. Practice times and locations are shared with registered families in the team group.</p>
-    <div id="calbox"></div>
+    <p class="lead">The season runs December through early May. We practice 2–3 times a week. The full schedule (practices, tournaments and trips) is in our <b>sportsYou</b> team calendar, which you can sync to your phone's calendar. To keep players safe, we don't post practice times or locations publicly.</p>
   </section>
 
   <section id="travel">
@@ -117,7 +116,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
       </div>
       <div class="card"><h3>Carpools and rooms</h3>
         <ul>
-          <li>We organize carpools in the team group before each trip.</li>
+          <li>We organize carpools on sportsYou before each trip.</li>
           <li>Players room with teammates; families share costs.</li>
           <li>Every trip has an adult from the club with the team at all times.</li>
           <li>Players follow the team schedule, curfew and code of conduct on the road.</li>
@@ -160,17 +159,12 @@ const LINKS={
   pay:'https://buy.stripe.com/bJecMXgXQ6Ty36f020afS01',  // Stripe: new player $250
   payReturning:'https://buy.stripe.com/fZu14f6jc3Hm5eneWUafS00',  // Stripe: returning player $190
   packet:'',     // parent info packet PDF
-  chat:'',       // team group invite link
-  calendar:''    // Google Calendar "embed" link (Settings → Integrate calendar → Embed code src)
 };
 document.querySelectorAll('[data-link]').forEach(a=>{
   const url=LINKS[a.dataset.link];
   if(url){a.href=url;a.target='_blank';a.rel='noopener'}
   else{a.classList.add('off');a.setAttribute('aria-disabled','true');a.textContent=a.textContent+': coming soon'}
 });
-const box=document.getElementById('calbox');
-if(LINKS.calendar){box.className='cal';box.innerHTML='<iframe title="Crusaders season calendar" loading="lazy"></iframe>';box.firstChild.src=LINKS.calendar}
-else{box.innerHTML='<p class="note">The full season calendar will appear here soon. In the meantime, watch the team group for dates.</p>'}
 </script>
 <script src="holiday.js"></script>
 </body>
