@@ -313,23 +313,23 @@ const P={srv:{x:30,y:300},oSrv:{x:770,y:100},set:{x:372,y:150},oSet:{x:428,y:250
 function nextRally(){
   M.rally=0;M.hb=-1;M.oz=-1;M.decoy=-1;M.hit=null;
   if(M.serve===0){const s=M.servers[M.srv%6];M.ball={x:P.srv.x,y:P.srv.y,z:30};M.server=s;
-    M.prompt={type:'serve',pos:0,dir:1,speed:0.016+R()*0.006,sweet:0.1+0.025*coach()};M.phase='serve';banner('#'+s.num+' '+s.last+' TO SERVE',70);if(M.auto)autoPrompt()}
-  else{M.ball={x:P.oSrv.x,y:P.oSrv.y,z:30};M.phase='oserve';wait(26,()=>{const lane=ri(0,2);fly({x:165,y:LANES[lane]},120,46,()=>{const o=recvOut();
+    M.prompt={type:'serve',pos:0,dir:1,speed:0.012+R()*0.005,sweet:0.1+0.025*coach()};M.phase='serve';banner('#'+s.num+' '+s.last+' TO SERVE',70);if(M.auto)autoPrompt()}
+  else{M.ball={x:P.oSrv.x,y:P.oSrv.y,z:30};M.phase='oserve';wait(26,()=>{const lane=ri(0,2);fly({x:165,y:LANES[lane]},120,60,()=>{const o=recvOut();
     if(o.t==='err'){banner('THEIR SERVE IS OUT');point(0)}else if(o.t==='ace'){banner('ACE AGAINST US');point(1)}else ourAttack(o.q)})})}
 }
 function ourAttack(p){
   M.rally++;if(M.rally>10){banner(R()<.5?'LONG RALLY WON':'LONG RALLY LOST');point(R()<.5?0:1);return}
-  M.phase='pass';fly(P.set,140,30,()=>{M.hb=ri(0,2);M.pass=p;M.prompt={type:'choose',n:240,max:240,p};M.phase='choose';if(M.auto)autoPrompt()});
+  M.phase='pass';fly(P.set,140,40,()=>{M.hb=ri(0,2);M.pass=p;M.prompt={type:'choose',n:240,max:240,p};M.phase='choose';if(M.auto)autoPrompt()});
 }
 function choose(z){
   const pr=M.prompt;if(z===1&&pr.p<0.45)return; M.prompt=null;M.hit=z;
-  const h=hitterFor(z);fly({x:330,y:LANES[z]},150,26,()=>{M.prompt={type:'spike',ring:86,speed:1.9+R()*0.7,tol:6+2*coach(),z};M.phase='spike';if(M.auto)autoPrompt()});
+  const h=hitterFor(z);fly({x:330,y:LANES[z]},150,34,()=>{M.prompt={type:'spike',ring:86,speed:1.4+R()*0.5,tol:6+2*coach(),z};M.phase='spike';if(M.auto)autoPrompt()});
   banner(h.last.toUpperCase()+' ON THE ATTACK',40);
 }
 function spike(tm){
   const z=M.prompt.z;M.prompt=null;const o=spikeOut(z,tm,M.pass,M.hb);
   const tx=o.t==='err'?(R()<.5?400:790):560+R()*180, ty=o.t==='err'?LANES[z]:60+R()*280;
-  fly({x:tx,y:ty},o.t==='err'?20:10,16,()=>{
+  fly({x:tx,y:ty},o.t==='err'?20:10,21,()=>{
     if(o.t==='err'){M.stats.errors++;banner(tx<=400?'INTO THE NET':'HIT OUT');point(1)}
     else if(o.t==='kill'){M.stats.kills++;banner('KILL!',60,tm>0.85?'Perfect timing':'');point(0)}
     else if(o.t==='blocked'){banner('BLOCKED!',60,'They read the set');M.ball.x=420;point(1)}
@@ -338,14 +338,14 @@ function spike(tm){
 }
 function oppAttack(op){
   M.rally++;if(M.rally>10){banner(R()<.5?'LONG RALLY WON':'LONG RALLY LOST');point(R()<.5?0:1);return}
-  M.phase='opass';fly(P.oSet,140,30,()=>{M.oz=oppZone(op);M.decoy=op>0.5&&R()<0.4?(M.oz+ri(1,2))%3:-1;M.op=op;
-    M.prompt={type:'block',n:Math.round(96+12*coach()),max:Math.round(96+12*coach())};M.phase='block';if(M.auto)autoPrompt()});
+  M.phase='opass';fly(P.oSet,140,40,()=>{M.oz=oppZone(op);M.decoy=op>0.5&&R()<0.4?(M.oz+ri(1,2))%3:-1;M.op=op;
+    M.prompt={type:'block',n:Math.round(120+12*coach()),max:Math.round(120+12*coach())};M.phase='block';if(M.auto)autoPrompt()});
 }
 function block(bz){
   M.prompt=null;const oz=M.oz,o=oppAtkOut(oz,bz,M.op);M.bz=bz;
-  fly({x:470,y:LANES[oz]},150,18,()=>{
+  fly({x:470,y:LANES[oz]},150,24,()=>{
     const tx=o.t==='stuff'?520+R()*120:o.t==='oerr'?(R()<.5?400:12):60+R()*260, ty=o.t==='stuff'?LANES[oz]:60+R()*280;
-    fly({x:tx,y:ty},10,16,()=>{
+    fly({x:tx,y:ty},10,21,()=>{
       if(o.t==='stuff'){M.stats.blocks++;banner('STUFF BLOCK!',60,'Great read');point(0)}
       else if(o.t==='oerr'){banner('THEIR HIT IS OUT');point(0)}
       else if(o.t==='okill'){banner('THEY SCORE',50,bz===oz?'Got a hand on it':bz<0?'Too slow on the block':'Wrong side');point(1)}
@@ -362,7 +362,7 @@ function point(w){
     if(M.sets[w]===2){wait(70,()=>finishMatch());banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);M.over=true;return}
     wait(90,()=>{M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;nextRally()});banner(w===0?'SET CRUSADERS':'SET '+S.teams[M.opp].short,90,'Sets '+M.sets[0]+' – '+M.sets[1]);return;
   }
-  wait(42,nextRally);
+  wait(50,nextRally);
 }
 function finishMatch(){
   const s=M.sets.slice();const bonus=applyOurResult(M.opp,s,true);lastResult={opp:M.opp,s,win:s[0]>s[1],bonus,stats:M.stats};
@@ -373,7 +373,7 @@ function autoPrompt(){
   const pr=M.prompt;if(!pr)return;
   wait(18,()=>{if(M.prompt!==pr)return;
     if(pr.type==='start'){M.prompt=null;nextRally()}
-    else if(pr.type==='serve'){M.prompt=null;const m=0.35+R()*0.5;fly({x:640,y:LANES[ri(0,2)]},120,40,()=>serveResolve(m))}
+    else if(pr.type==='serve'){M.prompt=null;const m=0.35+R()*0.5;fly({x:640,y:LANES[ri(0,2)]},120,52,()=>serveResolve(m))}
     else if(pr.type==='choose'){const ok=[0,1,2].filter(z=>z!==M.hb&&!(z===1&&pr.p<0.45));choose(ok.length?pick(ok):0)}
     else if(pr.type==='spike')spike(0.35+R()*0.5);
     else if(pr.type==='block')block(R()<0.5?M.oz:ri(0,2));
@@ -416,7 +416,7 @@ function input(pt){
   if(pr.type==='choose'||pr.type==='block'){if(!pt)return;const z=btnAt(pt);if(z<0)return;pr.type==='choose'?choose(z):block(z)}
 }
 function serveTap(){const pr=M.prompt;const d=Math.abs(pr.pos-0.5);const m=d>0.44?0.05:d<=pr.sweet?1:1-(d-pr.sweet)/(0.44-pr.sweet)*0.85;M.prompt=null;M.lastMeter=m;
-  fly({x:640,y:LANES[ri(0,2)]},120,40,()=>serveResolve(m))}
+  fly({x:640,y:LANES[ri(0,2)]},120,52,()=>serveResolve(m))}
 function spikeTap(){const pr=M.prompt;const tm=clamp(1-Math.max(0,Math.abs(pr.ring-22)-pr.tol)/40,0,1);spike(tm)}
 const BTN=[{x:30,y:368,w:236,h:66},{x:282,y:368,w:236,h:66},{x:534,y:368,w:236,h:66}];
 function btnAt(pt){for(let i=0;i<3;i++){const b=BTN[i];if(pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h)return i}return -1}
@@ -458,7 +458,14 @@ function draw(){
   ctx.fillStyle='rgba(205,11,63,.18)';ctx.fillRect(20,50,380,300);
   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(20,50,760,300);
   ctx.beginPath();ctx.moveTo(280,50);ctx.lineTo(280,350);ctx.moveTo(520,50);ctx.lineTo(520,350);ctx.stroke();
-  ctx.fillStyle='#000';ctx.fillRect(396,42,8,316);ctx.fillStyle='#fff';for(let y=46;y<354;y+=14)ctx.fillRect(398,y,4,7);
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(405,50,14,300);                       // net shadow on the floor
+  ctx.fillStyle='rgba(20,20,24,.55)';ctx.fillRect(392,46,16,308);                     // mesh band
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.beginPath();
+  for(let y=46;y<=354;y+=6){ctx.moveTo(392,y+.5);ctx.lineTo(408,y+.5)}
+  for(let x=392;x<=408;x+=4){ctx.moveTo(x+.5,46);ctx.lineTo(x+.5,354)}ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillRect(391,46,4,308);ctx.fillStyle='#d9d9d9';ctx.fillRect(395,46,1,308);   // white top tape
+  for(const ay of [50,350]){for(let k=0;k<4;k++){ctx.fillStyle=k%2?'#fff':RED;ctx.fillRect(396,ay-8+k*4,8,4)}}   // antennas
+  for(const py of [38,362]){ctx.fillStyle='#9aa3ad';ctx.beginPath();ctx.arc(400,py,7,0,7);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#5f6670';ctx.beginPath();ctx.arc(400,py,3,0,7);ctx.fill()}   // posts
   // players
   const st=M.st,us=[[st.OH1,330,LANES[0]],[st.MB1,330,LANES[1]],[st.OPP,330,LANES[2]],[st.OH2,165,LANES[0]],[st.L,165,LANES[1]],[st.S,P.set.x,P.set.y]];
   us.forEach(([p,x,y],i)=>{let gx=x,gy=y;if(M.phase==='serve'&&p===M.server){gx=P.srv.x;gy=P.srv.y}
