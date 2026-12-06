@@ -267,9 +267,15 @@ let cv=null,ctx=null,M=null,raf=0;
 function renderMatch(){
   root.innerHTML=`<div class="dstage"><canvas id="dcv" width="800" height="450" aria-label="Volleyball match. Tap or press space for timing, 1 2 3 to choose a side."></canvas></div>
   <div class="drow" style="margin-top:10px"><button class="dbtn sm ${M&&M.auto?'on':'alt'}" data-mact="auto">Auto-play: ${M&&M.auto?'on':'off'}</button><button class="dbtn sm alt" data-mact="simset">Sim rest of set</button><button class="dbtn sm alt" data-mact="simmatch">Sim rest of match</button></div>
-  <p class="dsmall" style="margin-top:8px"><b>How to play:</b> tap (or press Space) to stop the serve meter in the middle. Pick a hitter with the buttons (or keys 1, 2, 3), then tap when the shrinking ring lines up with the white circle to spike. On defense, block the side where their hitter is glowing.</p>`;
+  <p class="dsmall" style="margin-top:8px"><b>How to play:</b> <b>Serve:</b> drag toward where you want the ball to land and let go. A longer drag is a harder serve, but it can sail out. <b>Attack:</b> pick a hitter (buttons or keys 1, 2, 3), then drag to aim your spike and let go when the shrinking ring hits the white circle. Aim for open floor away from their diggers. A short drag is a soft tip over the block. <b>Defense:</b> block the side where their hitter is glowing. <b>Keyboard:</b> arrow keys aim, Space serves, and for spikes press Space to start the ring and again to hit.</p>`;
   cv=root.querySelector('#dcv');ctx=cv.getContext('2d');
-  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();input({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
+  const cpos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();const pt=cpos(e);const pr=M&&M.prompt;
+    if(pr&&(pr.type==='serve'||pr.type==='spike')&&!M.over){try{cv.setPointerCapture(e.pointerId)}catch(_){}pr.drag={sx:pt.x,sy:pt.y};if(pr.type==='spike')pr.started=true;return}
+    input(pt)});
+  cv.addEventListener('pointermove',e=>{const pr=M&&M.prompt;if(!pr||!pr.drag)return;const pt=cpos(e),vx=pt.x-pr.drag.sx,vy=pt.y-pr.drag.sy;if(Math.hypot(vx,vy)>12)pr.aim={dx:vx,dy:vy}});
+  const up=()=>{const pr=M&&M.prompt;if(!pr||!pr.drag)return;pr.drag=null;if(pr.type==='serve')doServe();else if(pr.type==='spike')doSpike()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   root.querySelectorAll('[data-mact]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.mact;if(!M||M.over)return;
     if(a==='auto'){M.auto=!M.auto;b.textContent='Auto-play: '+(M.auto?'on':'off');b.classList.toggle('on',M.auto);b.classList.toggle('alt',!M.auto);if(M.auto&&M.prompt)autoPrompt()}
     else if(a==='simset')fastSim(false);else if(a==='simmatch')fastSim(true)}));
@@ -280,7 +286,7 @@ function startMatch(opp,label){
   M={opp,label,sets:[0,0],pts:[0,0],setNo:1,serve:R()<.5?0:1,firstServe:0,srv:0,st,servers:[st.OH1,st.MB1,st.OPP,st.OH2,st.MB2,st.S],
     ball:{x:400,y:225,z:0},anim:null,wait:null,prompt:null,banner:null,phase:'intro',rally:0,auto:false,over:false,t:0,
     stats:{kills:0,aces:0,blocks:0,errors:0},hb:-1,oz:-1,decoy:-1,hit:null};
-  M.firstServe=M.serve;view='match';render();
+  M.firstServe=M.serve;jitterDef();view='match';render();
   banner('TAP TO START',0);M.prompt={type:'start'};
 }
 const oppR=()=>S.teams[M.opp].rating;
@@ -304,6 +310,21 @@ function oppAtkOut(oz,bz,op){
   if(r<stuff)return {t:'stuff'};if(r<stuff+0.08)return {t:'oerr'};if(r<stuff+0.08+kill)return {t:'okill'};return {t:'dug',q:0.3+R()*0.45};
 }
 function oppZone(op){const w=op<0.4?[.55,0,.45]:[.4,.25,.35];const r=R();return r<w[0]?0:r<w[0]+w[1]?1:2}
+function jitterDef(){M.def=[0,1,2].map(i=>({x:600+ri(0,80),y:LANES[i]+ri(-38,38)}))}
+const openness=L=>{let d=1e9;for(const q of M.def.concat([{x:470,y:LANES[1]}]))d=Math.min(d,Math.hypot(L.x-q.x,L.y-q.y));return clamp(d/110,0,1)};
+function origin(pr){return pr.type==='serve'?{x:P.srv.x,y:P.srv.y}:{x:330,y:LANES[pr.z]}}
+function landing(pr){const O=origin(pr),K=pr.type==='serve'?2.6:2.0;return {x:O.x+pr.aim.dx*K,y:O.y+pr.aim.dy*K}}
+function power(pr){const K=pr.type==='serve'?2.6:2.0;return clamp(Math.hypot(pr.aim.dx,pr.aim.dy)*K/(pr.type==='serve'?640:400),0,1.3)}
+function zoneOf(L,pr){if(L.x<404)return 'net';if(L.x>780||L.y<50||L.y>350)return 'out';if(pr.type==='spike'&&L.x<480)return 'tip';return 'in'}
+function serveOutAim(L,pw,pr){const zn=zoneOf(L,pr);if(zn==='net'||zn==='out')return {t:'err',why:zn};if(R()<0.02+Math.max(0,pw-0.85)*0.5)return {t:'err',why:'out'};
+  const sv=eff(M.servers[M.srv%6],'serve'),op=openness(L);const ace=clamp(0.02+0.12*op+0.10*pw+(sv-oppR())/350,0.01,0.35);if(R()<ace)return {t:'ace'};
+  return {t:'rally',q:clamp(0.75-0.25*op-0.2*pw+(oppR()-sv)/120+R()*0.2,0.15,1)}}
+function spikeOutAim(z,tm,p,hb,L,pw,pr){const zn=zoneOf(L,pr);if(zn==='net'||zn==='out')return {t:'err',why:zn};if(tm<0.15&&R()<0.6)return {t:'err',why:R()<.5?'net':'out'};
+  const h=hitterFor(z),atk=eff(h,'attack'),setQ=eff(M.st.S,'set')/100*(0.55+0.45*p);
+  const skill=(atk*(0.55+0.45*tm)*(0.75+0.35*setQ)+coach()*1.5-(oppR()+ri(-6,6)))/110,op=openness(L);let kill,blk;
+  if(zn==='tip'){blk=0.02;kill=clamp(0.22+0.4*op+skill*0.5,0.05,0.7)}
+  else{const away=clamp(Math.abs(L.y-LANES[z])/160,0,1),stack=z===hb?1:0.35;blk=clamp((0.05+0.16*stack)*(1-0.6*away)-0.05*tm,0.02,0.3);kill=clamp(0.2+0.35*op+0.22*Math.min(pw,1)+skill,0.06,0.9)}
+  const r=R();if(r<kill)return {t:'kill',tip:zn==='tip'};if(r<kill+blk)return {t:'blocked'};return {t:'dug',q:0.3+R()*0.5}}
 /* animation helpers */
 function fly(to,h,n,then){M.anim={from:{x:M.ball.x,y:M.ball.y},to,h,n,f:0,then}}
 function wait(n,then){M.wait={n,then}}
@@ -313,7 +334,7 @@ const P={srv:{x:30,y:300},oSrv:{x:770,y:100},set:{x:372,y:150},oSet:{x:428,y:250
 function nextRally(){
   M.rally=0;M.hb=-1;M.oz=-1;M.decoy=-1;M.hit=null;
   if(M.serve===0){const s=M.servers[M.srv%6];M.ball={x:P.srv.x,y:P.srv.y,z:30};M.server=s;
-    M.prompt={type:'serve',pos:0,dir:1,speed:0.012+R()*0.005,sweet:0.1+0.025*coach()};M.phase='serve';banner('#'+s.num+' '+s.last+' TO SERVE',70);if(M.auto)autoPrompt()}
+    jitterDef();M.prompt={type:'serve',aim:{dx:(600-P.srv.x)/2.6,dy:(200-P.srv.y)/2.6},drag:null};M.phase='serve';banner('#'+s.num+' '+s.last+' TO SERVE',70);if(M.auto)autoPrompt()}
   else{M.ball={x:P.oSrv.x,y:P.oSrv.y,z:30};M.phase='oserve';wait(26,()=>{const lane=ri(0,2);fly({x:165,y:LANES[lane]},120,60,()=>{const o=recvOut();
     if(o.t==='err'){banner('THEIR SERVE IS OUT');point(0)}else if(o.t==='ace'){banner('ACE AGAINST US');point(1)}else ourAttack(o.q)})})}
 }
@@ -323,18 +344,28 @@ function ourAttack(p){
 }
 function choose(z){
   const pr=M.prompt;if(z===1&&pr.p<0.45)return; M.prompt=null;M.hit=z;
-  const h=hitterFor(z);fly({x:330,y:LANES[z]},150,34,()=>{M.prompt={type:'spike',ring:86,speed:1.4+R()*0.5,tol:6+2*coach(),z};M.phase='spike';if(M.auto)autoPrompt()});
+  const h=hitterFor(z);fly({x:330,y:LANES[z]},150,34,()=>{jitterDef();M.prompt={type:'spike',ring:86,speed:1.15+R()*0.35,tol:9+2*coach(),z,aim:{dx:120,dy:(200-LANES[z])/2.4},drag:null,started:false};M.phase='spike';if(M.auto)autoPrompt()});
   banner(h.last.toUpperCase()+' ON THE ATTACK',40);
 }
-function spike(tm){
-  const z=M.prompt.z;M.prompt=null;const o=spikeOut(z,tm,M.pass,M.hb);
-  const tx=o.t==='err'?(R()<.5?400:790):560+R()*180, ty=o.t==='err'?LANES[z]:60+R()*280;
-  fly({x:tx,y:ty},o.t==='err'?20:10,21,()=>{
-    if(o.t==='err'){M.stats.errors++;banner(tx<=400?'INTO THE NET':'HIT OUT');point(1)}
-    else if(o.t==='kill'){M.stats.kills++;banner('KILL!',60,tm>0.85?'Perfect timing':'');point(0)}
-    else if(o.t==='blocked'){banner('BLOCKED!',60,'They read the set');M.ball.x=420;point(1)}
-    else{banner('DUG!',40);oppAttack(o.q)}
+function doSpike(tmOver){
+  const pr=M.prompt;if(!pr||pr.type!=='spike')return;const z=pr.z;
+  const tm=tmOver!=null?tmOver:clamp(1-Math.max(0,Math.abs(pr.ring-22)-pr.tol)/40,0,1);
+  const L=landing(pr),pw=power(pr);M.prompt=null;const o=spikeOutAim(z,tm,M.pass,M.hb,L,pw,pr);
+  const to=o.t==='err'&&o.why==='net'?{x:398,y:clamp(L.y,60,340)}:o.t==='blocked'?{x:410,y:LANES[z]}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
+  fly(to,o.t==='err'?16:(zoneOf(L,{type:'spike'})==='tip'?40:10),Math.round(o.t==='kill'&&!o.tip?16+10*(1-Math.min(pw,1)):22),()=>{
+    if(o.t==='err'){M.stats.errors++;banner(o.why==='net'?'INTO THE NET':'HIT OUT');point(1)}
+    else if(o.t==='kill'){M.stats.kills++;banner(o.tip?'TIP KILL!':'KILL!',60,tm>0.85?'Perfect timing':openness(L)>0.8?'Found the open floor':'');point(0)}
+    else if(o.t==='blocked'){banner('BLOCKED!',60,z===M.hb?'Hit into the double block':'They got a hand on it');point(1)}
+    else{banner('DUG!',40);jitterDef();oppAttack(o.q)}
   });
+}
+function doServe(){
+  const pr=M.prompt;if(!pr||pr.type!=='serve')return;const L=landing(pr),pw=power(pr);M.prompt=null;const o=serveOutAim(L,pw,pr);
+  const to=o.t==='err'&&L.x<404?{x:398,y:clamp(L.y,60,340)}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
+  fly(to,120,Math.round(60-18*Math.min(pw,1)),()=>{
+    if(o.t==='err'){M.stats.errors++;banner(L.x<404?'SERVE IN THE NET':'SERVE IS OUT');point(1)}
+    else if(o.t==='ace'){M.stats.aces++;banner('ACE!',60,openness(L)>0.8?'Right in the seam':'');point(0)}
+    else oppAttack(o.q)});
 }
 function oppAttack(op){
   M.rally++;if(M.rally>10){banner(R()<.5?'LONG RALLY WON':'LONG RALLY LOST');point(R()<.5?0:1);return}
@@ -373,9 +404,9 @@ function autoPrompt(){
   const pr=M.prompt;if(!pr)return;
   wait(18,()=>{if(M.prompt!==pr)return;
     if(pr.type==='start'){M.prompt=null;nextRally()}
-    else if(pr.type==='serve'){M.prompt=null;const m=0.35+R()*0.5;fly({x:640,y:LANES[ri(0,2)]},120,52,()=>serveResolve(m))}
+    else if(pr.type==='serve'){pr.aim={dx:(470+R()*290-P.srv.x)/2.6,dy:(70+R()*260-P.srv.y)/2.6};doServe()}
     else if(pr.type==='choose'){const ok=[0,1,2].filter(z=>z!==M.hb&&!(z===1&&pr.p<0.45));choose(ok.length?pick(ok):0)}
-    else if(pr.type==='spike')spike(0.35+R()*0.5);
+    else if(pr.type==='spike'){pr.aim={dx:(500+R()*260-330)/2,dy:(70+R()*260-LANES[pr.z])/2};doSpike(0.35+R()*0.5)}
     else if(pr.type==='block')block(R()<0.5?M.oz:ri(0,2));
   });
 }
@@ -411,17 +442,15 @@ function fastSim(all){
 function input(pt){
   if(!M||!M.prompt||M.over)return;const pr=M.prompt;
   if(pr.type==='start'){M.prompt=null;M.banner=null;nextRally();return}
-  if(pr.type==='serve'){serveTap();return}
-  if(pr.type==='spike'){spikeTap();return}
+  if(pr.type==='serve'){doServe();return}
+  if(pr.type==='spike'){if(!pr.started){pr.started=true;return}doSpike();return}
   if(pr.type==='choose'||pr.type==='block'){if(!pt)return;const z=btnAt(pt);if(z<0)return;pr.type==='choose'?choose(z):block(z)}
 }
-function serveTap(){const pr=M.prompt;const d=Math.abs(pr.pos-0.5);const m=d>0.44?0.05:d<=pr.sweet?1:1-(d-pr.sweet)/(0.44-pr.sweet)*0.85;M.prompt=null;M.lastMeter=m;
-  fly({x:640,y:LANES[ri(0,2)]},120,52,()=>serveResolve(m))}
-function spikeTap(){const pr=M.prompt;const tm=clamp(1-Math.max(0,Math.abs(pr.ring-22)-pr.tol)/40,0,1);spike(tm)}
 const BTN=[{x:30,y:368,w:236,h:66},{x:282,y:368,w:236,h:66},{x:534,y:368,w:236,h:66}];
 function btnAt(pt){for(let i=0;i<3;i++){const b=BTN[i];if(pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h)return i}return -1}
 window.addEventListener('keydown',e=>{
   if(!active||view!=='match'||!M||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;const pr=M.prompt;
+  if(pr&&(pr.type==='serve'||pr.type==='spike')){const d={ArrowUp:[0,-6],ArrowDown:[0,6],ArrowLeft:[-6,0],ArrowRight:[6,0],w:[0,-6],s:[0,6],a:[-6,0],d:[6,0]}[k];if(d){e.preventDefault();pr.aim={dx:pr.aim.dx+d[0],dy:pr.aim.dy+d[1]};return}}
   const zone={'1':0,'2':1,'3':2,ArrowLeft:0,ArrowUp:1,ArrowRight:2}[k];
   if(k===' '||k==='Enter'){e.preventDefault();if(e.repeat)return;if(pr&&(pr.type==='start'||pr.type==='serve'||pr.type==='spike'))input(null)}
   else if(zone!==undefined&&pr&&(pr.type==='choose'||pr.type==='block')){e.preventDefault();pr.type==='choose'?choose(zone):block(zone)}
@@ -435,8 +464,7 @@ function step(){
   else if(M.wait){M.wait.n--;if(M.wait.n<=0){const th=M.wait.then;M.wait=null;th&&th()}}
   if(!M)return;
   const pr=M.prompt;if(!pr)return;
-  if(pr.type==='serve'){pr.pos+=pr.dir*pr.speed;if(pr.pos>=1){pr.pos=1;pr.dir=-1}if(pr.pos<=0){pr.pos=0;pr.dir=1}}
-  else if(pr.type==='spike'){pr.ring-=pr.speed;if(pr.ring<=2&&!M.auto)spike(0.05)}
+  if(pr.type==='spike'&&pr.started){pr.ring-=pr.speed;if(pr.ring<=2&&!M.auto)doSpike()}
   else if(pr.type==='choose'){pr.n--;if(pr.n<=0&&!M.auto){const ok=[0,1,2].filter(z=>!(z===1&&pr.p<0.45));choose(ok.sort((a,b)=>eff(hitterFor(b),'attack')-eff(hitterFor(a),'attack'))[0])}}
   else if(pr.type==='block'){pr.n--;if(pr.n<=0&&!M.auto)block(-1)}
 }
@@ -472,7 +500,7 @@ function draw(){
     const glow=M.prompt&&M.prompt.type==='choose'&&i<3&&!(i===1&&M.prompt.p<0.45)?0.8:0;dot(gx,gy,RED,'#'+p.num,glow,p)});
   for(let i=0;i<3;i++){let y=LANES[i];const blockers=M.hb>=0&&M.prompt&&M.prompt.type==='choose'?(i===M.hb?2:1):1;
     if(blockers===2){dot(470,y-20,oc,'',0,oppPlayer(i));dot(470,y+20,oc,'',0,oppPlayer(6));txt('BLOCK',470,y-46,14)}else dot(470,y,oc,'',M.prompt&&M.prompt.type==='block'?(i===M.oz?0.95:i===M.decoy&&M.prompt.n>M.prompt.max*0.5?0.5:0):0,oppPlayer(i));
-    dot(635,y,oc,'',0,oppPlayer(3+i))}
+    const dp=M.def?M.def[i]:{x:635,y};dot(dp.x,dp.y,oc,'',0,oppPlayer(3+i))}
   // ball
   const b=M.ball;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(b.x,b.y+4,9,4,0,0,7);ctx.fill();
   const by=b.y-b.z;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,by,9+b.z/40,0,7);ctx.fill();ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,by,6+b.z/50,-.6,1.6);ctx.stroke();ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,by,9+b.z/40,0,7);ctx.stroke();
@@ -485,13 +513,20 @@ function draw(){
   // prompts
   const pr=M.prompt;
   if(pr&&pr.type==='start'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,40,W,H-40);txt(M.label.toUpperCase(),400,170,22);txt('CRUSADERS VS '+S.teams[M.opp].name.toUpperCase(),400,215,30,'center','BPimperial, Impact, sans-serif');txt('TAP TO START',400,280,26,'center','Anton, Impact, sans-serif',RED)}
-  if(pr&&pr.type==='serve'){const x0=150,w=500,y=405;ctx.fillStyle='#000';ctx.fillRect(x0-6,y-6,w+12,34);
-    ctx.fillStyle='#5a0a22';ctx.fillRect(x0,y,w,22);ctx.fillStyle='#777';ctx.fillRect(x0+w*0.06,y,w*0.88,22);
-    ctx.fillStyle='#fff';ctx.fillRect(x0+w*(0.5-pr.sweet),y,w*pr.sweet*2,22);ctx.fillStyle=RED;ctx.fillRect(x0+w*pr.pos-3,y-6,6,34);
-    txt('TAP TO SERVE',400,y-12,20);if(M.server){ctx.fillStyle='#2a2a30';ctx.fillRect(40,384,48,48);drawFace(ctx,40,384,3,M.server);txt('#'+M.server.num,64,446,14)}}
-  if(pr&&pr.type==='spike'){const x=330,y=Math.max(72,LANES[pr.z]-50);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=pr.tol*2;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
-    ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,Math.max(1,pr.ring),0,7);ctx.stroke();txt('TAP TO SPIKE',400,430,22)}
+  if(pr&&(pr.type==='serve'||pr.type==='spike')){
+    const O=origin(pr),L=landing(pr),pw=power(pr),zn=zoneOf(L,pr),bad=zn==='net'||zn==='out';
+    ctx.setLineDash([8,7]);ctx.strokeStyle=bad?RED:'#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(O.x,O.y);ctx.lineTo(L.x,L.y);ctx.stroke();ctx.setLineDash([]);
+    const r=8+Math.min(pw,1.2)*8;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.beginPath();ctx.moveTo(L.x-r,L.y-r);ctx.lineTo(L.x+r,L.y+r);ctx.moveTo(L.x+r,L.y-r);ctx.lineTo(L.x-r,L.y+r);ctx.stroke();
+    ctx.lineWidth=2.5;ctx.strokeStyle=bad?RED:'#fff';ctx.stroke();
+    if(zn!=='in')txt(zn==='net'?'NET':zn==='out'?'OUT':'TIP',clamp(L.x,40,760),clamp(L.y-r-8,60,440),16,'center','Anton, Impact, sans-serif',bad?RED:'#fff');
+    const bx=250,bw=300,by=412;ctx.fillStyle='#000';ctx.fillRect(bx-4,by-4,bw+8,22);ctx.fillStyle='#333';ctx.fillRect(bx,by,bw,14);ctx.fillStyle=pw>0.95?RED:'#fff';ctx.fillRect(bx,by,bw*Math.min(pw,1.2)/1.2,14);
+    txt('POWER',bx-36,by+13,14);
+    if(pr.type==='serve'){txt('DRAG TO AIM YOUR SERVE · LET GO TO SERVE',400,402,18);if(M.server){ctx.fillStyle='#2a2a30';ctx.fillRect(40,384,48,48);drawFace(ctx,40,384,3,M.server);txt('#'+M.server.num,64,446,14)}}
+    else{const x=248,y=LANES[pr.z];ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=pr.tol*2;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
+      if(pr.started){ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,Math.max(1,pr.ring),0,7);ctx.stroke()}
+      txt(pr.started?'LET GO WHEN THE RING HITS THE CIRCLE':'DRAG TO AIM YOUR SPIKE',400,402,18)}
+  }
   if(pr&&(pr.type==='choose'||pr.type==='block')){
     ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,356,W,94);
     const names=['LEFT','MIDDLE','RIGHT'];
