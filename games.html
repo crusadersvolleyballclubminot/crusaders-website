@@ -532,8 +532,8 @@ const Quest=(()=>{
     if(keys.jumpPressed){p.buf=8;keys.jumpPressed=false}
     if(p.buf>0)p.buf--;
     if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
-    if(p.buf>0&&p.coyote>0){p.vy=-13.5;p.buf=0;p.coyote=0;p.ground=false}
-    if(!keys.jump&&p.vy<-6)p.vy=-6;
+    if(p.buf>0&&p.coyote>0){p.vy=-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
+    if(p.jt>0)p.jt--;else if(!keys.jump&&p.vy<-6)p.vy=-6;
     p.vy=Math.min(p.vy+0.6,14);
     moveX(p);if(p.x<0)p.x=0;
     const ry=moveY(p);p.ground=!!(ry&&ry.floor);
@@ -715,7 +715,7 @@ const Quest=(()=>{
     tiles();
     L.ents.forEach(e=>{if(e.x>camX-60&&e.x<camX+W+60)enemy(e)});
     if(L.boss)boss(L.boss);
-    if(!(p.inv>0&&(t>>2)%2))knight(p.x,p.y,p.face,p.run,!p.ground);
+    if(!(p.inv>0&&(t>>2)%2))knight(p.x-camX,p.y,p.face,p.run,!p.ground);
     flying.forEach(q=>{ctx.globalAlpha=Math.min(1,q.t/12);vball(q.x-camX,q.y,11)});ctx.globalAlpha=1;
     pops.forEach(q=>{ctx.globalAlpha=Math.min(1,q.t/20);txt(q.txt,q.x-camX,q.y,20,'center')});ctx.globalAlpha=1;
     // HUD
