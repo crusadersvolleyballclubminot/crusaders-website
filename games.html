@@ -112,6 +112,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <a href="#spike" id="tab-spike">Bump, Set, Spike!</a>
     <a href="#knight" id="tab-knight">Crusaders Charge</a>
     <a href="#quest" id="tab-quest">Crusader Quest</a>
+    <a href="#dynasty" id="tab-dynasty">Dynasty</a>
     <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
     <a href="#trivia" id="tab-trivia">Trivia</a>
   </div>
@@ -142,6 +143,13 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div>
     <div class="row"><span class="stat">Score: <span id="qsc">0</span></span><span class="stat">Best: <span id="qbs">0</span></span></div>
   </section>
+
+  <section class="panel" id="panel-dynasty" aria-labelledby="tab-dynasty" hidden>
+    <h2>Crusaders Dynasty</h2>
+    <p class="how">Run the Crusaders like a real club director. Play the big moments of every match (serves, spikes and blocks), then recruit players, keep your team happy, upgrade your club and chase championships season after season. Your dynasty saves on this device.</p>
+    <div id="dyn" class="dyn"></div>
+  </section>
+  <script src="dynasty.js"></script>
 
   <section class="panel" id="panel-volleydle" aria-labelledby="tab-volleydle" hidden>
     <h2>Volley-dle</h2>
@@ -174,7 +182,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- tabs ---------- */
-const names=['spike','knight','quest','volleydle','trivia'];
+const names=['spike','knight','quest','dynasty','volleydle','trivia'];
 let arcadeActive=false;
 function route(){
   const h=(location.hash||'#spike').slice(1); const cur=names.includes(h)?h:'spike';
@@ -182,6 +190,7 @@ function route(){
   arcadeActive=cur==='spike'; if(!arcadeActive) Arcade.pause();
   knightActive=cur==='knight'; if(!knightActive&&typeof Knight!=='undefined') Knight.pause(); else if(knightActive) Knight.draw();
   questActive=cur==='quest'; if(typeof Quest!=='undefined'){ if(questActive) Quest.show(); else Quest.pause(); }
+  if(window.Dynasty){ if(cur==='dynasty') Dynasty.show(); else Dynasty.pause(); }
 }
 window.addEventListener('hashchange',route);
 
