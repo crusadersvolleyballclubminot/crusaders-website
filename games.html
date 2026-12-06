@@ -67,6 +67,7 @@ main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 5
 .qpad div{display:flex;gap:12px}
 .qpad button{width:76px;height:76px;border-radius:50%;border:3px solid #000;background:#000;color:#fff;font:400 26px Anton,Impact,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .qpad .qj{width:96px;height:96px;font-size:22px;background:var(--red);letter-spacing:.06em}
+.qpad .qs{font-size:17px;letter-spacing:.04em;align-self:flex-end}
 .qpad button.on{transform:scale(.94);filter:brightness(1.3)}
 @media (pointer:coarse){.qpad{display:flex}}
 .bpad{display:none;justify-content:space-between;gap:10px;margin-top:12px;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -171,9 +172,9 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- WORDLE -->
   <section class="panel" id="panel-quest" aria-labelledby="tab-quest" hidden>
     <h2>Crusader Quest</h2>
-    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg and on to Minneapolis! Use the <b>arrow keys or A and D</b> to move and <b>Space or ↑</b> to jump. Hold jump to go higher. On a phone, use the buttons under the game (turning your phone sideways helps). Jump on dodgeballs to knock them out, grab volleyballs, hit the volleyball blocks from below, and beat King Dodgeball in Minneapolis.</p>
+    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg and on to Minneapolis! Use the <b>arrow keys or A and D</b> to move and <b>Space or ↑</b> to jump. Hold jump to go higher. On a phone, use the buttons under the game (turning your phone sideways helps). Jump on trolls and slimes to knock them out, grab volleyballs, and hit the volleyball blocks from below. Press <b>F or X</b> (or the SPIKE button) to spike a volleyball at enemies. Each throw uses one of your volleyballs. In Minneapolis, Grumbleclaw the Dragon hates volleyball: dodge his fireballs, then spike volleyballs at him or jump on his head to win.</p>
     <div class="stage"><canvas id="qcv" width="800" height="450" aria-label="Crusader Quest platform game. Arrow keys to move, space to jump."></canvas></div>
-    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div>
+    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><div><button type="button" data-k="throw" class="qs" aria-label="Spike a volleyball">SPIKE</button><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div></div>
     <div class="row"><span class="stat">Score: <span id="qsc">0</span></span><span class="stat">Best: <span id="qbs">0</span></span></div>
   </section>
 
@@ -626,10 +627,10 @@ const Quest=(()=>{
       Q(x,r){g[r][x]='?'},
       S(a,b,r=8){for(let x=a;x<=b;x++)g[r][x]='^'},
       C(a,b,r){for(let x=a;x<=b;x++)g[r][x]='o'},
-      E(x,r=8,kind='walk'){out.ents.push({kind,x:x*T+6,y:(r+1)*T-28,w:28,h:28,vx:-1.1,vy:0,alive:true,t:Math.floor(Math.random()*80),squash:0})},
+      E(x,r=8,kind='walk'){const big=kind==='walk';out.ents.push({kind,x:x*T+(big?4:6),y:(r+1)*T-(big?36:28),w:big?32:28,h:big?36:28,vx:-1.1,vy:0,alive:true,t:Math.floor(Math.random()*80),squash:0})},
       K(x){out.checks.push({x:x*T,on:false})},
       F(x){out.flag={x:x*T}},
-      B(x,min=128){out.boss={x:x*T,y:9*T-90,w:90,h:90,vx:-1.6,vy:0,hp:3,inv:0,t:0,alive:true,on:false,shots:[],minX:min*T,maxX:w*T,pop:0}}
+      B(x,min=128){out.boss={x:x*T,y:9*T-90,w:90,h:90,vx:-1.6,vy:0,hp:6,max:6,every:110,inv:0,t:0,alive:true,on:false,shots:[],minX:min*T,maxX:w*T,pop:0}}
     });
     return out;
   }
@@ -648,15 +649,20 @@ const Quest=(()=>{
     return null}
 
   let state='title', lvl=0, unlocked=Math.min(store.get('cvc-quest-level',0),LEVELS.length-1), best=store.get('cvc-quest-best',0);
-  let bumps=[], flying=[], p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
-  const keys={left:false,right:false,jump:false,jumpPressed:false};
+  let bumps=[], flying=[], throws=[], p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
+  const keys={left:false,right:false,jump:false,jumpPressed:false,throwPressed:false};
   $('qbs').textContent=best;
-  function loadLevel(i){lvl=i;L=makeLevel(LEVELS[i]);p={x:2*T,y:9*T-38,w:24,h:38,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0};camX=0;pops=[];bumps=[];flying=[];lvlStartScore=score}
-  function startGame(i){score=0;balls=0;lives=3;loadLevel(i);state='play';window.Snd&&Snd.music('quest')}
+  function loadLevel(i){lvl=i;L=makeLevel(LEVELS[i]);p={x:2*T,y:9*T-38,w:24,h:38,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0,cool:0,warn:0};camX=0;pops=[];bumps=[];flying=[];throws=[];keys.throwPressed=false;lvlStartScore=score}
+  function startGame(i){score=0;balls=3;lives=3;loadLevel(i);state='play';window.Snd&&Snd.music('quest')}
   function saveBest(){if(score>best){best=score;store.set('cvc-quest-best',best);$('qbs').textContent=best}}
   function pop(x,y,txt){pops.push({x,y,txt,t:45})}
-  function respawn(){const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.y=4*T;p.vx=0;p.vy=0;p.inv=90}
+  function respawn(){const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.y=4*T;p.vx=0;p.vy=0;p.inv=90;throws=[];if(L.boss&&L.boss.alive&&L.boss.on&&balls<3){balls=3;pop(p.x+12,p.y-10,'3 VOLLEYBALLS!')}}
   function hurt(fell){if(!fell&&p.inv>0)return;lives--;window.Snd&&Snd.play('hurt');if(lives<=0){state='over';saveBest();window.Snd&&Snd.play('gameover');window.Snd&&Snd.music(null);return}respawn()}
+  function hitBoss(b,dmg,inv){b.hp=Math.max(0,b.hp-dmg);b.inv=inv;score+=50*dmg;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+'+(50*dmg));
+    b.vx=(b.vx<0?-1:1)*Math.min(4.2,Math.abs(b.vx)*(dmg>1?1.25:1.1));
+    if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'DRAGON DEFEATED! +400')}}
+  function throwBall(){if(p.cool>0)return;if(balls<=0){if(!p.warn){pop(p.x+12,p.y-12,'NO VOLLEYBALLS');p.warn=40}return}
+    balls--;p.cool=14;window.Snd&&Snd.play('spike');throws.push({x:p.face>0?p.x+p.w-2:p.x-14,y:p.y+8,w:16,h:16,vx:p.face*8+p.vx*.4,vy:-2,t:0,bn:0})}
   function levelClear(){score+=100;window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
 
   function step(){
@@ -667,6 +673,8 @@ const Quest=(()=>{
     else if(keys.right&&!keys.left){p.vx=Math.min(p.vx+acc,max);p.face=1}
     else{p.vx*=p.ground?0.72:0.95;if(Math.abs(p.vx)<0.1)p.vx=0}
     if(keys.jumpPressed){p.buf=8;keys.jumpPressed=false}
+    if(p.cool>0)p.cool--;if(p.warn>0)p.warn--;
+    if(keys.throwPressed){keys.throwPressed=false;throwBall()}
     if(p.buf>0)p.buf--;
     if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
     if(p.buf>0&&p.coyote>0){window.Snd&&Snd.play('jump');p.vy=-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
@@ -683,6 +691,16 @@ const Quest=(()=>{
       else if(ch==='^'&&overlap(p,{x:c*T+8,y:r*T+14,w:T-16,h:T-14}))hurt(false)}
     if(state!=='play')return;
     if(p.y>H+40){hurt(true);if(state!=='play')return}
+    // thrown volleyballs
+    for(const z of throws){z.t++;z.vy+=0.1;z.x+=z.vx;z.y+=z.vy;
+      if(z.t>100||z.y>H){z.dead=true;continue}
+      if(solid(tileAt(Math.floor((z.x+8)/T),Math.floor((z.y+8)/T)))){if(z.vy>0&&!z.bn&&!solid(tileAt(Math.floor((z.x+8)/T),Math.floor((z.y+8-z.vy)/T)))){z.bn=1;z.y-=z.vy;z.vy=-3.5}else{z.dead=true;continue}}
+      for(const e of L.ents)if(e.alive&&overlap(z,e)){e.alive=false;e.squash=20;z.dead=true;score+=50;window.Snd&&Snd.play('stomp');pop(e.x+14,e.y-6,'+50');break}
+      const bb=L.boss;if(!z.dead&&bb&&bb.alive&&bb.on){
+        for(const sh of bb.shots)if(!sh.dead&&overlap(z,sh)){sh.dead=true;z.dead=true;score+=10;pop(sh.x+9,sh.y-6,'+10');window.Snd&&Snd.play('hit');break}
+        if(!z.dead&&overlap(z,bb)){z.dead=true;if(bb.inv===0)hitBoss(bb,1,24);else window.Snd&&Snd.play('hit')}}
+    }
+    throws=throws.filter(z=>!z.dead);
     // checkpoint and flag
     for(const ck of L.checks)if(!ck.on&&p.x>=ck.x){ck.on=true;window.Snd&&Snd.play('check');pop(ck.x+10,7*T,'CHECKPOINT')}
     // enemies
@@ -706,7 +724,7 @@ const Quest=(()=>{
     // boss
     const b=L.boss;
     if(b&&b.alive){
-      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss')}
+      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss');pop(b.x+45,b.y-24,'NO VOLLEYBALL ALLOWED!');if(balls<5){balls=5;pop(p.x+12,p.y-10,'5 VOLLEYBALLS!')}}
       if(b.on){
         b.t++;if(b.inv>0)b.inv--;
         b.vy=Math.min(b.vy+0.6,14);b.x+=b.vx;b.y+=b.vy;
@@ -714,13 +732,11 @@ const Quest=(()=>{
         if(b.x<b.minX){b.x=b.minX;b.vx=Math.abs(b.vx)}
         if(b.x+b.w>b.maxX){b.x=b.maxX-b.w;b.vx=-Math.abs(b.vx)}
         if(g&&b.t%150===0)b.vy=-12;
-        const every=110-(3-b.hp)*25;
-        if(b.t%every===0){const dir=p.x+p.w/2<b.x+b.w/2?-1:1;b.shots.push({x:b.x+b.w/2-9,y:b.y+20,w:18,h:18,vx:dir*(3+Math.random()*2.5),vy:-7-Math.random()*3})}
+        const every=b.every=110-Math.floor((b.max-b.hp)/2)*25;
+        if(b.t%every===0){const dir=p.x+p.w/2<b.x+b.w/2?-1:1;window.Snd&&Snd.play('crash');b.shots.push({x:dir>0?b.x+b.w-6:b.x-12,y:b.y+18,w:18,h:18,vx:dir*(3+Math.random()*2.5),vy:-7-Math.random()*3})}
         if(overlap(p,b)){
           if(p.vy>0&&p.y+p.h-b.y<24&&b.inv===0){
-            b.hp--;b.inv=60;p.vy=-11;score+=100;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+100');
-            b.vx=(b.vx<0?-1:1)*Math.abs(b.vx)*1.35;
-            if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'+500')}
+            p.vy=-11;hitBoss(b,2,60);
           }else if(b.inv===0||p.y+p.h-b.y>=24){hurt(false);if(state!=='play')return}
         }
       }
@@ -831,10 +847,10 @@ const Quest=(()=>{
   function qp(x,y,w,h,col){q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
   function qcirc(cx,cy,r,col){for(let y=-r;y<=r;y++){const w=Math.round(Math.sqrt(Math.max(0,r*r-y*y)+r*.4));qp(cx-w,cy+y,w*2+1,1,col)}}
   const KN={pal:{g:'#c4ccd4',G:'#7d8791',k:'#111111',r:RED,R:'#8f0a2c',w:'#ffffff',l:'#8a96a3',b:'#3a2a20',p:RED},
-    top:['....ppp.....','...ppggggg..','..p.gggggG..','....gkkkkG..','....gggggG..','....ggggGG..','.....GGGG...','..Rrrrrrr...','.RRrrwrrrww.','.RRrwwwrwrw.','.RRrrwrrwrw.','.R.rrwrrwrw.','.R.rrwrrrww.','...RRRRR.w..'],
-    legs:[['...ll.ll....','...ll.ll....','...ll..ll...','..bbb..bbb..'],['...ll.ll....','....lll.....','....ll......','...bbbb.....'],['..ll...ll...','..l.....ll..','.ll......l..','.bb......bb.'],['...lll......','..ll.ll.....','..bb..bb....','............']]};
-  function qknight(wx,wy,face,run,air){const x0=Math.round(wx/PS),y0=Math.round(wy/PS);const frame=air?3:Math.abs(run)<1?0:[0,1,2,1][Math.floor(run/9)%4];
-    const rows=KN.top.concat(KN.legs[frame]);rows.forEach((row,ry)=>{for(let cx=0;cx<12;cx++){const ch=row[face>0?cx:11-cx];if(ch!=='.')qp(x0+cx,y0+ry+1,1,1,KN.pal[ch])}})}
+    top:['......ppp.......','.....pp.gggg....','....pp.ggggggG..','....p..ggggggG..','.......gkkkkkG..','.......ggggggG..','.......gggggGG..','........GGGG....','....RRrrrrrrr...','...RRrrrwrrrrr..','..RR.rrwwwrrrr..','..RR.rrrwrrrrgg.','..R..rrrwrrrrgg.','..R..rrrrrrrr...','..R..GGGGGGGG...','.....rrrrrrrr...'],
+    legs:[['......ll..ll....','......ll..ll....','......ll..ll....','......ll..ll....','.....bbb..bbb...','.....bbb..bbbb..'],['.......lll......','.......lll......','.......ll.......','.......ll.......','......bbbb......','......bbbbb.....'],['......ll..ll....','.....ll....ll...','.....ll....ll...','....ll......ll..','...bbb......bbb.','...bbb......bbb.'],['......ll..ll....','.....ll...ll....','....ll....ll....','....bb.....ll...','...bbb.....bbb..','...........bbb..']]};
+  function qknight(wx,wy,face,run,air){const x0=Math.round((wx-4)/PS),y0=Math.round((wy-8)/PS);const frame=air?3:Math.abs(run)<1?0:[0,1,2,1][Math.floor(run/9)%4];
+    const rows=KN.top.concat(KN.legs[frame]);rows.forEach((row,ry)=>{for(let cx=0;cx<16;cx++){const ch=row[face>0?cx:15-cx];if(ch!=='.')qp(x0+cx,y0+ry+1,1,1,KN.pal[ch])}})}
   function qball(wx,wy,spin){const x=Math.round(wx/PS),y=Math.round(wy/PS),w=[4,3,2,3][Math.floor(spin)%4];
     qp(x-w,y-4,w*2+1,9,'#111');qp(x-w-1,y-3,w*2+3,7,'#111');qp(x-w+1,y-3,w*2-1,7,'#fff');qp(x-w,y-2,w*2+1,5,'#fff');qp(x-w+1,y-1,Math.max(1,w*2-1),1,RED);qp(x,y+1,1,2,RED)}
   const QMARK=['.www.','w...w','....w','..ww.','..w..','.....','..w..'];
@@ -870,19 +886,45 @@ const Quest=(()=>{
       else if(ch==='o'){qball(cc*T+20-camX,r*T+20+Math.sin(t*.08+cc)*3,t*0.15+cc)}
     }
   }
-  function qenemy(e){const x=Math.round((e.x-camX)/PS),y=Math.round(e.y/PS),cx=x+7,cy=y+7;
-    if(!e.alive){if(e.squash>0){qp(x,y+10,14,4,e.kind==='hop'?'#e8742a':'#2f5fd0');qp(x,y+13,14,1,'#111')}return}
-    const col=e.kind==='hop'?'#e8742a':'#2f5fd0';qcirc(cx,cy,7,'#111');qcirc(cx,cy,6,col);qp(cx-4,cy-4,3,2,'rgba(255,255,255,.45)');
-    if(e.kind==='hop'){qp(cx-6,cy,13,1,'#111');qp(cx,cy-6,1,13,'#111')}
-    const d=e.vx<0?-1:1;qp(cx-4,cy-2,3,3,'#fff');qp(cx+1,cy-2,3,3,'#fff');qp(cx-3+d,cy-1,1,2,'#111');qp(cx+2+d,cy-1,1,2,'#111');qp(cx-4,cy-3,3,1,'#111');qp(cx+1,cy-3,3,1,'#111');
-    if(e.kind!=='hop'){const f=Math.round(Math.sin(e.t*.3));qp(cx-5+f,y+13,4,2,'#111');qp(cx+1-f,y+13,4,2,'#111')}}
+  const TROLL={pal:{t:'#5c9a34',T:'#2f5a1a',h:'#efe3bf',k:'#111111',e:'#ff3b3b',w:'#ffffff',b:'#6b4a2a'},
+    rows:['..h..........h..','..hh.TTTTTT.hh..','...hTttttttTh...','...TttttttttT...','..TtkkkttkkktT..','..TteetttteetT..','..TttttTTttttT..','..TtkwkkkkwktT..','...TttttttttT...','.TTttttttttttTT.','TttttbbbbbbttttT','Ttt.tttttttt.ttT','TT..tttttttt..TT','....tttttttt....','....bbbbbbbb....'],
+    legs:[['....TTT..TTT....','....TTT..TTT....','...kkkk..kkkk...'],['...TTT....TTT...','..TTT......TTT..','..kkkk.....kkkk.']]};
+  function qenemy(e){const x=Math.round((e.x-camX)/PS),y=Math.round(e.y/PS),cx=x+7,cy=y+7,d=e.vx<0?-1:1;
+    if(!e.alive){if(e.squash>0){const sw=e.w/PS,sy=y+e.h/PS-4;qp(x,sy,sw,4,'#111');qp(x+1,sy,sw-2,3,e.kind==='hop'?'#8a3fd1':'#5c9a34');if(e.kind!=='hop'){qp(x+1,sy-2,2,2,'#efe3bf');qp(x+sw-3,sy-2,2,2,'#efe3bf')}}return}
+    if(e.kind==='hop'){const air=!(e.vy===0),sq=air?-1:Math.round(Math.sin(e.t*.25));const top=y+1+sq;
+      qcirc(cx,top+5,7,'#111');qcirc(cx,top+5,6,'#8a3fd1');qp(x,top+6,14,14-6-sq,'#111');qp(x+1,top+6,12,13-6-sq,'#8a3fd1');
+      qp(x+2,y+12,2,2,'#111');qp(x+10,y+12,2,2,'#111');qp(cx-4,top+1,3,2,'#c88cf5');
+      qp(cx-3,top+3,7,5,'#111');qp(cx-2,top+4,5,3,'#ffffff');qp(cx-1+d,top+5,2,2,'#111');
+      qp(cx-3,top+9,7,1,'#111');qp(cx-2,top+10,1,1,'#ffffff');qp(cx+2,top+10,1,1,'#ffffff');return}
+    const rows=TROLL.rows.concat(TROLL.legs[Math.floor(e.t/8)%2]);
+    rows.forEach((row,ry)=>{for(let k=0;k<16;k++){const ch=row[k];if(ch!=='.')qp(x+k,y+ry,1,1,TROLL.pal[ch])}});
+    qp(x+(d>0?5:4),y+5,1,1,'#111');qp(x+(d>0?11:10),y+5,1,1,'#111');
+    const cxl=d>0?x+15:x-2;qp(cxl,y+6,3,8,'#111');qp(cxl+1,y+7,1,7,'#6b4a2a');qp(cxl-1,y+3,5,4,'#111');qp(cxl,y+4,3,3,'#4a3020')}
   function qboss(b){const x=Math.round((b.x-camX)/PS),y=Math.round(b.y/PS),cx=x+22,cy=y+24;
-    if(!b.alive){if(b.pop>0){const r=22+Math.round((40-b.pop)/2);for(let k=0;k<12;k++){const a=k/12*6.283;qp(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3,k%2?'#2f5fd0':'#ffffff')}}return}
-    const fl=b.inv>0&&(t>>2)%2;qcirc(cx,cy,23,'#111');qcirc(cx,cy,22,fl?'#ffffff':'#2f5fd0');qp(cx-14,cy-15,6,4,'rgba(255,255,255,.4)');
-    const cr=[[0,8],[4,4],[8,8],[12,2],[16,8],[20,4],[24,8]];qp(cx-12,cy-26,25,6,'#f2c230');cr.forEach(([dx,h])=>qp(cx-12+dx,cy-26-(8-h),2,8-h+1,'#f2c230'));qp(cx-12,cy-21,25,1,'#b8901c');
-    const d=p.x<b.x?-1:1;qp(cx-11,cy-6,8,7,'#fff');qp(cx+3,cy-6,8,7,'#fff');qp(cx-8+d*2,cy-4,3,4,'#111');qp(cx+6+d*2,cy-4,3,4,'#111');qp(cx-12,cy-9,9,2,'#111');qp(cx+3,cy-9,9,2,'#111');
-    qp(cx-6,cy+8,12,4,'#111');qp(cx-4,cy+8,8,1,'#ffffff');
-    b.shots.forEach(sh=>{const sx=Math.round((sh.x-camX)/PS)+4,sy=Math.round(sh.y/PS)+4;qcirc(sx,sy,5,'#111');qcirc(sx,sy,4,'#2f5fd0');qp(sx-2,sy-2,2,1,'#ffffff')})}
+    b.shots.forEach(sh=>{const sx=Math.round((sh.x-camX)/PS)+4,sy=Math.round(sh.y/PS)+4,fk=(t>>2)%2;qp(sx-Math.sign(sh.vx)*6-1,sy-1+fk,3,3,'#ff5a2a');qp(sx-Math.sign(sh.vx)*9,sy+fk,2,2,'#f2c230');qcirc(sx,sy,5,'#c4200f');qcirc(sx,sy,4,'#ff7a1a');qcirc(sx,sy,2,'#ffe066')});
+    if(!b.alive){if(b.pop>0){const r=22+Math.round((40-b.pop)/2);for(let k=0;k<12;k++){const a=k/12*6.283;qp(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3,k%2?'#8a3fd1':'#ff7a1a')}}return}
+    const fl=b.inv>0&&(t>>2)%2,d=p.x+p.w/2<b.x+b.w/2?-1:1;
+    const C=c=>fl?'#ffffff':c,R=(lx,ly,w,h,c)=>qp(d>0?x+lx:x+45-lx-w,y+ly,w,h,C(c)),
+      E=(ex,ey,rx,ry,c)=>{for(let k=-ry;k<=ry;k++){const w=Math.round(rx*Math.sqrt(1-(k/(ry+.5))**2));R(ex-w,ey+k,w*2+1,1,c)}};
+    const P='#6a2bb0',PD='#43177a',O='#f2a03a',K='#111111',flap=Math.sin(b.t*.18)>0;
+    // far wing
+    for(let k=0;k<16;k++){const w=flap?16-k:Math.round(k*.9)+2;R(flap?14:12,flap?2+k:16+k,w,1,k===0?K:PD)}
+    // tail
+    R(0,29,10,5,K);R(1,30,10,3,P);R(0,25,3,5,K);R(1,26,2,3,O);
+    // body + belly
+    E(20,30,14,11,K);E(20,30,13,10,P);E(23,32,8,8,O);for(let k=0;k<3;k++)R(17,28+k*4,12,1,'#c9781e');
+    // legs
+    R(10,38,8,7,K);R(11,38,6,6,PD);R(25,38,8,7,K);R(26,38,6,6,PD);R(11,44,2,1,'#ffffff');R(15,44,2,1,'#ffffff');R(26,44,2,1,'#ffffff');R(30,44,2,1,'#ffffff');
+    // neck + head
+    R(27,13,10,17,K);R(28,14,8,16,P);R(29,16,3,12,O);
+    R(29,5,16,13,K);R(30,6,14,11,P);R(37,10,8,7,K);R(38,11,7,5,P);
+    R(31,0,3,6,K);R(32,1,1,5,'#efe3bf');R(36,1,3,5,K);R(37,2,1,4,'#efe3bf');
+    R(35,8,4,3,'#ffd23a');R(37,9,2,2,K);R(34,6,6,1,K);R(38,7,2,1,K);
+    R(43,11,1,1,K);R(38,16,7,1,K);R(39,15,1,1,'#ffffff');R(41,15,1,1,'#ffffff');R(43,15,1,1,'#ffffff');
+    if(b.t%Math.max(40,b.every||110)<14){R(45,12,3,3,'#ff7a1a');R(46,13,2,1,'#ffe066')}
+    // near wing
+    for(let k=0;k<18;k++){const w=flap?Math.max(2,18-k):Math.round(k*1.1)+2;R(flap?6:4,flap?k-2:18+k,w,1,k===0||k===17?K:'#8a4ad0');if(w>3)R((flap?6:4)+w-1,flap?k-2:18+k,1,1,K)}
+  }
   function qcheck(ck){const x=Math.round((ck.x-camX)/PS),gy=9*T/PS;if(x<-20||x>OW+20)return;qp(x,gy-42,2,42,'#ffffff');for(let k=0;k<12;k++)qp(x+2,gy-42+k,15-Math.abs(k-6)*2.4,1,ck.on?RED:'#777777')}
   function qcastle(){if(!L.flag)return;const x=Math.round((L.flag.x-camX)/PS),gy=9*T/PS;if(x<-100||x>OW+100)return;const cx=x+25;
     qp(cx,gy-65,60,65,'#2a2a33');for(let by=gy-65;by<gy;by+=5){qp(cx,by,60,1,'#1c1c24');const o=((by-gy)/5)%2?6:0;for(let bx=o;bx<60;bx+=12)qp(cx+bx,by,1,5,'#1c1c24')}
@@ -904,20 +946,20 @@ const Quest=(()=>{
     qsky(L.theme,camX);L.checks.forEach(qcheck);qcastle();qtiles();
     L.ents.forEach(e=>{if(e.x>camX-60&&e.x<camX+W+60)qenemy(e)});if(L.boss)qboss(L.boss);
     if(!(p.inv>0&&(t>>2)%2))qknight(p.x-camX,p.y,p.face,p.run,!p.ground);
-    flying.forEach(z=>{if(z.t>4)qball(z.x-camX,z.y,t*.3)});blit();
+    flying.forEach(z=>{if(z.t>4)qball(z.x-camX,z.y,t*.3)});throws.forEach(z=>qball(z.x+8-camX,z.y+8,z.t*.5));blit();
     pops.forEach(q=>{ctx.globalAlpha=Math.min(1,q.t/20);txt(q.txt,q.x-camX,q.y,20,'center')});ctx.globalAlpha=1;
     // HUD
     txt(String(score),20,40,30);
     vball(30,66,10);txt('x '+balls,48,74,20);
     for(let i=0;i<lives;i++)heart(W-30-i*28,14);
     txt('LEVEL '+(lvl+1)+'  ·  '+L.name.toUpperCase(),W-20,64,20,'right');
-    const b=L.boss;if(b&&b.on&&b.alive){txt('KING DODGEBALL',W/2,36,22,'center');for(let i=0;i<3;i++){ctx.fillStyle=i<b.hp?RED:'#444';ctx.fillRect(W/2-54+i*38,46,32,10);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(W/2-54+i*38,46,32,10)}}
+    const b=L.boss;if(b&&b.on&&b.alive){txt('GRUMBLECLAW THE DRAGON',W/2,36,22,'center');const pw=24,gp=6,x0=W/2-(b.max*(pw+gp)-gp)/2;for(let i=0;i<b.max;i++){ctx.fillStyle=i<b.hp?RED:'#444';ctx.fillRect(x0+i*(pw+gp),46,pw,10);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(x0+i*(pw+gp),46,pw,10)}txt(matchMedia('(pointer:coarse)').matches?'Tap SPIKE to throw volleyballs!':'Press F or X to spike volleyballs!',W/2,80,17,'center')}
     if(state!=='play'){
       ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);
       const big={paused:'PAUSED',clear:'LEVEL CLEAR',over:'GAME OVER',win:'QUEST COMPLETE'}[state];
       if(state==='win'||state==='clear')logoBadge(W/2,96,52);
       txt(big,W/2,state==='paused'||state==='over'?190:206,54,'center','BPimperial, Impact, sans-serif');
-      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next stop: '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat King Dodgeball in Minneapolis!  Score '+score+'   ·   Best '+best}[state];
+      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next stop: '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat Grumbleclaw the Dragon!  Score '+score+'   ·   Best '+best}[state];
       txt(sub,W/2,state==='paused'||state==='over'?232:246,22,'center');
       btn(B1,{paused:'RESUME',clear:'NEXT LEVEL',over:'TRY AGAIN',win:'PLAY AGAIN'}[state],true);
     }
@@ -943,16 +985,18 @@ const Quest=(()=>{
     else if(state==='win')state='title';
   }
   cv.addEventListener('pointerdown',e=>{if(state==='play')return;const r=cv.getBoundingClientRect();tap({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
-  const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump'};
+  const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump',f:'throw',F:'throw',x:'throw',X:'throw'};
   window.addEventListener('keydown',e=>{if(!questActive||e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key];if(!k)return;
     const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;e.preventDefault();if(tg&&tg!==document.body&&tg.blur)tg.blur();
     if(state!=='play'){if(k==='jump'&&!e.repeat)tap(null);return}
+    if(k==='throw'){if(!e.repeat)keys.throwPressed=true;return}
     if(k==='jump'&&!keys.jump)keys.jumpPressed=true;keys[k]=true});
   window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
   window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false});
   document.querySelectorAll('#qpad [data-k]').forEach(b=>{const k=b.dataset.k;
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}
       if(state!=='play'){if(k==='jump')tap(null);return}
+      if(k==='throw'){keys.throwPressed=true;b.classList.add('on');return}
       if(k==='jump'&&!keys.jump)keys.jumpPressed=true;keys[k]=true;b.classList.add('on')});
     const up=()=>{keys[k]=false;b.classList.remove('on')};
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
@@ -960,7 +1004,7 @@ const Quest=(()=>{
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
   logo.onload=()=>{if(!raf)draw()};
-  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,lives,p,camX,boss:L&&L.boss,unlocked,L})};
+  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,balls,setBalls:n=>{balls=n},lives,p,camX,boss:L&&L.boss,unlocked,L})};
 })();
 
 /* ---------- VOLLEY-DLE ---------- */
