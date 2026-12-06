@@ -243,7 +243,7 @@ function resultView(){const r=lastResult;const o=S.teams[r.opp];
 
 /* ---------- actions ---------- */
 root.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const b=e.target.closest('button');if(!b||b.disabled)return;window.Snd&&Snd.play('click');
   const act=b.dataset.act, v=b.dataset.view;
   if(v){view=v;confirmReset=false;render();return}
   if(act==='new'){newDynasty();view='home';render()}
@@ -332,25 +332,25 @@ function banner(text,n,sub){M.banner={text,n:n||60,sub}}
 const P={srv:{x:30,y:300},oSrv:{x:770,y:100},set:{x:372,y:150},oSet:{x:428,y:250}};
 /* rally flow */
 function nextRally(){
-  M.rally=0;M.hb=-1;M.oz=-1;M.decoy=-1;M.hit=null;
+  window.Snd&&Snd.play('whistle');M.rally=0;M.hb=-1;M.oz=-1;M.decoy=-1;M.hit=null;
   if(M.serve===0){const s=M.servers[M.srv%6];M.ball={x:P.srv.x,y:P.srv.y,z:30};M.server=s;
     jitterDef();M.prompt={type:'serve',aim:{dx:(600-P.srv.x)/2.6,dy:(200-P.srv.y)/2.6},drag:null};M.phase='serve';banner('#'+s.num+' '+s.last+' TO SERVE',70);if(M.auto)autoPrompt()}
-  else{M.ball={x:P.oSrv.x,y:P.oSrv.y,z:30};M.phase='oserve';wait(26,()=>{const lane=ri(0,2);fly({x:165,y:LANES[lane]},120,60,()=>{const o=recvOut();
+  else{M.ball={x:P.oSrv.x,y:P.oSrv.y,z:30};M.phase='oserve';wait(26,()=>{const lane=ri(0,2);(window.Snd&&Snd.play('serve'),0);fly({x:165,y:LANES[lane]},120,60,()=>{const o=recvOut();
     if(o.t==='err'){banner('THEIR SERVE IS OUT');point(0)}else if(o.t==='ace'){banner('ACE AGAINST US');point(1)}else ourAttack(o.q)})})}
 }
 function ourAttack(p){
   M.rally++;if(M.rally>10){banner(R()<.5?'LONG RALLY WON':'LONG RALLY LOST');point(R()<.5?0:1);return}
-  M.phase='pass';fly(P.set,140,40,()=>{M.hb=ri(0,2);M.pass=p;M.prompt={type:'choose',n:240,max:240,p};M.phase='choose';if(M.auto)autoPrompt()});
+  M.phase='pass';window.Snd&&Snd.play('bump');fly(P.set,140,40,()=>{M.hb=ri(0,2);M.pass=p;M.prompt={type:'choose',n:240,max:240,p};M.phase='choose';if(M.auto)autoPrompt()});
 }
 function choose(z){
   const pr=M.prompt;if(z===1&&pr.p<0.45)return; M.prompt=null;M.hit=z;
-  const h=hitterFor(z);fly({x:330,y:LANES[z]},150,34,()=>{jitterDef();M.prompt={type:'spike',ring:86,speed:1.15+R()*0.35,tol:9+2*coach(),z,aim:{dx:120,dy:(200-LANES[z])/2.4},drag:null,started:false};M.phase='spike';if(M.auto)autoPrompt()});
+  const h=hitterFor(z);window.Snd&&Snd.play('bump');fly({x:330,y:LANES[z]},150,34,()=>{jitterDef();M.prompt={type:'spike',ring:86,speed:1.15+R()*0.35,tol:9+2*coach(),z,aim:{dx:120,dy:(200-LANES[z])/2.4},drag:null,started:false};M.phase='spike';if(M.auto)autoPrompt()});
   banner(h.last.toUpperCase()+' ON THE ATTACK',40);
 }
 function doSpike(tmOver){
   const pr=M.prompt;if(!pr||pr.type!=='spike')return;const z=pr.z;
   const tm=tmOver!=null?tmOver:clamp(1-Math.max(0,Math.abs(pr.ring-22)-pr.tol)/40,0,1);
-  const L=landing(pr),pw=power(pr);M.prompt=null;const o=spikeOutAim(z,tm,M.pass,M.hb,L,pw,pr);
+  const L=landing(pr),pw=power(pr);M.prompt=null;window.Snd&&Snd.play(zoneOf(L,pr)==='tip'?'bump':'spike');const o=spikeOutAim(z,tm,M.pass,M.hb,L,pw,pr);
   const to=o.t==='err'&&o.why==='net'?{x:398,y:clamp(L.y,60,340)}:o.t==='blocked'?{x:410,y:LANES[z]}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
   fly(to,o.t==='err'?16:(zoneOf(L,{type:'spike'})==='tip'?40:10),Math.round(o.t==='kill'&&!o.tip?16+10*(1-Math.min(pw,1)):22),()=>{
     if(o.t==='err'){M.stats.errors++;banner(o.why==='net'?'INTO THE NET':'HIT OUT');point(1)}
@@ -360,7 +360,7 @@ function doSpike(tmOver){
   });
 }
 function doServe(){
-  const pr=M.prompt;if(!pr||pr.type!=='serve')return;const L=landing(pr),pw=power(pr);M.prompt=null;const o=serveOutAim(L,pw,pr);
+  const pr=M.prompt;if(!pr||pr.type!=='serve')return;const L=landing(pr),pw=power(pr);M.prompt=null;window.Snd&&Snd.play('serve');const o=serveOutAim(L,pw,pr);
   const to=o.t==='err'&&L.x<404?{x:398,y:clamp(L.y,60,340)}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
   fly(to,120,Math.round(60-18*Math.min(pw,1)),()=>{
     if(o.t==='err'){M.stats.errors++;banner(L.x<404?'SERVE IN THE NET':'SERVE IS OUT');point(1)}
@@ -369,11 +369,11 @@ function doServe(){
 }
 function oppAttack(op){
   M.rally++;if(M.rally>10){banner(R()<.5?'LONG RALLY WON':'LONG RALLY LOST');point(R()<.5?0:1);return}
-  M.phase='opass';fly(P.oSet,140,40,()=>{M.oz=oppZone(op);M.decoy=op>0.5&&R()<0.4?(M.oz+ri(1,2))%3:-1;M.op=op;
+  M.phase='opass';window.Snd&&Snd.play('bump');fly(P.oSet,140,40,()=>{M.oz=oppZone(op);M.decoy=op>0.5&&R()<0.4?(M.oz+ri(1,2))%3:-1;M.op=op;
     M.prompt={type:'block',n:Math.round(120+12*coach()),max:Math.round(120+12*coach())};M.phase='block';if(M.auto)autoPrompt()});
 }
 function block(bz){
-  M.prompt=null;const oz=M.oz,o=oppAtkOut(oz,bz,M.op);M.bz=bz;
+  M.prompt=null;const oz=M.oz,o=oppAtkOut(oz,bz,M.op);M.bz=bz;window.Snd&&Snd.play('click');setTimeout(()=>window.Snd&&Snd.play('spike'),300);
   fly({x:470,y:LANES[oz]},150,24,()=>{
     const tx=o.t==='stuff'?520+R()*120:o.t==='oerr'?(R()<.5?400:12):60+R()*260, ty=o.t==='stuff'?LANES[oz]:60+R()*280;
     fly({x:tx,y:ty},10,21,()=>{
@@ -385,12 +385,12 @@ function block(bz){
   });
 }
 function point(w){
-  M.pts[w]++;M.prompt=null;
+  M.pts[w]++;M.prompt=null;window.Snd&&Snd.play(w===0?'point':'lose');
   if(w!==M.serve){M.serve=w;if(w===0)M.srv++}
   const tgt=S.settings.len;
   if(M.pts[w]>=tgt&&M.pts[w]-M.pts[1-w]>=2){
     M.sets[w]++;
-    if(M.sets[w]===2){wait(70,()=>finishMatch());banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);M.over=true;return}
+    if(M.sets[w]===2){window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');wait(70,()=>finishMatch());banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);M.over=true;return}
     wait(90,()=>{M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;nextRally()});banner(w===0?'SET CRUSADERS':'SET '+S.teams[M.opp].short,90,'Sets '+M.sets[0]+' – '+M.sets[1]);return;
   }
   wait(50,nextRally);
@@ -403,7 +403,7 @@ function finishMatch(){
 function autoPrompt(){
   const pr=M.prompt;if(!pr)return;
   wait(18,()=>{if(M.prompt!==pr)return;
-    if(pr.type==='start'){M.prompt=null;nextRally()}
+    if(pr.type==='start'){M.prompt=null;window.Snd&&Snd.music('dynasty');nextRally()}
     else if(pr.type==='serve'){pr.aim={dx:(470+R()*290-P.srv.x)/2.6,dy:(70+R()*260-P.srv.y)/2.6};doServe()}
     else if(pr.type==='choose'){const ok=[0,1,2].filter(z=>z!==M.hb&&!(z===1&&pr.p<0.45));choose(ok.length?pick(ok):0)}
     else if(pr.type==='spike'){pr.aim={dx:(500+R()*260-330)/2,dy:(70+R()*260-LANES[pr.z])/2};doSpike(0.35+R()*0.5)}
@@ -432,7 +432,7 @@ function fastSim(all){
     const w=fastRally();M.pts[w]++;if(w!==M.serve){M.serve=w;if(w===0)M.srv++}
     const tgt=S.settings.len;
     if(M.pts[w]>=tgt&&M.pts[w]-M.pts[1-w]>=2){M.sets[w]++;
-      if(M.sets[w]===2){M.over=true;banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);wait(80,()=>finishMatch());return}
+      if(M.sets[w]===2){M.over=true;window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);wait(80,()=>finishMatch());return}
       M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;
       if(!all){banner('SET '+(w===0?'CRUSADERS':S.teams[M.opp].short),80,'Sets '+M.sets[0]+' – '+M.sets[1]);wait(80,nextRally);return}
     }
@@ -441,7 +441,7 @@ function fastSim(all){
 /* input */
 function input(pt){
   if(!M||!M.prompt||M.over)return;const pr=M.prompt;
-  if(pr.type==='start'){M.prompt=null;M.banner=null;nextRally();return}
+  if(pr.type==='start'){M.prompt=null;M.banner=null;window.Snd&&Snd.music('dynasty');nextRally();return}
   if(pr.type==='serve'){doServe();return}
   if(pr.type==='spike'){if(!pr.started){pr.started=true;return}doSpike();return}
   if(pr.type==='choose'||pr.type==='block'){if(!pt)return;const z=btnAt(pt);if(z<0)return;pr.type==='choose'?choose(z):block(z)}
@@ -547,5 +547,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
 S=load();
 if(S&&S.phase==='offseason')view='offseason';
 render();
-window.Dynasty={show(){active=true;if(view==='match'){if(!cv||!root.contains(cv))render();loop()}},pause(){active=false},_dbg:()=>({S,M,view})};
+window.Dynasty={show(){active=true;if(view==='match'){if(!cv||!root.contains(cv))render();loop();if(M&&!M.over&&!(M.prompt&&M.prompt.type==='start'))window.Snd&&Snd.music('dynasty')}},pause(){active=false},_dbg:()=>({S,M,view})};
 })();

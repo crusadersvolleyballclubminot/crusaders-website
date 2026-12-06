@@ -76,8 +76,10 @@
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.textContent = on ? '\u266A Music on (tap to stop)' : '\u266A Holiday music';
   };
+  window.HolidayMusic = { stop: function () { if (!audio.paused) { audio.pause(); setBtn(false); } } };
   btn.addEventListener('click', function () {
     if (audio.paused) {
+      if (window.Snd) window.Snd.stopMusic();
       var pr = audio.play();
       if (pr && pr.then) pr.then(function () { setBtn(true); }, function () { btn.textContent = 'Tap again to play'; });
       else setBtn(true);

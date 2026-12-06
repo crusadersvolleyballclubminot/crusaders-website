@@ -8,6 +8,7 @@
 <meta property="og:title" content="Crusaders Games">
 <meta property="og:image" content="https://www.crusadersvolleyballclub.org/img/share.jpg">
 <meta property="og:type" content="website">
+<script src="sfx.js"></script>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
@@ -35,6 +36,10 @@ nav .back{font:400 16px Anton,Impact,sans-serif;letter-spacing:.06em;text-transf
 .title h1{font-size:clamp(40px,7vw,72px)}
 .title p{margin:8px 0 18px;max-width:60ch}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sndrow{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}
+.sndbtn{font:400 14px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#000;color:#fff;border:2px solid #fff;border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+.sndbtn[aria-pressed="false"]{background:transparent}
+.sndbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tabs a{font:400 17px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#fff;padding:12px 18px;border-radius:12px 12px 0 0;background:#00000033;min-height:44px;display:inline-flex;align-items:center}
 .tabs a[aria-current="page"]{background:var(--bg);color:var(--ink)}
 main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 56px}
@@ -108,6 +113,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 <header class="title"><div class="in">
   <h1>Crusaders Games</h1>
   <p>Have fun!</p>
+  <div class="sndrow"><button class="sndbtn" type="button" data-snd="sfx">Sound effects: on</button><button class="sndbtn" type="button" data-snd="music">Music: on</button></div>
   <div class="tabs" role="tablist">
     <a href="#spike" id="tab-spike">Bump, Set, Spike!</a>
     <a href="#knight" id="tab-knight">Crusaders Charge</a>
@@ -185,6 +191,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const names=['spike','knight','quest','dynasty','volleydle','trivia'];
 let arcadeActive=false;
 function route(){
+  if(window.Snd)Snd.stopMusic();
   const h=(location.hash||'#spike').slice(1); const cur=names.includes(h)?h:'spike';
   names.forEach(n=>{$('panel-'+n).hidden=n!==cur; const t=$('tab-'+n); if(n===cur)t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current')});
   arcadeActive=cur==='spike'; if(!arcadeActive) Arcade.pause();
@@ -216,10 +223,11 @@ const Arcade=(()=>{
   function playerHit(spike){
     const tx=spike?560+Math.random()*190:490+Math.random()*250, T=spike?40:68;
     const v=launch(b.x,b.y,tx,300,T); b.vx=v.vx;b.vy=v.vy; hitAnim=14;
+    window.Snd&&Snd.play(spike?'spike':'bump');
     const pts=spike?2:1; score+=pts; rally++; $('sc').textContent=score;
     popups.push({x:b.x,y:b.y-30,t:50,txt:spike?'SPIKE! +2':'+1'}); if(spike) shake=8;
   }
-  function tap(){lastTap=performance.now(); if(state!=='play'){reset();state='play';loop0()}}
+  function tap(){lastTap=performance.now(); if(state!=='play'){reset();state='play';loop0();window.Snd&&Snd.music('spike')}}
   function step(dt){
     // player move
     const sp=8.5;
@@ -233,9 +241,9 @@ const Arcade=(()=>{
     if(b.vy>0&&b.x<NET_X&&b.y>=HIT_Y-26&&b.y<=FLOOR-30&&Math.abs(b.x-p.x)<54){
       playerHit(performance.now()-lastTap<320);
     } else if(b.vy>0&&b.x>NET_X&&b.y>=300){
-      serve(false);
+      window.Snd&&Snd.play('hit');serve(false);
     }
-    if(b.y>=FLOOR-R){b.y=FLOOR-R; state='over'; if(score>best){best=score;store.set('cvc-spike-best',best);$('bs').textContent=best}}
+    if(b.y>=FLOOR-R){b.y=FLOOR-R; state='over';window.Snd&&Snd.play('gameover');window.Snd&&Snd.music(null); if(score>best){best=score;store.set('cvc-spike-best',best);$('bs').textContent=best}}
     if(hitAnim>0)hitAnim-=dt; if(oAnim>0)oAnim-=dt; if(shake>0)shake-=dt;
     popups.forEach(q=>{q.y-=0.8*dt;q.t-=dt}); popups=popups.filter(q=>q.t>0);
   }
@@ -324,7 +332,7 @@ const Knight=(()=>{
   for(let i=0;i<8;i++)hills.push({x:i*140,h:40+Math.random()*60});
   for(let i=0;i<5;i++)clouds.push({x:Math.random()*W,y:40+Math.random()*90,s:.6+Math.random()*.6});
   function reset(){k={y:0,vy:0};obs=[];balls=[];pops=[];speed=6.5;dist=0;score=0;spawnIn=60;ballIn=90;jumpsLeft=2;$('ksc').textContent=0}
-  function jump(){ if(state!=='play'){reset();state='play';loop0();return} if(jumpsLeft>0){k.vy=jumpsLeft===2?-14.5:-12;jumpsLeft--} }
+  function jump(){ if(state!=='play'){reset();state='play';loop0();window.Snd&&Snd.music('charge');return} if(jumpsLeft>0){k.vy=jumpsLeft===2?-14.5:-12;jumpsLeft--;window.Snd&&Snd.play('jump')} }
   const KX=150;
   function spawn(){
     const r=Math.random(), types=[{kind:'cone',w:30,h:42},{kind:'hurdle',w:44,h:54},{kind:'puddle',w:90,h:10},{kind:'double',w:70,h:42}];
@@ -346,10 +354,10 @@ const Knight=(()=>{
     const kb={x:KX-46,y:GROUND-118+k.y,w:92,h:110};
     for(const o of obs){
       const ob=o.kind==='puddle'?{x:o.x+10,y:GROUND-6,w:o.w-20,h:8}:{x:o.x+4,y:GROUND-o.h,w:o.w-8,h:o.h};
-      if(kb.x<ob.x+ob.w&&kb.x+kb.w>ob.x&&kb.y<ob.y+ob.h&&kb.y+kb.h>ob.y){state='over';
+      if(kb.x<ob.x+ob.w&&kb.x+kb.w>ob.x&&kb.y<ob.y+ob.h&&kb.y+kb.h>ob.y){state='over';window.Snd&&Snd.play('crash');window.Snd&&Snd.music(null);
         const total=score+bonus; if(total>best){best=total;store.set('cvc-knight-best',best);$('kbs').textContent=best} return}
     }
-    for(const b of balls){ if(Math.abs(b.x-KX)<55&&Math.abs(b.y-(GROUND-70+k.y))<70){b.got=true;bonus+=25;pops.push({x:b.x,y:b.y,t:45,txt:'+25'})} }
+    for(const b of balls){ if(Math.abs(b.x-KX)<55&&Math.abs(b.y-(GROUND-70+k.y))<70){b.got=true;bonus+=25;window.Snd&&Snd.play('coin');pops.push({x:b.x,y:b.y,t:45,txt:'+25'})} }
     pops.forEach(p=>{p.y-=.8*dt;p.t-=dt}); pops=pops.filter(p=>p.t>0);
     $('ksc').textContent=score+bonus;
   }
@@ -524,12 +532,12 @@ const Quest=(()=>{
   const keys={left:false,right:false,jump:false,jumpPressed:false};
   $('qbs').textContent=best;
   function loadLevel(i){lvl=i;L=makeLevel(LEVELS[i]);p={x:2*T,y:9*T-38,w:24,h:38,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0};camX=0;pops=[];bumps=[];flying=[];lvlStartScore=score}
-  function startGame(i){score=0;balls=0;lives=3;loadLevel(i);state='play'}
+  function startGame(i){score=0;balls=0;lives=3;loadLevel(i);state='play';window.Snd&&Snd.music('quest')}
   function saveBest(){if(score>best){best=score;store.set('cvc-quest-best',best);$('qbs').textContent=best}}
   function pop(x,y,txt){pops.push({x,y,txt,t:45})}
   function respawn(){const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.y=4*T;p.vx=0;p.vy=0;p.inv=90}
-  function hurt(fell){if(!fell&&p.inv>0)return;lives--;if(lives<=0){state='over';saveBest();return}respawn()}
-  function levelClear(){score+=100;if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
+  function hurt(fell){if(!fell&&p.inv>0)return;lives--;window.Snd&&Snd.play('hurt');if(lives<=0){state='over';saveBest();window.Snd&&Snd.play('gameover');window.Snd&&Snd.music(null);return}respawn()}
+  function levelClear(){score+=100;window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
 
   function step(){
     t++;
@@ -541,22 +549,22 @@ const Quest=(()=>{
     if(keys.jumpPressed){p.buf=8;keys.jumpPressed=false}
     if(p.buf>0)p.buf--;
     if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
-    if(p.buf>0&&p.coyote>0){p.vy=-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
+    if(p.buf>0&&p.coyote>0){window.Snd&&Snd.play('jump');p.vy=-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
     if(p.jt>0)p.jt--;else if(!keys.jump&&p.vy<-6)p.vy=-6;
     p.vy=Math.min(p.vy+0.6,14);
     moveX(p);if(p.x<0)p.x=0;
     const ry=moveY(p);p.ground=!!(ry&&ry.floor);
-    if(ry&&ry.ceil&&L.g[ry.r]&&L.g[ry.r][ry.c]==='?'){L.g[ry.r][ry.c]='b';score+=10;balls++;bumps.push({c:ry.c,r:ry.r,t:12});flying.push({x:ry.c*T+20,y:ry.r*T-12,vy:-7,t:34});pop(ry.c*T+20,ry.r*T-30,'+10')}
+    if(ry&&ry.ceil&&L.g[ry.r]&&L.g[ry.r][ry.c]==='?'){L.g[ry.r][ry.c]='b';score+=10;balls++;window.Snd&&Snd.play('bump');window.Snd&&Snd.play('coin');bumps.push({c:ry.c,r:ry.r,t:12});flying.push({x:ry.c*T+20,y:ry.r*T-12,vy:-7,t:34});pop(ry.c*T+20,ry.r*T-30,'+10')}
     p.run+=Math.abs(p.vx);if(p.inv>0)p.inv--;
     // tiles touched: volleyballs and cones
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w-1)/T),r0=Math.max(0,Math.floor(p.y/T)),r1=Math.min(ROWS-1,Math.floor((p.y+p.h-1)/T));
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const ch=tileAt(c,r);
-      if(ch==='o'){L.g[r][c]='.';score+=10;balls++}
+      if(ch==='o'){L.g[r][c]='.';score+=10;balls++;window.Snd&&Snd.play('coin')}
       else if(ch==='^'&&overlap(p,{x:c*T+8,y:r*T+14,w:T-16,h:T-14}))hurt(false)}
     if(state!=='play')return;
     if(p.y>H+40){hurt(true);if(state!=='play')return}
     // checkpoint and flag
-    for(const ck of L.checks)if(!ck.on&&p.x>=ck.x){ck.on=true;pop(ck.x+10,7*T,'CHECKPOINT')}
+    for(const ck of L.checks)if(!ck.on&&p.x>=ck.x){ck.on=true;window.Snd&&Snd.play('check');pop(ck.x+10,7*T,'CHECKPOINT')}
     // enemies
     for(const e of L.ents){
       if(!e.alive){if(e.squash>0)e.squash--;continue}
@@ -571,14 +579,14 @@ const Quest=(()=>{
       }
       if(e.y>H+50){e.alive=false;continue}
       if(overlap(p,e)){
-        if(p.vy>0&&p.y+p.h-e.y<18){e.alive=false;e.squash=20;p.vy=keys.jump?-11:-8;score+=50;pop(e.x+14,e.y-6,'+50')}
+        if(p.vy>0&&p.y+p.h-e.y<18){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;p.vy=keys.jump?-11:-8;score+=50;pop(e.x+14,e.y-6,'+50')}
         else{hurt(false);if(state!=='play')return}
       }
     }
     // boss
     const b=L.boss;
     if(b&&b.alive){
-      if(!b.on&&p.x>b.minX-80)b.on=true;
+      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss')}
       if(b.on){
         b.t++;if(b.inv>0)b.inv--;
         b.vy=Math.min(b.vy+0.6,14);b.x+=b.vx;b.y+=b.vy;
@@ -590,9 +598,9 @@ const Quest=(()=>{
         if(b.t%every===0){const dir=p.x+p.w/2<b.x+b.w/2?-1:1;b.shots.push({x:b.x+b.w/2-9,y:b.y+20,w:18,h:18,vx:dir*(3+Math.random()*2.5),vy:-7-Math.random()*3})}
         if(overlap(p,b)){
           if(p.vy>0&&p.y+p.h-b.y<24&&b.inv===0){
-            b.hp--;b.inv=60;p.vy=-11;score+=100;pop(b.x+45,b.y-10,'+100');
+            b.hp--;b.inv=60;p.vy=-11;score+=100;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+100');
             b.vx=(b.vx<0?-1:1)*Math.abs(b.vx)*1.35;
-            if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;pop(b.x+45,b.y-30,'+500')}
+            if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'+500')}
           }else if(b.inv===0||p.y+p.h-b.y>=24){hurt(false);if(state!=='play')return}
         }
       }
@@ -758,9 +766,9 @@ const Quest=(()=>{
   function tap(pt){
     if(state==='title'){if(pt&&unlocked>0&&inR(pt,B2))startGame(unlocked);else if(!pt||inR(pt,B1))startGame(0);return}
     if(pt&&!inR(pt,B1)&&state!=='paused')return;
-    if(state==='paused')state='play';
-    else if(state==='clear'){loadLevel(lvl+1);state='play'}
-    else if(state==='over'){score=lvlStartScore;lives=3;loadLevel(lvl);state='play'}
+    if(state==='paused'){state='play';window.Snd&&Snd.music(L.boss&&L.boss.on&&L.boss.alive?'boss':'quest')}
+    else if(state==='clear'){loadLevel(lvl+1);state='play';window.Snd&&Snd.music('quest')}
+    else if(state==='over'){score=lvlStartScore;lives=3;loadLevel(lvl);state='play';window.Snd&&Snd.music('quest')}
     else if(state==='win')state='title';
   }
   cv.addEventListener('pointerdown',e=>{if(state==='play')return;const r=cv.getBoundingClientRect();tap({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
@@ -821,9 +829,9 @@ function tiles(r){return grid.children[r].children}
 function typeRow(g){[...g].forEach((c,i)=>{const t=tiles(rowI)[i];t.textContent=c;t.classList.add('filled')});colI=5}
 function key(k){
   if(done)return;
-  if(k==='ENTER'){ if(colI<5){flash('Not enough letters');return} const g=[...tiles(rowI)].map(t=>t.textContent).join(''); score(g,true); return}
-  if(k==='BACK'){ if(colI>0){colI--;const t=tiles(rowI)[colI];t.textContent='';t.classList.remove('filled')} return}
-  if(/^[A-Z]$/.test(k)&&colI<5){const t=tiles(rowI)[colI];t.textContent=k;t.classList.add('filled','pop');setTimeout(()=>t.classList.remove('pop'),150);colI++}
+  if(k==='ENTER'){ if(colI<5){flash('Not enough letters');window.Snd&&Snd.play('wrong');return} window.Snd&&Snd.play('click'); const g=[...tiles(rowI)].map(t=>t.textContent).join(''); score(g,true); return}
+  if(k==='BACK'){ if(colI>0){window.Snd&&Snd.play('key');colI--;const t=tiles(rowI)[colI];t.textContent='';t.classList.remove('filled')} return}
+  if(/^[A-Z]$/.test(k)&&colI<5){window.Snd&&Snd.play('key');const t=tiles(rowI)[colI];t.textContent=k;t.classList.add('filled','pop');setTimeout(()=>t.classList.remove('pop'),150);colI++}
 }
 function score(g,animate){
   const res=Array(5).fill('x'), a=[...answer], used=Array(5).fill(false);
@@ -835,7 +843,7 @@ function score(g,animate){
   guesses.push(g);
   if(!practice) store.set('cvc-wd-'+dayIndex(),{word:answer,guesses});
   const win=g===answer, lose=!win&&rowI===5;
-  const finish=()=>{ if(win||lose){done=true;
+  const finish=()=>{ if(win||lose){done=true;if(animate&&window.Snd)Snd.play(win?'win':'gameover');
       $('wmsg').textContent=win?['Ace!','Kill!','Great dig!','Nice set!','Solid pass!','Phew, saved it!'][rowI]:'The word was '+answer;
       $('wend').innerHTML=`<div class="def"><b>${answer}</b> · ${def}</div>`+(win&&!practice?'<div class="row" style="justify-content:center"><button class="btn" id="share" type="button">Copy my result</button></div>':'');
       const sh=$('share'); if(sh) sh.addEventListener('click',async()=>{const txt='Crusaders Volley-dle '+(rowI+1)+'/6\n'+guesses.map(gg=>[...gg].map((c,i)=>c===answer[i]?'🟥':answer.includes(c)?'⬛':'⬜').join('')).join('\n');try{await navigator.clipboard.writeText(txt);sh.textContent='Copied!'}catch(e){sh.textContent='Copy not allowed here'}});
@@ -886,13 +894,14 @@ function showQ(){
 }
 quiz.addEventListener('click',e=>{
   const b=e.target.closest('.opt'); if(b&&!answered){answered=true; const q=qs[qi], o=q.opts[+b.dataset.i];
-    quiz.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true; if(q.opts[i].ok)x.classList.add('right')}); if(!o.ok)b.classList.add('wrong'); else right++;
+    quiz.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true; if(q.opts[i].ok)x.classList.add('right')}); if(!o.ok)b.classList.add('wrong'); else right++;window.Snd&&Snd.play(o.ok?'correct':'wrong');
     $('after').innerHTML=`<p class="explain"><b>${o.ok?'Correct!':'Not quite.'}</b> ${esc(q.ex)}</p><div class="row"><button class="btn" id="next" type="button">${qi<9?'Next question':'See my score'}</button></div>`;
     $('next').focus(); return}
   if(e.target.id==='next'){ qi++; if(qi<10)showQ(); else endQuiz() }
   if(e.target.id==='again') startQuiz();
 });
 function endQuiz(){
+  window.Snd&&Snd.play('win');
   const best=Math.max(store.get('cvc-trivia-best',0),right); store.set('cvc-trivia-best',best);
   const msg=right===10?'Perfect! You\'re a true Crusader.':right>=8?'Excellent! Starting lineup material.':right>=5?'Nice work! Keep practicing.':'Good effort! Play again to learn more.';
   quiz.innerHTML=`<div class="end"><div class="big">${right}/10</div><p class="q">${msg}</p><p>Your best: ${best}/10</p><button class="btn" id="again" type="button">Play again</button></div>`;
