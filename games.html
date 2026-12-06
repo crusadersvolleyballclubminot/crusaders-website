@@ -137,7 +137,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- WORDLE -->
   <section class="panel" id="panel-quest" aria-labelledby="tab-quest" hidden>
     <h2>Crusader Quest</h2>
-    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg! Use the <b>arrow keys or A and D</b> to move and <b>Space or ↑</b> to jump. Hold jump to go higher. On a phone, use the buttons under the game (turning your phone sideways helps). Jump on dodgeballs to knock them out, grab volleyballs, hit the volleyball blocks from below, and beat King Dodgeball at the end.</p>
+    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg and on to Minneapolis! Use the <b>arrow keys or A and D</b> to move and <b>Space or ↑</b> to jump. Hold jump to go higher. On a phone, use the buttons under the game (turning your phone sideways helps). Jump on dodgeballs to knock them out, grab volleyballs, hit the volleyball blocks from below, and beat King Dodgeball in Minneapolis.</p>
     <div class="stage"><canvas id="qcv" width="800" height="450" aria-label="Crusader Quest platform game. Arrow keys to move, space to jump."></canvas></div>
     <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div>
     <div class="row"><span class="stat">Score: <span id="qsc">0</span></span><span class="stat">Best: <span id="qbs">0</span></span></div>
@@ -462,13 +462,21 @@ const Quest=(()=>{
       L.G(100,130);L.E(105);L.E(108);L.E(111,8,'hop');L.P(114,117,7);L.C(114,117,6);L.S(120,121);L.Q(124,6);
       L.G(134,169);L.E(140,8,'hop');L.C(145,150,8);L.F(162);
     }},
-    {name:'Winnipeg',theme:2,w:175,build(L){
+    {name:'Winnipeg',theme:2,w:150,build(L){
       L.G(0,20);L.E(10);L.E(13);L.C(15,18,8);
       L.G(24,46);L.P(27,29,7);L.P(31,33,5);L.C(31,33,4);L.P(35,37,7);L.E(40,8,'hop');L.S(43,44);
       L.P(48,49,7);
       L.G(51,75);L.E(55);L.E(57);L.E(59,8,'hop');L.K(58);L.H(62,66,7);L.S(64,64,6);L.C(68,72,8);
       L.G(79,105);L.Q(83,6);L.Q(84,6);L.E(88);L.E(90);L.E(92,8,'hop');L.P(96,99,7);L.E(97,6);L.S(101,101);
-      L.G(109,174);L.E(113);L.C(115,120,8);L.K(122);L.B(150);L.F(170);
+      L.G(109,149);L.E(113);L.C(115,120,8);L.E(124,8,'hop');L.E(128);L.Q(131,6);L.F(140);
+    }},
+    {name:'Minneapolis',theme:3,w:190,build(L){
+      L.G(0,16);L.C(4,8,8);L.E(9);L.E(12,8,'hop');
+      L.G(20,41);L.P(23,25,7);L.P(27,29,5);L.C(27,29,4);L.P(31,33,7);L.E(34);L.E(36,8,'hop');L.S(38,38);
+      L.G(45,70);L.H(48,50,7);L.H(51,53,5);L.C(51,53,4);L.H(54,56,7);L.E(59);L.E(61);L.E(63,8,'hop');L.Q(65,6);L.Q(66,6);L.K(67);
+      L.G(74,100);L.S(77,78);L.E(82);L.E(85,8,'hop');L.P(88,91,7);L.E(89,6);L.P(93,96,5);L.C(93,96,4);
+      L.G(104,130);L.E(108);L.E(110);L.E(112,8,'hop');L.H(115,118,7);L.S(117,117,6);L.C(120,124,8);L.K(127);
+      L.G(134,189);L.E(137);L.C(139,142,8);L.K(144);L.B(170,150);L.F(185);
     }}
   ];
   function makeLevel(def){
@@ -484,7 +492,7 @@ const Quest=(()=>{
       E(x,r=8,kind='walk'){out.ents.push({kind,x:x*T+6,y:(r+1)*T-28,w:28,h:28,vx:-1.1,vy:0,alive:true,t:Math.floor(Math.random()*80),squash:0})},
       K(x){out.checks.push({x:x*T,on:false})},
       F(x){out.flag={x:x*T}},
-      B(x){out.boss={x:x*T,y:9*T-90,w:90,h:90,vx:-1.6,vy:0,hp:3,inv:0,t:0,alive:true,on:false,shots:[],minX:128*T,maxX:w*T,pop:0}}
+      B(x,min=128){out.boss={x:x*T,y:9*T-90,w:90,h:90,vx:-1.6,vy:0,hp:3,inv:0,t:0,alive:true,on:false,shots:[],minX:min*T,maxX:w*T,pop:0}}
     });
     return out;
   }
@@ -597,6 +605,7 @@ const Quest=(()=>{
     const g=ctx.createLinearGradient(0,0,0,9*T);
     if(theme===1){g.addColorStop(0,'#070a1a');g.addColorStop(1,'#22305a')}
     else if(theme===2){g.addColorStop(0,'#100914');g.addColorStop(.7,'#3d0d26');g.addColorStop(1,'#8f0a2c')}
+    else if(theme===3){g.addColorStop(0,'#05081a');g.addColorStop(.65,'#14224d');g.addColorStop(1,'#33508f')}
     else{g.addColorStop(0,'#141418');g.addColorStop(.7,'#5a0a22');g.addColorStop(1,RED)}
     ctx.fillStyle=g;ctx.fillRect(0,0,W,9*T);ctx.fillStyle='#08080a';ctx.fillRect(0,9*T,W,H-9*T);
     if(theme!==0){ctx.fillStyle='#fff';stars.forEach(s=>{ctx.globalAlpha=.4+.4*Math.sin(t*.03+s.x);ctx.fillRect(s.x,s.y,s.s,s.s)});ctx.globalAlpha=1}
@@ -608,6 +617,13 @@ const Quest=(()=>{
       ctx.fillStyle='#c9d4df';for(let i=-1;i<8;i++){const x=i*200-(cx*.15)%200;ctx.beginPath();ctx.ellipse(x,9*T,140,80,0,Math.PI,0);ctx.fill()}
       ctx.fillStyle='#0f1a14';const span=26*110,off=(cx*.35)%span;
       pines.forEach(pn=>{for(const k of [0,span]){const x=pn.x-off+k;if(x<-40||x>W+40)continue;ctx.beginPath();ctx.moveTo(x,9*T-pn.h);ctx.lineTo(x+22,9*T);ctx.lineTo(x-22,9*T);ctx.fill()}});
+    }else if(theme===3){
+      const span=40*70,off=(cx*.25)%span;
+      bld.forEach(bd=>{for(const k of [0,span]){const x=bd.x-off+k;if(x<-90||x>W+10)continue;const h=Math.min(300,bd.h*1.25);
+        ctx.fillStyle='#070a16';ctx.fillRect(x,9*T-h,bd.w,h);if(bd.seed%4===0){ctx.beginPath();ctx.moveTo(x,9*T-h);ctx.lineTo(x+bd.w/2,9*T-h-26);ctx.lineTo(x+bd.w,9*T-h);ctx.fill()}
+        ctx.fillStyle='#cfe3ff';let s=bd.seed;for(let wy=9*T-h+10;wy<9*T-14;wy+=16)for(let wx=x+7;wx<x+bd.w-8;wx+=12){s=(s*9301+49297)%233280;if(s%6===0)ctx.fillRect(wx,wy,5,7)}}});
+      ctx.fillStyle='#04060f';const bs=120,bo=(cx*.5)%bs;ctx.fillRect(0,9*T-46,W,12);
+      for(let x=-bo-bs;x<W+bs;x+=bs){ctx.beginPath();ctx.moveTo(x,9*T);ctx.lineTo(x,9*T-34);ctx.arc(x+bs/2,9*T-34,bs/2,Math.PI,0,false);ctx.lineTo(x+bs,9*T);ctx.lineTo(x+bs-14,9*T);ctx.arc(x+bs/2,9*T-28,bs/2-14,0,Math.PI,true);ctx.lineTo(x+14,9*T);ctx.closePath();ctx.fill()}
     }else{
       const span=40*70,off=(cx*.3)%span;
       bld.forEach(bd=>{for(const k of [0,span]){const x=bd.x-off+k;if(x<-90||x>W+10)continue;
@@ -666,7 +682,7 @@ const Quest=(()=>{
   function heart(x,y){ctx.fillStyle=RED;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.bezierCurveTo(x,y-2,x-10,y-2,x-10,y+5);ctx.bezierCurveTo(x-10,y+11,x,y+15,x,y+18);ctx.bezierCurveTo(x,y+15,x+10,y+11,x+10,y+5);ctx.bezierCurveTo(x+10,y-2,x,y-2,x,y+5);ctx.fill();ctx.stroke()}
   function txt(s,x,y,size,align='left',font='Anton, Impact, sans-serif'){ctx.font=size+'px '+font;ctx.textAlign=align;ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle='#fff';ctx.fillText(s,x,y)}
   function btn(r,label,primary){ctx.fillStyle=primary?RED:'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='22px Anton, Impact, sans-serif';ctx.textAlign='center';ctx.fillText(label,r.x+r.w/2,r.y+r.h/2+8)}
-  const B1={x:W/2-140,y:282,w:280,h:52},B2={x:W/2-140,y:346,w:280,h:52};
+  const B1={x:W/2-170,y:282,w:340,h:52},B2={x:W/2-170,y:346,w:340,h:52};
   const inR=(pt,r)=>pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h;
   function logoBadge(cx,cy,r){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=RED;ctx.fill();ctx.clip();if(logo.complete&&logo.naturalWidth)ctx.drawImage(logo,cx-r,cy-r,r*2,r*2);ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke()}
   function draw(){
@@ -676,7 +692,7 @@ const Quest=(()=>{
       ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);
       logoBadge(W/2,82,56);
       txt('CRUSADER QUEST',W/2,196,56,'center','BPimperial, Impact, sans-serif');
-      txt('MINOT  ·  BRANDON  ·  WINNIPEG',W/2,236,22,'center');
+      txt('MINOT  ·  BRANDON  ·  WINNIPEG  ·  MINNEAPOLIS',W/2,236,21,'center');
       btn(B1,'START',true);
       if(unlocked>0)btn(B2,'CONTINUE: '+LEVELS[unlocked].name.toUpperCase(),false);
       else txt('Best: '+best,W/2,380,20,'center');
@@ -708,7 +724,7 @@ const Quest=(()=>{
       const big={paused:'PAUSED',clear:'LEVEL CLEAR',over:'GAME OVER',win:'QUEST COMPLETE'}[state];
       if(state==='win'||state==='clear')logoBadge(W/2,96,52);
       txt(big,W/2,state==='paused'||state==='over'?190:206,54,'center','BPimperial, Impact, sans-serif');
-      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next stop: '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat King Dodgeball!  Score '+score+'   ·   Best '+best}[state];
+      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next stop: '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat King Dodgeball in Minneapolis!  Score '+score+'   ·   Best '+best}[state];
       txt(sub,W/2,state==='paused'||state==='over'?232:246,22,'center');
       btn(B1,{paused:'RESUME',clear:'NEXT LEVEL',over:'TRY AGAIN',win:'PLAY AGAIN'}[state],true);
     }
