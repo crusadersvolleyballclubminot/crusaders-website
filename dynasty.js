@@ -140,6 +140,7 @@ const css=document.createElement('style');css.textContent=`
 .tag{display:inline-block;font:400 12px Anton,Impact,sans-serif;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:${RED};color:#fff}
 .tag.b{background:#000;border:1px solid #fff}
 .stars{color:${RED};letter-spacing:1px}
+.face{width:48px;height:48px;image-rendering:pixelated;border-radius:8px;background:#2a2a30;float:left;margin-right:10px}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .dstage{position:relative;border-radius:14px;overflow:hidden;border:3px solid #000;background:#000;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .dstage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
@@ -147,6 +148,37 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 
 /* ---------- DOM views ---------- */
+/* ---------- pixel faces (generated from each player's id, so they never change) ---------- */
+const SKIN=['#f6d7c3','#ecc3a3','#dcaa84','#c58d62','#a06c47','#7d5135','#5c3b26'];
+const HAIR=['#161616','#2e2118','#4a2e1b','#6e4423','#a0682f','#d1ac6b','#e8d39c','#8b2f1c'];
+function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+function faceOf(p){if(!p._f){const r=seeded(String(p.id));const skin=Math.floor(r()*SKIN.length);let hair=Math.floor(r()*HAIR.length);if(skin>=4&&r()<0.7)hair=Math.floor(r()*3);
+  Object.defineProperty(p,'_f',{value:{skin,hair,style:Math.floor(r()*7),band:r()<0.22,brow:r()<0.6},enumerable:false})}return p._f}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function drawFace(c,x,y,s,p){
+  const f=faceOf(p),sk=SKIN[f.skin],hr=HAIR[f.hair],px=(cx,cy,w,h,col)=>{c.fillStyle=col;c.fillRect(x+cx*s,y+cy*s,w*s,h*s)};
+  px(2,13,12,3,RED);px(6,13,4,1,'#fff');px(6,12,4,1,shade(sk,.85));            // jersey, collar, neck
+  px(4,3,8,9,sk);px(3,6,1,3,sk);px(12,6,1,3,sk);px(5,12,6,0,sk);                 // head + ears
+  px(4,11,8,1,shade(sk,.92));
+  const st=f.style;                                                              // hair
+  if(st===0){px(4,2,8,2,hr);px(4,4,1,2,hr);px(11,4,1,2,hr)}
+  else if(st===1){px(4,2,8,1,hr);px(4,3,8,1,shade(hr,1.15))}
+  else if(st===2){px(4,1,8,3,hr);px(3,2,1,3,hr);px(12,2,1,3,hr);px(5,0,2,1,hr);px(9,0,2,1,hr)}
+  else if(st===3){px(4,2,8,2,hr);px(3,3,1,5,hr);px(12,3,1,5,hr);px(4,4,2,1,hr)}
+  else if(st===4){px(5,2,6,1,shade(sk,.8))}
+  else if(st===5){px(4,0,8,4,hr)}
+  else{px(4,2,8,2,hr);px(8,4,4,1,hr);px(11,4,1,2,hr)}
+  if(f.band){px(4,4,8,1,RED);px(3,4,1,1,RED);px(12,4,1,1,RED)}
+  if(f.brow)px(5,6,2,1,shade(hr,.8)),px(9,6,2,1,shade(hr,.8));
+  px(5,7,2,1,'#fff');px(9,7,2,1,'#fff');px(6,7,1,1,'#111');px(10,7,1,1,'#111');   // eyes
+  px(7,8,2,2,shade(sk,.85));                                                     // nose
+  const m=p.morale;                                                              // mouth shows mood
+  if(m>=70){px(5,10,1,1,'#3a1010');px(10,10,1,1,'#3a1010');px(6,11,4,1,'#3a1010')}
+  else if(m>=45){px(6,10,4,1,'#3a1010')}
+  else{px(6,10,4,1,'#3a1010');px(5,11,1,1,'#3a1010');px(10,11,1,1,'#3a1010')}
+}
+function paintFaces(){root.querySelectorAll('canvas[data-fid]').forEach(cv=>{const id=cv.dataset.fid;const p=S.roster.find(x=>x.id===id)||S.pros.find(x=>x.id===id);if(!p)return;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);drawFace(c,0,0,cv.width/16,p)})}
+const faceTag=p=>`<canvas class="face" width="48" height="48" data-fid="${p.id}" aria-hidden="true"></canvas>`;
 function stars(n){return '<span class="stars" aria-label="'+n+' stars">'+'★'.repeat(n)+'</span><span style="opacity:.35">'+'★'.repeat(5-n)+'</span>'}
 function mbar(v){return '<span class="mb" title="'+v+'"><i style="width:'+v+'%"></i></span>'}
 function header(){const us=S.teams[0];return `<div class="dhead"><span class="ttl">Crusaders Dynasty</span><span class="meta">${seasonLabel()} · ${us.w}–${us.l} · ${S.coins} coins</span></div>`}
@@ -157,7 +189,7 @@ function render(){
   if(view==='match'){renderMatch();return}
   let h=header()+nav();
   if(view==='home')h+=homeView();else if(view==='roster')h+=rosterView();else if(view==='standings')h+=standingsView();else if(view==='upgrades')h+=upgradesView();else if(view==='history')h+=historyView();else if(view==='offseason')h+=offseasonView();else if(view==='result')h=header()+resultView();
-  root.innerHTML=h;
+  root.innerHTML=h;paintFaces();
 }
 function homeView(){
   const g=nextGame();if(!g){view=S.phase==='offseason'?'offseason':'home';return S.phase==='offseason'?offseasonView():''}
@@ -173,7 +205,7 @@ function homeView(){
 }
 function rosterView(){
   const order={S:0,OH:1,MB:2,OPP:3,L:4};const list=S.roster.slice().sort((a,b)=>(b.starter-a.starter)||(order[a.pos]-order[b.pos])||(ovr(b)-ovr(a)));
-  const rows=list.map(p=>`<tr><td>#${p.num}</td><td><b>${esc(p.first+' '+p.last)}</b>${p.starter?' <span class="tag">Starter</span>':''}<div class="dsmall">${STATS.map(k=>SLAB[k]+' '+p.r[k]).join(' · ')}</div></td><td>${p.pos}</td><td>${p.grade}</td><td><b>${ovr(p)}</b></td><td>${stars(p.pot)}</td><td>${mbar(p.morale)}</td>
+  const rows=list.map(p=>`<tr><td>#${p.num}</td><td>${faceTag(p)}<b>${esc(p.first+' '+p.last)}</b>${p.starter?' <span class="tag">Starter</span>':''}<div class="dsmall">${STATS.map(k=>SLAB[k]+' '+p.r[k]).join(' · ')}</div></td><td>${p.pos}</td><td>${p.grade}</td><td><b>${ovr(p)}</b></td><td>${stars(p.pot)}</td><td>${mbar(p.morale)}</td>
     <td><div class="drow">${p.starter?'':`<button class="dbtn sm" data-act="start" data-id="${p.id}">Start</button>`}<button class="dbtn sm alt" data-act="train" data-id="${p.id}" ${S.coins<3||p.xt>=2?'disabled':''}>Train (3)</button></div></td></tr>`).join('');
   return `<div class="dcard"><p class="dsmall">Your lineup: 1 setter, 2 outsides, 2 middles, 1 opposite and 1 libero. Tap <b>Start</b> to put a bench player in for the weakest starter at his position. Training costs 3 coins and adds +2 to a player's main skills (twice per season). Stars show potential: how much a player can grow.</p>
   <div class="drow" style="margin-bottom:8px"><button class="dbtn sm alt" data-act="best">Best lineup</button><span class="dsmall">${S.roster.length} players</span></div>
@@ -195,7 +227,7 @@ function historyView(){
 }
 function offseasonView(){
   const o=S.off||{grads:[],gains:[],result:'',champ:''};
-  const pros=S.pros.map(p=>`<tr><td><b>${esc(p.first+' '+p.last)}</b><div class="dsmall">${STATS.map(k=>SLAB[k]+' '+p.r[k]).join(' · ')}</div></td><td>${p.pos}</td><td>${p.grade}</td><td><b>${ovr(p)}</b></td><td>${stars(p.stars)}</td><td>${p.signed?'<span class="tag">Signed</span>':`<button class="dbtn sm" data-act="sign" data-id="${p.id}" ${S.coins<p.cost||S.roster.length>=12?'disabled':''}>Sign (${p.cost?p.cost+' coins':'free'})</button>`}</td></tr>`).join('');
+  const pros=S.pros.map(p=>`<tr><td>${faceTag(p)}<b>${esc(p.first+' '+p.last)}</b><div class="dsmall">${STATS.map(k=>SLAB[k]+' '+p.r[k]).join(' · ')}</div></td><td>${p.pos}</td><td>${p.grade}</td><td><b>${ovr(p)}</b></td><td>${stars(p.stars)}</td><td>${p.signed?'<span class="tag">Signed</span>':`<button class="dbtn sm" data-act="sign" data-id="${p.id}" ${S.coins<p.cost||S.roster.length>=12?'disabled':''}>Sign (${p.cost?p.cost+' coins':'free'})</button>`}</td></tr>`).join('');
   return `<div class="dcard"><h3>${seasonLabel()} is in the books</h3><p>Your finish: <b>${o.result}</b>. Champion: <b>${esc(o.champ)}</b>.</p>
   ${o.grads.length?`<h4>Graduating seniors</h4><p>${o.grads.map(esc).join(', ')}</p>`:''}
   <h4>Offseason growth</h4><p class="dsmall">${o.gains.map(g=>esc(g.name)+' +'+g.g).join(' · ')||'—'}</p></div>
@@ -446,7 +478,7 @@ function draw(){
   if(pr&&pr.type==='serve'){const x0=150,w=500,y=405;ctx.fillStyle='#000';ctx.fillRect(x0-6,y-6,w+12,34);
     ctx.fillStyle='#5a0a22';ctx.fillRect(x0,y,w,22);ctx.fillStyle='#777';ctx.fillRect(x0+w*0.06,y,w*0.88,22);
     ctx.fillStyle='#fff';ctx.fillRect(x0+w*(0.5-pr.sweet),y,w*pr.sweet*2,22);ctx.fillStyle=RED;ctx.fillRect(x0+w*pr.pos-3,y-6,6,34);
-    txt('TAP TO SERVE',400,y-12,20)}
+    txt('TAP TO SERVE',400,y-12,20);if(M.server){ctx.fillStyle='#2a2a30';ctx.fillRect(40,384,48,48);drawFace(ctx,40,384,3,M.server);txt('#'+M.server.num,64,446,14)}}
   if(pr&&pr.type==='spike'){const x=330,y=Math.max(72,LANES[pr.z]-50);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=pr.tol*2;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.stroke();
     ctx.strokeStyle=RED;ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,Math.max(1,pr.ring),0,7);ctx.stroke();txt('TAP TO SPIKE',400,430,22)}
@@ -455,8 +487,9 @@ function draw(){
     const names=['LEFT','MIDDLE','RIGHT'];
     for(let i=0;i<3;i++){const bt=BTN[i],dis=pr.type==='choose'&&i===1&&pr.p<0.45;ctx.fillStyle=dis?'#333':pr.type==='choose'?RED:'#000';ctx.beginPath();ctx.roundRect(bt.x,bt.y,bt.w,bt.h,12);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
       const h=hitterFor(i);
-      txt((i+1)+'  '+(pr.type==='choose'?names[i]:'BLOCK '+names[i]),bt.x+bt.w/2,bt.y+28,20);
-      txt(pr.type==='choose'?(dis?'PASS TOO LOW':'#'+h.num+' '+h.last.toUpperCase()+' · ATK '+h.r.attack):'',bt.x+bt.w/2,bt.y+52,14)}
+      const off=pr.type==='choose'?22:0;if(pr.type==='choose'){ctx.fillStyle='#2a2a30';ctx.fillRect(bt.x+8,bt.y+9,48,48);drawFace(ctx,bt.x+8,bt.y+9,3,h)}
+      txt((i+1)+'  '+(pr.type==='choose'?names[i]:'BLOCK '+names[i]),bt.x+bt.w/2+off,bt.y+28,20);
+      txt(pr.type==='choose'?(dis?'PASS TOO LOW':'#'+h.num+' '+h.last.toUpperCase()+' · '+h.r.attack):'',bt.x+bt.w/2+off,bt.y+52,14)}
     ctx.fillStyle=RED;ctx.fillRect(0,350,W*(pr.n/pr.max),6);
     txt(pr.type==='choose'?'PICK YOUR HITTER: AVOID THE DOUBLE BLOCK':'BLOCK THE GLOWING HITTER',400,344,18);
   }
