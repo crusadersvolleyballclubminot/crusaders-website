@@ -131,6 +131,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
     <a href="#serve" id="tab-serve">Serve Challenge</a>
     <a href="#rotation" id="tab-rotation">Rotation Puzzle</a>
+    <a href="#color" id="tab-color">Color by Number</a>
     <a href="#trivia" id="tab-trivia">Trivia</a>
   </div>
 </div></header>
@@ -139,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- HOME -->
   <section class="panel" id="panel-home" aria-labelledby="tab-home">
     <h2>Pick a game</h2>
-    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Minot to Minneapolis and take down King Dodgeball.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Gallop on horseback, jump the cones and grab every volleyball.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Aim your serves at the targets, dodge the passers and hit the coach&#39;s calls.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
+    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Minot to Minneapolis and take down King Dodgeball.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Gallop on horseback, jump the cones and grab every volleyball.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Aim your serves at the targets, dodge the passers and hit the coach&#39;s calls.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#color"><span class="gname">Color by Number</span><span class="gblurb">Color in volleyball pixel pictures, one number at a time.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
   </section>
 
   <!-- ARCADE -->
@@ -189,6 +190,13 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   </section>
   <script src="party.js"></script>
 
+  <section class="panel" id="panel-color" aria-labelledby="tab-color" hidden>
+    <h2>Color by Number</h2>
+    <p class="how">Pick a picture, choose a color, then tap or drag over every square with that number. Your progress saves on this device, so you can finish later.</p>
+    <div id="cbn"></div>
+  </section>
+  <script src="colorbynum.js"></script>
+
   <section class="panel" id="panel-volleydle" aria-labelledby="tab-volleydle" hidden>
     <h2>Volley-dle</h2>
     <p class="how">Guess the 5-letter volleyball word in 6 tries. A new word every day, plus practice mode for unlimited play.</p>
@@ -220,7 +228,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- tabs ---------- */
-const names=['home','spike','knight','quest','dynasty','serve','rotation','volleydle','trivia'];
+const names=['home','spike','knight','quest','dynasty','serve','rotation','color','volleydle','trivia'];
 let arcadeActive=false;
 function route(){
   if(window.Snd)Snd.stopMusic();
@@ -232,6 +240,7 @@ function route(){
   if(window.Dynasty){ if(cur==='dynasty') Dynasty.show(); else Dynasty.pause(); }
   if(window.ServeGame){ if(cur==='serve') ServeGame.show(); else ServeGame.pause(); }
   if(window.RotationGame){ if(cur==='rotation') RotationGame.show(); else RotationGame.pause(); }
+  if(window.ColorGame){ if(cur==='color') ColorGame.show(); else ColorGame.pause(); }
   if(cur!=='home'&&location.hash){const pn=$('panel-'+cur);if(pn&&pn.getBoundingClientRect().top<0)pn.scrollIntoView({block:'start'})}
 }
 window.addEventListener('hashchange',route);
