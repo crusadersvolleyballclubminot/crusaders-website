@@ -67,7 +67,7 @@ main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 5
 .qpad div{display:flex;gap:12px}
 .qpad button{width:76px;height:76px;border-radius:50%;border:3px solid #000;background:#000;color:#fff;font:400 26px Anton,Impact,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .qpad .qj{width:96px;height:96px;font-size:22px;background:var(--red);letter-spacing:.06em}
-.qpad .qs{font-size:17px;letter-spacing:.04em;align-self:flex-end}
+.qpad .qs{font-size:15px;line-height:1.05;letter-spacing:.04em;align-self:flex-end}
 .qpad button.on{transform:scale(.94);filter:brightness(1.3)}
 @media (pointer:coarse){.qpad{display:flex}}
 .bpad{display:none;justify-content:space-between;gap:10px;margin-top:12px;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -172,9 +172,9 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- WORDLE -->
   <section class="panel" id="panel-quest" aria-labelledby="tab-quest" hidden>
     <h2>Crusader Quest</h2>
-    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg and on to Minneapolis! Use the <b>arrow keys or A and D</b> to move and <b>Space or ↑</b> to jump. Hold jump to go higher. On a phone, use the buttons under the game (turning your phone sideways helps). Jump on trolls and slimes to knock them out, grab volleyballs, and hit the volleyball blocks from below. Press <b>F or X</b> (or the SPIKE button) to spike a volleyball at enemies. Each throw uses one of your volleyballs. In Minneapolis, Grumbleclaw the Dragon hates volleyball: dodge his fireballs, then spike volleyballs at him or jump on his head to win.</p>
+    <p class="how">Guide the Crusader knight from Minot to Brandon to Winnipeg and on to Minneapolis! <b>Arrow keys or A/D</b> move, <b>Space or ↑</b> jumps (hold for higher), and <b>hold F or X</b> to run. Hit blocks from below: a <b>red shield</b> makes your knight big (big knights can smash bricks and survive one hit), a <b>golden volleyball</b> turns his armor gold so <b>F or X</b> spikes volleyballs, and the <b>spinning Crusader medal</b> makes you unstoppable for a few seconds. Collect 100 volleyballs for an extra life, watch the timer, jump high on the flagpole for bonus points, and beat Grumbleclaw the Dragon in Minneapolis. On a phone, use the buttons under the game (turning your phone sideways helps).</p>
     <div class="stage"><canvas id="qcv" width="800" height="450" aria-label="Crusader Quest platform game. Arrow keys to move, space to jump."></canvas></div>
-    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><div><button type="button" data-k="throw" class="qs" aria-label="Spike a volleyball">SPIKE</button><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div></div>
+    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><div><button type="button" data-k="run" class="qs" aria-label="Run, or spike a volleyball when golden">RUN<br>SPIKE</button><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div></div>
     <div class="row"><span class="stat">Score: <span id="qsc">0</span></span><span class="stat">Best: <span id="qbs">0</span></span></div>
   </section>
 
@@ -585,46 +585,50 @@ const Quest=(()=>{
   const logo=new Image(); logo.src='img/logo.jpg';
   const LEVELS=[
     {name:'Minot',theme:0,w:140,build(L){
-      L.G(0,24);L.C(8,12,8);L.Q(15,6);L.Q(16,6);L.E(20);
-      L.G(27,45);L.P(31,34,7);L.C(31,34,6);L.E(37);L.S(40,41);L.E(44);
+      L.G(0,24);L.C(8,12,8);L.X(14,14,6);L.Q(15,6,'pow');L.X(16,16,6);L.Q(17,6);L.X(18,18,6);L.E(20);
+      L.G(27,45);L.P(31,34,7);L.C(31,34,6);L.Hd(33,3);L.E(37);L.S(40,41);L.E(44);
       L.G(48,65);L.H(52,55,7);L.C(52,55,6);L.E(60);L.K(62);
       L.P(67,68,7);
-      L.G(70,100);L.E(75);L.E(79);L.Q(82,6);L.C(85,90,8);L.S(92,93);L.H(96,99,7);L.C(96,99,6);
+      L.G(70,100);L.E(75);L.E(79);L.X(80,81,6);L.Q(82,6,'pow');L.M(83,6);L.X(84,84,6);L.C(85,90,8);L.S(92,93);L.H(96,99,7);L.C(96,99,6);
       L.G(103,139);L.E(110);L.P(114,117,7);L.E(116,6);L.C(120,125,8);L.F(132);
     }},
     {name:'Brandon',theme:1,w:170,build(L){
-      L.G(0,18);L.C(5,9,8);L.E(12);L.E(15,8,'hop');
+      L.G(0,18);L.C(5,9,8);L.X(9,9,6);L.Q(10,6,'pow');L.X(11,11,6);L.E(12);L.E(15,8,'hop');
       L.G(22,40);L.H(25,27,7);L.H(28,30,5);L.C(28,30,4);L.H(31,33,7);L.E(34);L.S(36,37);
-      L.G(43,70);L.P(48,51,7);L.P(53,56,5);L.C(53,56,4);L.E(54,4);L.E(60,8,'hop');L.E(64);L.Q(66,6);L.Q(67,6);L.K(69);
+      L.G(43,70);L.P(48,51,7);L.P(53,56,5);L.C(53,56,4);L.E(54,4);L.E(60,8,'hop');L.E(64);L.Q(66,6,'star');L.Q(67,6,'pow');L.K(69);
       L.G(74,96);L.S(78,80);L.E(84);L.E(88,8,'hop');L.H(90,92,7);L.H(93,96,5);L.C(93,96,4);
-      L.G(100,130);L.E(105);L.E(108);L.E(111,8,'hop');L.P(114,117,7);L.C(114,117,6);L.S(120,121);L.Q(124,6);
+      L.G(100,130);L.E(105);L.E(108);L.E(111,8,'hop');L.P(114,117,7);L.C(114,117,6);L.S(120,121);L.X(122,123,6);L.Q(124,6,'pow');L.M(125,6);
       L.G(134,169);L.E(140,8,'hop');L.C(145,150,8);L.F(162);
     }},
     {name:'Winnipeg',theme:2,w:150,build(L){
-      L.G(0,20);L.E(10);L.E(13);L.C(15,18,8);
+      L.G(0,20);L.X(5,5,6);L.Q(6,6,'pow');L.X(7,7,6);L.Q(8,6);L.E(10);L.E(13);L.C(15,18,8);
       L.G(24,46);L.P(27,29,7);L.P(31,33,5);L.C(31,33,4);L.P(35,37,7);L.E(40,8,'hop');L.S(43,44);
       L.P(48,49,7);
       L.G(51,75);L.E(55);L.E(57);L.E(59,8,'hop');L.K(58);L.H(62,66,7);L.S(64,64,6);L.C(68,72,8);
-      L.G(79,105);L.Q(83,6);L.Q(84,6);L.E(88);L.E(90);L.E(92,8,'hop');L.P(96,99,7);L.E(97,6);L.S(101,101);
-      L.G(109,149);L.E(113);L.C(115,120,8);L.E(124,8,'hop');L.E(128);L.Q(131,6);L.F(140);
+      L.G(79,105);L.Q(83,6,'pow');L.Q(84,6,'star');L.E(88);L.E(90);L.E(92,8,'hop');L.P(96,99,7);L.E(97,6);L.S(101,101);
+      L.G(109,149);L.E(113);L.C(115,120,8);L.E(124,8,'hop');L.E(128);L.Q(131,6,'pow');L.Hd(128,5);L.F(140);
     }},
     {name:'Minneapolis',theme:3,w:190,build(L){
-      L.G(0,16);L.C(4,8,8);L.E(9);L.E(12,8,'hop');
+      L.G(0,16);L.C(4,8,8);L.X(5,5,6);L.Q(6,6,'pow');L.X(7,7,6);L.E(9);L.E(12,8,'hop');
       L.G(20,41);L.P(23,25,7);L.P(27,29,5);L.C(27,29,4);L.P(31,33,7);L.E(34);L.E(36,8,'hop');L.S(38,38);
-      L.G(45,70);L.H(48,50,7);L.H(51,53,5);L.C(51,53,4);L.H(54,56,7);L.E(59);L.E(61);L.E(63,8,'hop');L.Q(65,6);L.Q(66,6);L.K(67);
+      L.G(45,70);L.H(48,50,7);L.H(51,53,5);L.C(51,53,4);L.H(54,56,7);L.E(59);L.E(61);L.E(63,8,'hop');L.Q(65,6,'pow');L.Q(66,6,'star');L.K(67);
       L.G(74,100);L.S(77,78);L.E(82);L.E(85,8,'hop');L.P(88,91,7);L.E(89,6);L.P(93,96,5);L.C(93,96,4);
       L.G(104,130);L.E(108);L.E(110);L.E(112,8,'hop');L.H(115,118,7);L.S(117,117,6);L.C(120,124,8);L.K(127);
-      L.G(134,189);L.E(137);L.C(139,142,8);L.K(144);L.B(170,150);L.F(185);
+      L.G(134,189);L.E(137);L.C(139,142,8);L.K(144);L.R(147,6,'pow');L.B(170,150);L.F(185);
     }}
   ];
   function makeLevel(def){
     const w=def.w, g=[]; for(let r=0;r<ROWS;r++) g.push(new Array(w).fill('.'));
-    const out={g,w,ents:[],checks:[],flag:null,boss:null,name:def.name,theme:def.theme};
+    const out={g,w,ents:[],checks:[],flag:null,boss:null,name:def.name,theme:def.theme,blk:{},multi:{},regen:[],flagDrop:0};
     def.build({
       G(a,b){for(let x=a;x<=b;x++){g[9][x]='#';g[10][x]='#'}},
       H(a,b,top){for(let x=a;x<=b;x++)for(let r=top;r<=10;r++)g[r][x]='#'},
       P(a,b,r){for(let x=a;x<=b;x++)g[r][x]='='},
-      Q(x,r){g[r][x]='?'},
+      Q(x,r,item){g[r][x]='?';if(item)out.blk[x+','+r]=item},
+      R(x,r,item){g[r][x]='?';out.blk[x+','+r]=item;out.regen.push([x,r,item])},
+      X(a,b,r){for(let x=a;x<=b;x++)g[r][x]='x'},
+      M(x,r){g[r][x]='m';out.multi[x+','+r]=8},
+      Hd(x,r){g[r][x]='h'},
       S(a,b,r=8){for(let x=a;x<=b;x++)g[r][x]='^'},
       C(a,b,r){for(let x=a;x<=b;x++)g[r][x]='o'},
       E(x,r=8,kind='walk'){const big=kind==='walk';out.ents.push({kind,x:x*T+(big?4:6),y:(r+1)*T-(big?36:28),w:big?32:28,h:big?36:28,vx:-1.1,vy:0,alive:true,t:Math.floor(Math.random()*80),squash:0})},
@@ -634,7 +638,7 @@ const Quest=(()=>{
     });
     return out;
   }
-  const solid=c=>c==='#'||c==='='||c==='?'||c==='b';
+  const solid=c=>c==='#'||c==='='||c==='?'||c==='b'||c==='x'||c==='m';
   let L=null;
   const tileAt=(c,r)=>(r<0||r>=ROWS)?'.':(c<0||c>=L.w)?'#':L.g[r][c];
   const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -645,57 +649,94 @@ const Quest=(()=>{
   function moveY(o){o.y+=o.vy;const c0=Math.floor(o.x/T),c1=Math.floor((o.x+o.w-1)/T);
     const cols=[];for(let c=c0;c<=c1;c++)cols.push(c);const mid=(o.x+o.w/2)/T;cols.sort((a,b)=>Math.abs(a+.5-mid)-Math.abs(b+.5-mid));
     if(o.vy>0){const r=Math.floor((o.y+o.h-1)/T);for(const c of cols)if(solid(tileAt(c,r))){o.y=r*T-o.h;o.vy=0;return {floor:true}}}
-    else if(o.vy<0){const r=Math.floor(o.y/T);for(const c of cols)if(solid(tileAt(c,r))){o.y=(r+1)*T;o.vy=0;return {ceil:true,c,r}}}
+    else if(o.vy<0){const r=Math.floor(o.y/T);for(const c of cols)if(solid(tileAt(c,r))||(o===p&&tileAt(c,r)==='h')){o.y=(r+1)*T;o.vy=0;return {ceil:true,c,r}}}
     return null}
 
   let state='title', lvl=0, unlocked=Math.min(store.get('cvc-quest-level',0),LEVELS.length-1), best=store.get('cvc-quest-best',0);
-  let bumps=[], flying=[], throws=[], p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
-  const keys={left:false,right:false,jump:false,jumpPressed:false,throwPressed:false};
+  let bumps=[], flying=[], throws=[], items=[], debris=[], timeLeft=300, introT=0, dieT=0, fs=null, keepPow=0, p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
+  const keys={left:false,right:false,jump:false,run:false,jumpPressed:false,throwPressed:false};
   $('qbs').textContent=best;
-  function loadLevel(i){lvl=i;L=makeLevel(LEVELS[i]);p={x:2*T,y:9*T-38,w:24,h:38,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0,cool:0,warn:0};camX=0;pops=[];bumps=[];flying=[];throws=[];keys.throwPressed=false;lvlStartScore=score}
-  function startGame(i){score=0;balls=3;lives=3;loadLevel(i);state='play';window.Snd&&Snd.music('quest')}
+  function loadLevel(i,pw=0){lvl=i;L=makeLevel(LEVELS[i]);const hh=pw?38:28;p={x:2*T,y:9*T-hh,w:24,h:hh,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0,cool:0,pow:pw,star:0,chain:0,grow:0};camX=0;pops=[];bumps=[];flying=[];throws=[];items=[];debris=[];fs=null;timeLeft=300;keys.throwPressed=false;lvlStartScore=score}
+  function startGame(i){score=0;balls=0;lives=3;loadLevel(i,0);startIntro()}
+  function startIntro(){state='intro';introT=130;window.Snd&&Snd.music(null)}
+  function resumeMusic(){window.Snd&&Snd.music(p&&p.star>0?'charge':(L.boss&&L.boss.on&&L.boss.alive?'boss':'quest'))}
+  function die(){if(state!=='play')return;state='dying';dieT=0;p.vy=-11;p.star=0;throws=[];window.Snd&&Snd.music(null);window.Snd&&Snd.play('hurt')}
+  function setPow(n){const was=p.pow;if(n>0&&was===0){p.y-=10;p.h=38;p.grow=36}if(n===0&&was>0){p.y+=10;p.h=28;p.grow=36}p.pow=n}
+  function addBalls(n){balls+=n;while(balls>=100){balls-=100;lives++;window.Snd&&Snd.play('point');pop(p.x+12,p.y-30,'1UP!')}}
+  function chainPts(){const v=[100,200,400,800,1000,2000,4000,8000];const i=p.chain++;if(i>=v.length){lives++;window.Snd&&Snd.play('point');return '1UP!'}score+=v[i];return '+'+v[i]}
+  function spawnItem(type,c,r){items.push({type,x:c*T+6,y:r*T+6,w:28,h:28,vx:type==='gold'?0:(type==='star'?2.2:1.8),vy:0,rise:24,t:0})}
+  function hitBlock(c,r){const ch=L.g[r]&&L.g[r][c],key=c+','+r;let hit=true;
+    if(ch==='?'){L.g[r][c]='b';const it=L.blk[key];if(it){const ty=it==='pow'?(p.pow===0?'pow':'gold'):it;spawnItem(ty,c,r);window.Snd&&Snd.play('serve')}else{score+=10;addBalls(1);window.Snd&&Snd.play('coin');flying.push({x:c*T+20,y:r*T-12,vy:-7,t:34});pop(c*T+20,r*T-30,'+10')}window.Snd&&Snd.play('bump');bumps.push({c,r,t:12})}
+    else if(ch==='m'){L.multi[key]--;if(L.multi[key]<=0)L.g[r][c]='b';score+=10;addBalls(1);window.Snd&&Snd.play('coin');window.Snd&&Snd.play('bump');flying.push({x:c*T+20,y:r*T-12,vy:-7,t:34});bumps.push({c,r,t:12})}
+    else if(ch==='h'){L.g[r][c]='b';spawnItem('up',c,r);window.Snd&&Snd.play('serve');bumps.push({c,r,t:12})}
+    else if(ch==='x'){if(p.pow>0){L.g[r][c]='.';score+=50;window.Snd&&Snd.play('crash');for(const [dx,dy,vx,vy] of [[4,4,-2.5,-9],[24,4,2.5,-9],[4,24,-2,-6],[24,24,2,-6]])debris.push({x:c*T+dx,y:r*T+dy,vx,vy,t:60})}else{window.Snd&&Snd.play('bump');bumps.push({c,r,t:12})}}
+    else hit=false;
+    if(hit)for(const e of L.ents)if(e.alive&&Math.abs(e.y+e.h-r*T)<6&&e.x<c*T+T&&e.x+e.w>c*T){e.alive=false;e.squash=20;score+=100;pop(e.x+14,e.y-6,'+100');window.Snd&&Snd.play('stomp')}}
   function saveBest(){if(score>best){best=score;store.set('cvc-quest-best',best);$('qbs').textContent=best}}
   function pop(x,y,txt){pops.push({x,y,txt,t:45})}
-  function respawn(){const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.y=4*T;p.vx=0;p.vy=0;p.inv=90;throws=[];if(L.boss&&L.boss.alive&&L.boss.on&&balls<3){balls=3;pop(p.x+12,p.y-10,'3 VOLLEYBALLS!')}}
-  function hurt(fell){if(!fell&&p.inv>0)return;lives--;window.Snd&&Snd.play('hurt');if(lives<=0){state='over';saveBest();window.Snd&&Snd.play('gameover');window.Snd&&Snd.music(null);return}respawn()}
+  function respawn(){const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.pow=0;p.h=28;p.y=4*T;p.vx=0;p.vy=0;p.inv=90;p.star=0;p.grow=0;throws=[];items=[];timeLeft=300;for(const [x,r,it] of L.regen){L.g[r][x]='?';L.blk[x+','+r]=it}if(L.boss){L.boss.shots=[]}}
+  function hurt(fell){if(fell){die();return}if(p.star>0||p.inv>0)return;if(p.pow>0){setPow(0);p.inv=120;window.Snd&&Snd.play('hurt');return}die()}
   function hitBoss(b,dmg,inv){b.hp=Math.max(0,b.hp-dmg);b.inv=inv;score+=50*dmg;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+'+(50*dmg));
     b.vx=(b.vx<0?-1:1)*Math.min(4.2,Math.abs(b.vx)*(dmg>1?1.25:1.1));
     if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'DRAGON DEFEATED! +400')}}
-  function throwBall(){if(p.cool>0)return;if(balls<=0){if(!p.warn){pop(p.x+12,p.y-12,'NO VOLLEYBALLS');p.warn=40}return}
-    balls--;p.cool=14;window.Snd&&Snd.play('spike');throws.push({x:p.face>0?p.x+p.w-2:p.x-14,y:p.y+8,w:16,h:16,vx:p.face*8+p.vx*.4,vy:-2,t:0,bn:0})}
-  function levelClear(){score+=100;window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
+  function throwBall(){if(p.pow!==2||p.cool>0||throws.length>=2)return;
+    p.cool=12;window.Snd&&Snd.play('spike');throws.push({x:p.face>0?p.x+p.w-2:p.x-14,y:p.y+8,w:16,h:16,vx:p.face*8+p.vx*.4,vy:-2,t:0,bn:0})}
+  function startFlag(){state='flag';const y=p.y,pts=y<=200?5000:y<=240?2000:y<=280?800:y<=320?400:100;score+=pts;pop(L.flag.x+30,p.y,'+'+pts);
+    fs={ph:0,t:0};p.x=L.flag.x-p.w+6;p.vx=0;p.vy=0;p.star=0;throws=[];window.Snd&&Snd.music(null);window.Snd&&Snd.play('check')}
+  function flagStep(){fs.t++;const gy=9*T-p.h;
+    if(fs.ph===0){p.y=Math.min(gy,p.y+4);L.flagDrop=Math.min(1,L.flagDrop+0.035);if(p.y>=gy&&L.flagDrop>=1){fs.ph=1;fs.t=0}}
+    else if(fs.ph===1){if(fs.t>20){fs.ph=2;fs.t=0;window.Snd&&Snd.play('clear')}}
+    else if(fs.ph===2){p.face=1;p.x+=2.4;p.run+=2.4;p.y=gy;if(p.x>=L.flag.x+96){fs.ph=3;fs.t=0}}
+    else if(fs.ph===3){if(timeLeft>0){const d=Math.min(3,timeLeft);timeLeft-=d;score+=50*d;if(fs.t%4===0)window.Snd&&Snd.play('coin')}else if(fs.t>40||fs.done){if(!fs.done){fs.done=1;fs.t=0}else if(fs.t>30)levelClear()}}
+    const target=Math.max(0,Math.min(L.w*T-W,p.x-W*0.4));camX+=(target-camX)*0.18;
+    pops.forEach(q=>{q.y-=0.7;q.t--});pops=pops.filter(q=>q.t>0)}
+  function dyingStep(){dieT++;if(dieT>28){p.vy=Math.min(p.vy+0.55,14);p.y+=p.vy}
+    if(dieT>120){lives--;if(lives<=0){state='over';saveBest();window.Snd&&Snd.play('gameover');return}respawn();startIntro()}}
+  function levelClear(){score+=100;keepPow=p.pow;window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
 
   function step(){
     t++;
     // player
-    const acc=p.ground?0.6:0.4, max=4.6;
+    const acc=(p.ground?0.6:0.4)*(keys.run?1.15:1), max=keys.run?6.4:4.6;
     if(keys.left&&!keys.right){p.vx=Math.max(p.vx-acc,-max);p.face=-1}
     else if(keys.right&&!keys.left){p.vx=Math.min(p.vx+acc,max);p.face=1}
     else{p.vx*=p.ground?0.72:0.95;if(Math.abs(p.vx)<0.1)p.vx=0}
     if(keys.jumpPressed){p.buf=8;keys.jumpPressed=false}
-    if(p.cool>0)p.cool--;if(p.warn>0)p.warn--;
+    if(p.cool>0)p.cool--;if(p.grow>0)p.grow--;
+    if(p.star>0){p.star--;if(p.star===0)resumeMusic()}
+    if(t%24===0){timeLeft--;if(timeLeft===100){window.Snd&&Snd.play('whistle');pop(p.x+12,p.y-30,'HURRY UP!')}if(timeLeft<=0){timeLeft=0;die();return}}
     if(keys.throwPressed){keys.throwPressed=false;throwBall()}
     if(p.buf>0)p.buf--;
     if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
-    if(p.buf>0&&p.coyote>0){window.Snd&&Snd.play('jump');p.vy=-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
+    if(p.buf>0&&p.coyote>0){window.Snd&&Snd.play('jump');p.vy=Math.abs(p.vx)>5.2?-14.6:-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
     if(p.jt>0)p.jt--;else if(!keys.jump&&p.vy<-6)p.vy=-6;
     p.vy=Math.min(p.vy+0.6,14);
     moveX(p);if(p.x<0)p.x=0;
-    const ry=moveY(p);p.ground=!!(ry&&ry.floor);
-    if(ry&&ry.ceil&&L.g[ry.r]&&L.g[ry.r][ry.c]==='?'){L.g[ry.r][ry.c]='b';score+=10;balls++;window.Snd&&Snd.play('bump');window.Snd&&Snd.play('coin');bumps.push({c:ry.c,r:ry.r,t:12});flying.push({x:ry.c*T+20,y:ry.r*T-12,vy:-7,t:34});pop(ry.c*T+20,ry.r*T-30,'+10')}
+    const ry=moveY(p);p.ground=!!(ry&&ry.floor);if(p.ground)p.chain=0;
+    if(ry&&ry.ceil)hitBlock(ry.c,ry.r);
     p.run+=Math.abs(p.vx);if(p.inv>0)p.inv--;
     // tiles touched: volleyballs and cones
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w-1)/T),r0=Math.max(0,Math.floor(p.y/T)),r1=Math.min(ROWS-1,Math.floor((p.y+p.h-1)/T));
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const ch=tileAt(c,r);
-      if(ch==='o'){L.g[r][c]='.';score+=10;balls++;window.Snd&&Snd.play('coin')}
+      if(ch==='o'){L.g[r][c]='.';score+=10;addBalls(1);window.Snd&&Snd.play('coin')}
       else if(ch==='^'&&overlap(p,{x:c*T+8,y:r*T+14,w:T-16,h:T-14}))hurt(false)}
     if(state!=='play')return;
-    if(p.y>H+40){hurt(true);if(state!=='play')return}
+    // power-ups
+    for(const it of items){it.t++;if(it.rise>0){it.y-=1.4;it.rise--;}else if(it.type!=='gold'){it.vy=Math.min(it.vy+0.5,10);if(moveX(it))it.vx=-it.vx;const iy=moveY(it);if(iy&&iy.floor&&it.type==='star')it.vy=-8.5;if(it.y>H)it.dead=true}
+      if(!it.dead&&it.rise<=0&&overlap(p,it)){it.dead=true;
+        if(it.type==='pow'){setPow(Math.max(1,p.pow));score+=1000;pop(it.x+14,it.y-10,'+1000');window.Snd&&Snd.play('point')}
+        else if(it.type==='gold'){setPow(2);score+=1000;pop(it.x+14,it.y-10,'GOLDEN SPIKE!');window.Snd&&Snd.play('point')}
+        else if(it.type==='star'){p.star=600;score+=1000;pop(it.x+14,it.y-10,'CRUSADER SPIRIT!');window.Snd&&Snd.music('charge')}
+        else if(it.type==='up'){lives++;pop(it.x+14,it.y-10,'1UP!');window.Snd&&Snd.play('point')}}}
+    items=items.filter(i=>!i.dead);
+    debris.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=0.5;d.t--});debris=debris.filter(d=>d.t>0&&d.y<H+20);
+    if(state!=='play')return;
+    if(p.y>H+40){die();return}
     // thrown volleyballs
     for(const z of throws){z.t++;z.vy+=0.1;z.x+=z.vx;z.y+=z.vy;
       if(z.t>100||z.y>H){z.dead=true;continue}
       if(solid(tileAt(Math.floor((z.x+8)/T),Math.floor((z.y+8)/T)))){if(z.vy>0&&!z.bn&&!solid(tileAt(Math.floor((z.x+8)/T),Math.floor((z.y+8-z.vy)/T)))){z.bn=1;z.y-=z.vy;z.vy=-3.5}else{z.dead=true;continue}}
-      for(const e of L.ents)if(e.alive&&overlap(z,e)){e.alive=false;e.squash=20;z.dead=true;score+=50;window.Snd&&Snd.play('stomp');pop(e.x+14,e.y-6,'+50');break}
+      for(const e of L.ents)if(e.alive&&overlap(z,e)){e.alive=false;e.squash=20;z.dead=true;score+=200;window.Snd&&Snd.play('stomp');pop(e.x+14,e.y-6,'+200');break}
       const bb=L.boss;if(!z.dead&&bb&&bb.alive&&bb.on){
         for(const sh of bb.shots)if(!sh.dead&&overlap(z,sh)){sh.dead=true;z.dead=true;score+=10;pop(sh.x+9,sh.y-6,'+10');window.Snd&&Snd.play('hit');break}
         if(!z.dead&&overlap(z,bb)){z.dead=true;if(bb.inv===0)hitBoss(bb,1,24);else window.Snd&&Snd.play('hit')}}
@@ -717,14 +758,15 @@ const Quest=(()=>{
       }
       if(e.y>H+50){e.alive=false;continue}
       if(overlap(p,e)){
-        if(p.vy>0&&p.y+p.h-e.y<18){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;p.vy=keys.jump?-11:-8;score+=50;pop(e.x+14,e.y-6,'+50')}
+        if(p.star>0){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;score+=200;pop(e.x+14,e.y-6,'+200')}
+        else if(p.vy>0&&p.y+p.h-e.y<18){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;p.vy=keys.jump?-11:-8;pop(e.x+14,e.y-6,chainPts())}
         else{hurt(false);if(state!=='play')return}
       }
     }
     // boss
     const b=L.boss;
     if(b&&b.alive){
-      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss');pop(b.x+45,b.y-24,'NO VOLLEYBALL ALLOWED!');if(balls<5){balls=5;pop(p.x+12,p.y-10,'5 VOLLEYBALLS!')}}
+      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss');pop(b.x+45,b.y-24,'NO VOLLEYBALL ALLOWED!')}
       if(b.on){
         b.t++;if(b.inv>0)b.inv--;
         b.vy=Math.min(b.vy+0.6,14);b.x+=b.vx;b.y+=b.vy;
@@ -734,16 +776,17 @@ const Quest=(()=>{
         if(g&&b.t%150===0)b.vy=-12;
         const every=b.every=110-Math.floor((b.max-b.hp)/2)*25;
         if(b.t%every===0){const dir=p.x+p.w/2<b.x+b.w/2?-1:1;window.Snd&&Snd.play('crash');b.shots.push({x:dir>0?b.x+b.w-6:b.x-12,y:b.y+18,w:18,h:18,vx:dir*(3+Math.random()*2.5),vy:-7-Math.random()*3})}
-        if(overlap(p,b)){
+        if(overlap(p,b)&&p.star>0){if(b.inv===0)hitBoss(b,1,50)}
+        else if(overlap(p,b)){
           if(p.vy>0&&p.y+p.h-b.y<24&&b.inv===0){
             p.vy=-11;hitBoss(b,2,60);
           }else if(b.inv===0||p.y+p.h-b.y>=24){hurt(false);if(state!=='play')return}
         }
       }
-      for(const s of b.shots){s.vy+=0.35;s.x+=s.vx;s.y+=s.vy;if(overlap(p,s)){s.dead=true;hurt(false);if(state!=='play')return}if(s.y>9*T)s.dead=true}
+      for(const s of b.shots){s.vy+=0.35;s.x+=s.vx;s.y+=s.vy;if(overlap(p,s)){s.dead=true;if(p.star>0)continue;hurt(false);if(state!=='play')return}if(s.y>9*T)s.dead=true}
       b.shots=b.shots.filter(s=>!s.dead);
     } else if(b&&b.pop>0)b.pop--;
-    if(L.flag&&(!b||!b.alive)&&p.x+p.w>=L.flag.x+10){levelClear();return}
+    if(L.flag&&(!b||!b.alive)&&p.x+p.w>=L.flag.x+2){startFlag();return}
     // camera
     const target=Math.max(0,Math.min(L.w*T-W,p.x-W*0.4));camX+=(target-camX)*0.18;
     pops.forEach(q=>{q.y-=0.7;q.t--});pops=pops.filter(q=>q.t>0);
@@ -849,8 +892,20 @@ const Quest=(()=>{
   const KN={pal:{g:'#c4ccd4',G:'#7d8791',k:'#111111',r:RED,R:'#8f0a2c',w:'#ffffff',l:'#8a96a3',b:'#3a2a20',p:RED},
     top:['......ppp.......','.....pp.gggg....','....pp.ggggggG..','....p..ggggggG..','.......gkkkkkG..','.......ggggggG..','.......gggggGG..','........GGGG....','....RRrrrrrrr...','...RRrrrwrrrrr..','..RR.rrwwwrrrr..','..RR.rrrwrrrrgg.','..R..rrrwrrrrgg.','..R..rrrrrrrr...','..R..GGGGGGGG...','.....rrrrrrrr...'],
     legs:[['......ll..ll....','......ll..ll....','......ll..ll....','......ll..ll....','.....bbb..bbb...','.....bbb..bbbb..'],['.......lll......','.......lll......','.......ll.......','.......ll.......','......bbbb......','......bbbbb.....'],['......ll..ll....','.....ll....ll...','.....ll....ll...','....ll......ll..','...bbb......bbb.','...bbb......bbb.'],['......ll..ll....','.....ll...ll....','....ll....ll....','....bb.....ll...','...bbb.....bbb..','...........bbb..']]};
-  function qknight(wx,wy,face,run,air){const x0=Math.round((wx-4)/PS),y0=Math.round((wy-8)/PS);const frame=air?3:Math.abs(run)<1?0:[0,1,2,1][Math.floor(run/9)%4];
-    const rows=KN.top.concat(KN.legs[frame]);rows.forEach((row,ry)=>{for(let cx=0;cx<16;cx++){const ch=row[face>0?cx:15-cx];if(ch!=='.')qp(x0+cx,y0+ry+1,1,1,KN.pal[ch])}})}
+  const KS={top:['.....ppp......','....pp.ggggg..','...p..ggggggG.','......gkkkkkG.','......ggggggG.','.......GGGG...','...RRrrrrrr...','..RRrrwrrrrgg.','..R.rwwwrrrgg.','..R.rrwrrrr...','....GGGGGGG...'],legs:[['.....ll.ll....','.....ll.ll....','....bbb.bbb...'],['......lll.....','......ll......','.....bbbb.....'],['....ll...ll...','...ll.....ll..','..bbb.....bbb.'],['....ll..ll....','...ll....ll...','..bb.....bb...']]};
+  const GOLDPAL=Object.assign({},KN.pal,{g:'#f2c230',G:'#b8901c',l:'#b8901c',p:'#ffffff'});
+  const STARPALS=[KN.pal,GOLDPAL,Object.assign({},KN.pal,{r:'#ffffff',R:'#cccccc',g:'#ff4d77',G:'#cd0b3f'}),Object.assign({},KN.pal,{r:'#2b2b2b',R:'#111111',g:'#ffe066',G:'#f2c230'})];
+  // wx = left of hitbox, wb = bottom of hitbox (world px, already camera-adjusted)
+  function qknight(wx,wb,face,run,air,small,pal){pal=pal||KN.pal;const frame=air?3:Math.abs(run)<1?0:[0,1,2,1][Math.floor(run/9)%4];
+    const S=small?KS:KN,n=small?14:16,x0=Math.round((wx-(small?2:4))/PS),y0=Math.round((wb-(small?30:46))/PS);
+    const rows=S.top.concat(S.legs[frame]);rows.forEach((row,ry)=>{for(let cx=0;cx<n;cx++){const ch=row[face>0?cx:n-1-cx];if(ch!=='.')qp(x0+cx,y0+ry+1,1,1,pal[ch])}})}
+  const SHIELD=['.kkkkkkkkkkkk.','.krrrrwwrrrrk.','.krrrrwwrrrrk.','.krrrrwwrrrrk.','.kwwwwwwwwwwk.','.kwwwwwwwwwwk.','.krrrrwwrrrrk.','.krrrrwwrrrrk.','..krrrwwrrrk..','..krrrwwrrrk..','...krrwwrrk...','....krwwrk....','.....kwwk.....','......kk......'],HELM=['.....rrr......','....rr.ggggg..','...r..ggggggG.','.....gggggggG.','....ggkkkkkkG.','....gggggggGG.','....gggggggG..','.....GGGGGG...'],IPAL={k:'#111111',r:RED,w:'#ffffff',g:'#c4ccd4',G:'#7d8791'};
+  function qitem(it){const x=Math.round((it.x-camX)/PS),y=Math.round(it.y/PS),cx=x+7,cy=y+7;if(x<-20||x>OW+20)return;
+    if(it.type==='pow')SHIELD.forEach((row,ry)=>{for(let k=0;k<14;k++)if(row[k]!=='.')qp(x+k,y+ry,1,1,IPAL[row[k]])});
+    else if(it.type==='up'){HELM.forEach((row,ry)=>{for(let k=0;k<14;k++)if(row[k]!=='.')qp(x+k,y+3+ry,1,1,IPAL[row[k]])});qp(x+2,y+12,10,1,'#111')}
+    else if(it.type==='gold'){qcirc(cx,cy,6,'#111');qcirc(cx,cy,5,'#f2c230');qp(cx-3,cy-1,7,1,'#b8901c');qp(cx,cy-4,1,9,'#b8901c');qp(cx-3,cy-4,2,2,'#fff6c0');if((t>>3)%2){qp(cx+6,cy-7,1,3,'#ffffff');qp(cx+5,cy-6,3,1,'#ffffff')}}
+    else if(it.type==='star'){const w=[6,4,1,4][(t>>2)%4];for(let k=-6;k<=6;k++){const h=Math.round(Math.sqrt(36-k*k)*w/6);qp(cx-h-1,cy+k,h*2+3,1,'#111');qp(cx-h,cy+k,h*2+1,1,Math.abs(k)>4||h>=Math.round(Math.sqrt(36-k*k)*w/6)&&k*k>=25?'#f2c230':RED)}
+      if(w>=4){qp(cx-1,cy-4,3,9,'#ffffff');qp(cx-4,cy-1,9,3,'#ffffff')}}}
   function qball(wx,wy,spin){const x=Math.round(wx/PS),y=Math.round(wy/PS),w=[4,3,2,3][Math.floor(spin)%4];
     qp(x-w,y-4,w*2+1,9,'#111');qp(x-w-1,y-3,w*2+3,7,'#111');qp(x-w+1,y-3,w*2-1,7,'#fff');qp(x-w,y-2,w*2+1,5,'#fff');qp(x-w+1,y-1,Math.max(1,w*2-1),1,RED);qp(x,y+1,1,2,RED)}
   const QMARK=['.www.','w...w','....w','..ww.','..w..','.....','..w..'];
@@ -878,6 +933,9 @@ const Quest=(()=>{
       if(ch==='#'){qp(x,y,S,r===10?S+5:S,'#3a3036');qp(x+3,y+6,4,2,'#2e262b');qp(x+12,y+13,5,2,'#2e262b');qp(x+8,y+2,2,2,'#4a3e45');
         if(!solid(tileAt(cc,r-1))){qp(x,y,S,4,'#ffffff');qp(x,y+4,S,1,'#bfd3e6');if(cc%3===0)qp(x+5,y+4,3,2,'#ffffff')}}
       else if(ch==='='){qp(x,y,S,S,'#6b6f7a');for(let by=0;by<S;by+=5){qp(x,y+by,S,1,'#4a4d56');const o=(by/5)%2?5:0;for(let bx=o;bx<S;bx+=10)qp(x+bx,y+by,1,5,'#4a4d56')}qp(x,y,S,3,'#ffffff');qp(x,y+3,S,1,'#bfd3e6')}
+      else if(ch==='x'||ch==='m'){const bp=bumps.find(z=>z.c===cc&&z.r===r),by=y-(bp?Math.round(Math.sin(bp.t/12*Math.PI)*4):0);
+        qp(x,by,S,S,'#a3123f');qp(x,by,S,1,'#e0476e');for(let yy=0;yy<4;yy++){qp(x,by+yy*5+4,S,1,'#3a0612');const o=yy%2?5:0;for(let bx=o;bx<S;bx+=10)qp(x+bx,by+yy*5,1,5,'#3a0612')}
+        if(!solid(tileAt(cc,r-1))){qp(x,by,S,2,'#ffffff')}}
       else if(ch==='?'||ch==='b'){const bp=bumps.find(z=>z.c===cc&&z.r===r),by=y-(bp?Math.round(Math.sin(bp.t/12*Math.PI)*4):0);
         qp(x,by,S,S,'#111');qp(x+1,by+1,S-2,S-2,ch==='?'?RED:'#5a0a22');qp(x+1,by+1,S-2,1,ch==='?'?'#ff4d77':'#7a1a35');
         [[2,2],[S-4,2],[2,S-4],[S-4,S-4]].forEach(([dx,dy])=>qp(x+dx,by+dy,2,2,'#111'));
@@ -929,11 +987,15 @@ const Quest=(()=>{
   function qcastle(){if(!L.flag)return;const x=Math.round((L.flag.x-camX)/PS),gy=9*T/PS;if(x<-100||x>OW+100)return;const cx=x+25;
     qp(cx,gy-65,60,65,'#2a2a33');for(let by=gy-65;by<gy;by+=5){qp(cx,by,60,1,'#1c1c24');const o=((by-gy)/5)%2?6:0;for(let bx=o;bx<60;bx+=12)qp(cx+bx,by,1,5,'#1c1c24')}
     for(let k=0;k<5;k++)qp(cx+k*13,gy-73,7,8,'#2a2a33');qp(cx+21,gy-26,18,26,RED);for(let yy=0;yy<9;yy++){const w=Math.round(Math.sqrt(81-yy*yy));qp(cx+30-w,gy-26-9+yy+1,w*2,1,RED)}qp(cx+29,gy-30,2,30,'#5a0a22');
-    const open=!L.boss||!L.boss.alive;qp(x,gy-85,2,85,'#ffffff');const wv=Math.round(Math.sin(t*.1)*2);for(let k=0;k<16;k++)qp(x+2,gy-85+k,Math.max(1,26-Math.abs(k-8)*3.2)+(k>4&&k<12?wv:0),1,open?RED:'#777777');qp(x-1,gy-88,4,3,'#ffffff')}
+    const open=!L.boss||!L.boss.alive;qp(x,gy-85,2,85,'#ffffff');const wv=Math.round(Math.sin(t*.1)*2);const fd=Math.round((L.flagDrop||0)*66);for(let k=0;k<16;k++)qp(x+2,gy-85+fd+k,Math.max(1,26-Math.abs(k-8)*3.2)+(k>4&&k<12?wv:0),1,open?RED:'#777777');qp(x-1,gy-88,4,3,'#ffffff')}
+  function hud(){txt('CRUSADER',24,30,16);txt(String(score).padStart(6,'0'),24,57,26);
+    vball(236,47,9);txt('x '+String(balls).padStart(2,'0'),252,56,22);heart(356,33);txt('x '+lives,372,56,22);
+    txt('WORLD',565,30,16,'center');txt((lvl+1)+' · '+L.name.toUpperCase(),565,57,22,'center');
+    txt('TIME',W-24,30,16,'right');txt(String(timeLeft).padStart(3,'0'),W-24,57,26,'right')}
   function blit(){ctx.imageSmoothingEnabled=false;ctx.drawImage(offc,0,0,OW*PS,OH*PS)}
   function draw(){
     if(state==='title'){
-      qsky(0,t*1.5);const gy=9*T/PS;q.fillStyle='#3a3036';q.fillRect(0,gy,OW,OH-gy);q.fillStyle='#fff';q.fillRect(0,gy,OW,4);qknight(150,9*T-38,1,t*2,false);blit();
+      qsky(0,t*1.5);const gy=9*T/PS;q.fillStyle='#3a3036';q.fillRect(0,gy,OW,OH-gy);q.fillStyle='#fff';q.fillRect(0,gy,OW,4);qknight(150,9*T,1,t*2,false,false);blit();
       ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,H);
       logoBadge(W/2,82,56);
       txt('CRUSADER QUEST',W/2,196,56,'center','BPimperial, Impact, sans-serif');
@@ -943,18 +1005,21 @@ const Quest=(()=>{
       else txt('Best: '+best,W/2,380,20,'center');
       return;
     }
-    qsky(L.theme,camX);L.checks.forEach(qcheck);qcastle();qtiles();
+    if(state==='intro'){q.fillStyle='#000';q.fillRect(0,0,OW,OH);qknight(W/2-60,290,1,0,false,p.pow===0,p.pow===2?GOLDPAL:KN.pal);blit();
+      txt('WORLD '+(lvl+1)+'  ·  '+L.name.toUpperCase(),W/2,190,44,'center','BPimperial, Impact, sans-serif');txt('x  '+lives,W/2+4,278,34);
+      if(lvl===LEVELS.length-1)txt('A dragon who hates volleyball waits at the end...',W/2,350,20,'center');hud();if(shown!==score){shown=score;$('qsc').textContent=score}return}
+    qsky(L.theme,camX);L.checks.forEach(qcheck);qcastle();items.forEach(qitem);qtiles();
     L.ents.forEach(e=>{if(e.x>camX-60&&e.x<camX+W+60)qenemy(e)});if(L.boss)qboss(L.boss);
-    if(!(p.inv>0&&(t>>2)%2))qknight(p.x-camX,p.y,p.face,p.run,!p.ground);
+    debris.forEach(d=>{const dx=Math.round((d.x-camX)/PS),dy=Math.round(d.y/PS);qp(dx,dy,5,4,'#a3123f');qp(dx,dy+3,5,1,'#3a0612')});
+    const hideK=fs&&fs.ph>=3,blink=p.inv>0&&p.star===0&&(t>>2)%2&&state==='play';
+    if(!hideK&&!blink){const big=p.grow>0?((t>>2)%2?p.h<38:p.h>=38):p.h>=38;const pal=p.star>0?STARPALS[(t>>2)%4]:p.pow===2?GOLDPAL:KN.pal;
+      qknight(p.x-camX,p.y+p.h,p.face,state==='dying'?0:p.run,state==='dying'||(!p.ground&&state!=='flag'),!big,pal)}
     flying.forEach(z=>{if(z.t>4)qball(z.x-camX,z.y,t*.3)});throws.forEach(z=>qball(z.x+8-camX,z.y+8,z.t*.5));blit();
     pops.forEach(q=>{ctx.globalAlpha=Math.min(1,q.t/20);txt(q.txt,q.x-camX,q.y,20,'center')});ctx.globalAlpha=1;
     // HUD
-    txt(String(score),20,40,30);
-    vball(30,66,10);txt('x '+balls,48,74,20);
-    for(let i=0;i<lives;i++)heart(W-30-i*28,14);
-    txt('LEVEL '+(lvl+1)+'  ·  '+L.name.toUpperCase(),W-20,64,20,'right');
-    const b=L.boss;if(b&&b.on&&b.alive){txt('GRUMBLECLAW THE DRAGON',W/2,36,22,'center');const pw=24,gp=6,x0=W/2-(b.max*(pw+gp)-gp)/2;for(let i=0;i<b.max;i++){ctx.fillStyle=i<b.hp?RED:'#444';ctx.fillRect(x0+i*(pw+gp),46,pw,10);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(x0+i*(pw+gp),46,pw,10)}txt(matchMedia('(pointer:coarse)').matches?'Tap SPIKE to throw volleyballs!':'Press F or X to spike volleyballs!',W/2,80,17,'center')}
-    if(state!=='play'){
+    hud();
+    const b=L.boss;if(b&&b.on&&b.alive){txt('GRUMBLECLAW THE DRAGON',W/2,102,22,'center');const pw=24,gp=6,x0=W/2-(b.max*(pw+gp)-gp)/2;for(let i=0;i<b.max;i++){ctx.fillStyle=i<b.hp?RED:'#444';ctx.fillRect(x0+i*(pw+gp),112,pw,10);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.strokeRect(x0+i*(pw+gp),112,pw,10)}const touch=matchMedia('(pointer:coarse)').matches;txt(p.pow===2?(touch?'Tap RUN/SPIKE to spike volleyballs!':'Press F or X to spike volleyballs!'):'Grab the Golden Volleyball to spike, or jump on his head!',W/2,146,17,'center')}
+    if(state==='paused'||state==='clear'||state==='over'||state==='win'){
       ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);
       const big={paused:'PAUSED',clear:'LEVEL CLEAR',over:'GAME OVER',win:'QUEST COMPLETE'}[state];
       if(state==='win'||state==='clear')logoBadge(W/2,96,52);
@@ -972,31 +1037,31 @@ const Quest=(()=>{
     raf=0;
     if(!questActive||document.hidden){if(state==='play')state='paused';draw();return}
     let dt=(ts-last)/1000;last=ts;if(!(dt>0))dt=0;if(dt>0.1)dt=0.1;accum+=dt;
-    while(accum>=1/60){if(state==='play')step();else t++;accum-=1/60}
+    while(accum>=1/60){if(state==='play')step();else{t++;if(state==='intro'){if(--introT<=0){state='play';resumeMusic()}}else if(state==='dying')dyingStep();else if(state==='flag')flagStep()}accum-=1/60}
     draw();raf=requestAnimationFrame(frame);
   }
   function loop(){if(!raf&&questActive){last=performance.now();accum=0;raf=requestAnimationFrame(frame)}}
   function tap(pt){
     if(state==='title'){if(pt&&unlocked>0&&inR(pt,B2))startGame(unlocked);else if(!pt||inR(pt,B1))startGame(0);return}
     if(pt&&!inR(pt,B1)&&state!=='paused')return;
-    if(state==='paused'){state='play';window.Snd&&Snd.music(L.boss&&L.boss.on&&L.boss.alive?'boss':'quest')}
-    else if(state==='clear'){loadLevel(lvl+1);state='play';window.Snd&&Snd.music('quest')}
-    else if(state==='over'){score=lvlStartScore;lives=3;loadLevel(lvl);state='play';window.Snd&&Snd.music('quest')}
+    if(state==='paused'){state='play';resumeMusic()}
+    else if(state==='clear'){loadLevel(lvl+1,keepPow);startIntro()}
+    else if(state==='over'){score=lvlStartScore;lives=3;balls=0;loadLevel(lvl,0);startIntro()}
     else if(state==='win')state='title';
   }
   cv.addEventListener('pointerdown',e=>{if(state==='play')return;const r=cv.getBoundingClientRect();tap({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
-  const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump',f:'throw',F:'throw',x:'throw',X:'throw'};
+  const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump',f:'run',F:'run',x:'run',X:'run',z:'run',Z:'run',Shift:'run'};
   window.addEventListener('keydown',e=>{if(!questActive||e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key];if(!k)return;
     const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;e.preventDefault();if(tg&&tg!==document.body&&tg.blur)tg.blur();
-    if(state!=='play'){if(k==='jump'&&!e.repeat)tap(null);return}
-    if(k==='throw'){if(!e.repeat)keys.throwPressed=true;return}
+    if(state!=='play'){if(k==='left'||k==='right'||k==='run')keys[k]=true;else if(!e.repeat)tap(null);return}
+    if(k==='run'){if(!e.repeat)keys.throwPressed=true;keys.run=true;return}
     if(k==='jump'&&!keys.jump)keys.jumpPressed=true;keys[k]=true});
   window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
-  window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false});
+  window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=keys.run=false});
   document.querySelectorAll('#qpad [data-k]').forEach(b=>{const k=b.dataset.k;
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}
-      if(state!=='play'){if(k==='jump')tap(null);return}
-      if(k==='throw'){keys.throwPressed=true;b.classList.add('on');return}
+      if(state!=='play'){if(k==='jump')tap(null);else{keys[k]=true;b.classList.add('on')}return}
+      if(k==='run'){keys.throwPressed=true;keys.run=true;b.classList.add('on');return}
       if(k==='jump'&&!keys.jump)keys.jumpPressed=true;keys[k]=true;b.classList.add('on')});
     const up=()=>{keys[k]=false;b.classList.remove('on')};
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
@@ -1004,7 +1069,7 @@ const Quest=(()=>{
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
   logo.onload=()=>{if(!raf)draw()};
-  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,balls,setBalls:n=>{balls=n},lives,p,camX,boss:L&&L.boss,unlocked,L})};
+  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=keys.run=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,balls,items,timeLeft,fs,setBalls:n=>{balls=n},lives,p,camX,boss:L&&L.boss,unlocked,L})};
 })();
 
 /* ---------- VOLLEY-DLE ---------- */
