@@ -203,7 +203,7 @@ window.addEventListener('hashchange',route);
 
 /* ---------- ARCADE ---------- */
 const Arcade=(()=>{
-  const cv=$('cv'), ctx=cv.getContext('2d'), W=800, H=450, FLOOR=400, NET_X=400, NET_TOP=248, HIT_Y=318, R=12, G=0.34;
+  const cv=$('cv'), ctx=cv.getContext('2d'), W=800, H=450, FLOOR=400, NET_X=400, NET_TOP=214, HIT_Y=318, R=12, G=0.34;
   let state='ready', score=0, best=store.get('cvc-spike-best',0), p, o, b, lastTap=-1e9, popups=[], keys={}, pointerX=null, last=0, raf=0, hitAnim=0, oAnim=0, rally=0, shake=0;
   $('bs').textContent=best;
   function reset(){p={x:200,vx:0};o={x:640};b={x:640,y:300,vx:0,vy:0,spin:0};score=0;rally=0;popups=[];$('sc').textContent=0;serve(true)}
@@ -240,7 +240,7 @@ const Arcade=(()=>{
     // ball
     b.vy+=G*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.spin+=b.vx*0.02*dt;
     if(b.vy>0&&b.x<NET_X&&b.y>=HIT_Y-26&&b.y<=FLOOR-30&&Math.abs(b.x-p.x)<54){
-      playerHit(performance.now()-lastTap<320);
+      playerHit(performance.now()-lastTap<420);
     } else if(b.vy>0&&b.x>NET_X&&b.y>=300){
       window.Snd&&Snd.play('hit');serve(false);
     }
@@ -349,7 +349,7 @@ const Arcade=(()=>{
   window.addEventListener('keydown',e=>{if(!arcadeActive)return; const k=e.key.toLowerCase();
     if(k==='arrowleft'||k==='a'){keys.left=true;pointerX=null;e.preventDefault()}
     else if(k==='arrowright'||k==='d'){keys.right=true;pointerX=null;e.preventDefault()}
-    else if(k===' '||k==='enter'){if(document.activeElement===document.body||document.activeElement===cv){tap();e.preventDefault()}}});
+    else if(k===' '||k==='enter'){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('input,textarea,select,[contenteditable]'))return;if(ae&&ae!==document.body&&ae.blur)ae.blur();tap();e.preventDefault()}});
   window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.left=false;if(k==='arrowright'||k==='d')keys.right=false});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='play'&&arcadeActive)loop0()});
   reset(); state='ready';
@@ -484,7 +484,7 @@ const Knight=(()=>{
   function frame(ts){const dt=Math.min(2.2,(ts-last)/16.67||1);last=ts;if(state==='play')step(dt);draw();if(state==='play'&&knightActive&&!document.hidden)raf=requestAnimationFrame(frame);else raf=0}
   function loop0(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
   cv.addEventListener('pointerdown',e=>{jump();e.preventDefault()});
-  window.addEventListener('keydown',e=>{if(!knightActive)return;const kk=e.key;if(kk===' '||kk==='ArrowUp'||kk==='w'||kk==='W'){if(document.activeElement===document.body||document.activeElement===cv){jump();e.preventDefault()}}});
+  window.addEventListener('keydown',e=>{if(!knightActive)return;const kk=e.key;if(kk===' '||kk==='ArrowUp'||kk==='w'||kk==='W'){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('input,textarea,select,[contenteditable]'))return;if(ae&&ae!==document.body&&ae.blur)ae.blur();jump();e.preventDefault()}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='play'&&knightActive)loop0()});
   logo.onload=()=>draw();
   reset();
@@ -808,7 +808,7 @@ const Quest=(()=>{
   cv.addEventListener('pointerdown',e=>{if(state==='play')return;const r=cv.getBoundingClientRect();tap({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
   const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump'};
   window.addEventListener('keydown',e=>{if(!questActive||e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key];if(!k)return;
-    const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;e.preventDefault();
+    const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;e.preventDefault();if(tg&&tg!==document.body&&tg.blur)tg.blur();
     if(state!=='play'){if(k==='jump'&&!e.repeat)tap(null);return}
     if(k==='jump'&&!keys.jump)keys.jumpPressed=true;keys[k]=true});
   window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
