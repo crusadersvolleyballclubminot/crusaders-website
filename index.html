@@ -354,7 +354,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <p>Players, parents, sponsors and future coaches: we would love to hear from you.</p>
   <div class="cta"><a class="btn main" href="mailto:crusadersvolleyballclub@gmail.com">Email us</a><a class="btn ghost" href="tel:+17015525041">Call or text</a></div>
   <form class="cform" id="cform" name="contact" novalidate>
-    <p class="hp"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+    <p class="hp"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"><input type="hidden" name="_subject" value="New message from the Crusaders website"></label></p>
     <div class="row">
       <label>Name<input id="cf-name" name="name" required autocomplete="name"></label>
       <label>I'm a…<select id="cf-who" name="who">
@@ -383,7 +383,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   const val=id=>document.getElementById(id).value.trim();
   /* Paste a Formspree endpoint here (e.g. https://formspree.io/f/abcd1234) to send messages straight to the club inbox.
      Left empty, the form opens the visitor's email app instead. */
-  const FORM_ENDPOINT='';
+  const FORM_ENDPOINT='https://formspree.io/f/mwlbkbee';
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     st.className='cf-status';
