@@ -15,7 +15,7 @@ function ctx(){
   return ac;
 }
 /* ---- recorded sounds: real horse neighs (the synthesized version is the backup if they can't load) ---- */
-const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3']},SBUF={};let samplesAsked=false,lastSample={};
+const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3'],roar:['audio/roar.mp3']},SBUF={};let samplesAsked=false,lastSample={};
 function loadSamples(){for(const k in SAMPLES)SAMPLES[k].forEach(u=>{try{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{(SBUF[k]||(SBUF[k]=[])).push(buf)}).catch(()=>{})}catch(e){}})}
 function playSample(k,t){const L=SBUF[k];if(!L||!L.length)return false;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastSample[k])i=(i+1)%L.length;lastSample[k]=i;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=0.95+Math.random()*0.1;g.gain.value=1.5;s.connect(g);g.connect(sfxBus);s.start(t);return true}
@@ -63,6 +63,7 @@ const FX={
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.05);g.gain.setValueAtTime(0.5,t+0.8);g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
     o2.connect(bp);bp.connect(lp);lp.connect(tr);tr.connect(g);g.connect(sfxBus);[o2,v,am].forEach(x=>{x.start(t);x.stop(t+1.25)});
     noise(sfxBus,t+1.12,0.22,0.25,700,0.8)},
+  roar:t=>{noise(sfxBus,t,1.2,0.6,260,0.6);tone(sfxBus,'sawtooth',120,55,t,1.2,0.3,0.15);tone(sfxBus,'sawtooth',181,70,t,1.1,0.18,0.15)},
   hoof:t=>{noise(sfxBus,t,0.05,0.32,280,1.4);tone(sfxBus,'sine',105,55,t,0.06,0.38)},
   whip:t=>{noise(sfxBus,t,0.05,0.7,4200,2);noise(sfxBus,t+0.05,0.35,0.35,900,0.5);tone(sfxBus,'sawtooth',180,420,t+0.04,0.3,0.12)},
   whoosh:t=>{const s2=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=noiseBuf;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3000,t+0.25);

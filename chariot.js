@@ -118,7 +118,7 @@ function pop(txt,col){pops.push({txt,col:col||'#fff',t:70})}
 function update(dt){
   t++;if(shake>0)shake--;pops.forEach(p=>p.t--);pops=pops.filter(p=>p.t>0);if(banner&&banner.t>0)banner.t--;
   dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.t--});dust=dust.filter(d=>d.t>0);
-  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');snd('crowd');setTimeout(()=>snd('neigh'),250);mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
+  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');snd('crowd');setTimeout(()=>snd('neigh'),250);if(K.dragon)setTimeout(()=>snd('roar'),1600);mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
   if(state!=='race'&&state!=='done')return;
   const seg=findSeg(pos+PLAYER_Z),pct=speed/MAX,dx=dt*2.5*pct;
   if(state==='race'){raceT+=dt;lapT+=dt}
@@ -162,7 +162,7 @@ function update(dt){
 let crashWhy=[];function doCrash(why){crashWhy.push(why||'?');crash=70;speed=Math.min(speed,MAX*0.25);shake=14;snd('crash');setTimeout(()=>snd('neigh'),180);boostT=0}
 function useBoost(){if(state!=='race'||crash>0||boostT>0)return;if(boost<34){pop('FILL YOUR BOOST: VOLLEYBALLS, NEAR MISSES, TAKEDOWNS','#ffffff');return}boost-=34;boostT=150;snd('whip');setTimeout(()=>snd('whoosh'),120);if(R()<0.5)setTimeout(()=>snd('neigh'),200);pop('HYAH!',GOLD)}
 function updateDragon(dt){dragon.t++;dragon.x=Math.sin(dragon.t*0.006)*130;
-  if(state==='race'&&dragon.t%230===0){const z=wrap(pz()+SEG*ri(115,150));fires.push({z,o:R()*1.6-0.8,h:1,burn:0})}
+  if(state==='race'&&dragon.t%230===0){const z=wrap(pz()+SEG*ri(115,150));if((dragon.drops=(dragon.drops||0)+1)%3===1)snd('roar');fires.push({z,o:R()*1.6-0.8,h:1,burn:0})}
   for(const f of fires){if(f.h>0){f.h-=1/75;if(f.h<=0){f.h=0;f.burn=200;const s=findSeg(f.z);s.haz.push({s:'fire',o:f.o,fire:true,f});snd('boom')}}else if(f.burn>0){f.burn--;if(f.burn===0){const s=findSeg(f.z);s.haz=s.haz.filter(h=>h.f!==f)}}}
   fires=fires.filter(f=>f.h>0||f.burn>0);
   const pseg=findSeg(pos+PLAYER_Z);for(const h of pseg.haz)if(h.fire&&crash===0&&Math.abs(px-h.o)<0.2){pop('SCORCHED!',RED);doCrash('fire')}}

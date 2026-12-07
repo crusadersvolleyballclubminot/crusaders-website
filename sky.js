@@ -20,7 +20,7 @@ const keys={};let touchX=null,touching=false;
 function resetPlayer(){pl={x:OW/2,cool:0,inv:120,dbl:0,rapid:0,shield:false,dead:0}}
 function newGame(){score=0;lives=3;wave=1;nextLife=20000;resetPlayer();startWave();state='play';mus('sky')}
 function startWave(){shots=[];eshots=[];en=[];items=[];boss=null;bonus=null;
-  if(wave%5===0){boss={x:OW/2,y:-40,hp:30+wave*4,max:30+wave*4,t:0,inv:0,enter:true};banner={txt:'WAVE '+wave,sub:'GRUMBLECLAW ATTACKS!',t:150};mus('boss');snd('boom');return}
+  if(wave%5===0){boss={x:OW/2,y:-40,hp:30+wave*4,max:30+wave*4,t:0,inv:0,enter:true};banner={txt:'WAVE '+wave,sub:'GRUMBLECLAW ATTACKS!',t:150};mus('boss');snd('boom');setTimeout(()=>snd('roar'),300);return}
   if(wave%5===4){bonus={hits:0,total:40,t:0};banner={txt:'BONUS ROUND',sub:'Hit them all for a big bonus!',t:150};
     for(let g=0;g<5;g++)for(let i=0;i<8;i++){const left=g%2===0;en.push({type:['bat','imp','dragon','bat','imp'][g],hp:1,state:'bonus',delay:g*150+i*10,t:0,left,phase:g*.7,x:-30,y:-30,w:12,h:10})}mus('sky');return}
   banner={txt:'WAVE '+wave,sub:wave===1?'Defend Minot!':'',t:120};
@@ -75,7 +75,7 @@ function update(){t++;st++;
       if(e.hp<=0){e.dead=true;const T=TYPES[e.type];if(e.state==='bonus'){bonus.hits++;addScore(100,e.x,e.y)}else addScore(e.state==='dive'?T.dpts:T.pts,e.x,e.y);boom(e.x,e.y,e.type==='bat'?'#8a3fd1':e.type==='imp'?'#5c9a34':'#ff7a1a');snd('stomp');
         if(!e.summoned&&e.state!=='bonus'&&Math.random()<.08)items.push({x:e.x,y:e.y,type:['double','rapid','shield','double','rapid'][Math.floor(Math.random()*5)],t:0})}
       else{snd('hit');e.flash=6}break}}
-    if(!s.dead&&boss&&!boss.enter&&Math.abs(s.x-boss.x)<22&&Math.abs(s.y-boss.y)<12){s.dead=true;boss.hp--;boss.inv=4;snd('hit');if(boss.hp<=0){addScore(5000+wave*500,boss.x,boss.y);for(let i=0;i<5;i++)boom(boss.x+(Math.random()*30-15),boss.y+(Math.random()*16-8),i%2?'#8a3fd1':'#ff7a1a',16);shake=20;snd('win');boss=null;banner={txt:'DRAGON DEFEATED!',sub:'+'+(5000+wave*500),t:120}}}}
+    if(!s.dead&&boss&&!boss.enter&&Math.abs(s.x-boss.x)<22&&Math.abs(s.y-boss.y)<12){s.dead=true;boss.hp--;boss.inv=4;snd('hit');if(boss.hp<=0){addScore(5000+wave*500,boss.x,boss.y);for(let i=0;i<5;i++)boom(boss.x+(Math.random()*30-15),boss.y+(Math.random()*16-8),i%2?'#8a3fd1':'#ff7a1a',16);shake=20;snd('roar');setTimeout(()=>snd('win'),900);boss=null;banner={txt:'DRAGON DEFEATED!',sub:'+'+(5000+wave*500),t:120}}}}
   en=en.filter(e=>!e.dead&&!e.gone);
   // enemy shots and divers vs player
   if(!pl.dead){for(const s of eshots)if(Math.abs(s.x-pl.x)<6&&Math.abs(s.y-PY)<6){s.dead=true;killPlayer()}

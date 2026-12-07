@@ -578,7 +578,7 @@ const Knight=(()=>{
     // spawns (paused during a dragon attack)
     if(!dragon){if(--nextObs<=0)spawnObs()}
     if(--nextBall<=0)spawnBalls();if(--nextItem<=0)spawnItem();
-    if(zone>=1&&!dragon&&meters>=nextDragon){dragon={x:-70,y:26,t:0,drops:0};banner={txt:'DRAGON ATTACK!',sub:'Jump the rolling fireballs!',t:120};snd('boom');nextDragon=meters+700+Math.random()*300}
+    if(zone>=1&&!dragon&&meters>=nextDragon){dragon={x:-70,y:26,t:0,drops:0};banner={txt:'DRAGON ATTACK!',sub:'Jump the rolling fireballs!',t:120};snd('roar');nextDragon=meters+700+Math.random()*300}
     // dragon
     if(dragon){dragon.t++;dragon.x+=2.1;dragon.y=26+Math.sin(dragon.t*.06)*8;
       if(dragon.x>KX+70&&dragon.x<OW-30&&dragon.t%46===0&&dragon.drops<5){dragon.drops++;fires.push({x:dragon.x+10,y:dragon.y+12,vy:0,ground:false});snd('crash')}
@@ -841,7 +841,7 @@ const Quest=(()=>{
   function hurt(fell){if(fell){p.horse=false;die();return}if(p.star>0||p.inv>0)return;if(p.horse){dismount();return}if(p.pow>0){setPow(0);p.inv=120;window.Snd&&Snd.play('hurt');return}die()}
   function hitBoss(b,dmg,inv){b.hp=Math.max(0,b.hp-dmg);b.inv=inv;score+=50*dmg;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+'+(50*dmg));
     b.vx=(b.vx<0?-1:1)*Math.min(4.2,Math.abs(b.vx)*(dmg>1?1.25:1.1));
-    if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'DRAGON DEFEATED! +400')}}
+    if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('roar');setTimeout(()=>window.Snd&&Snd.play('win'),900);window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'DRAGON DEFEATED! +400')}}
   function throwBall(){if(p.pow!==2||p.cool>0||throws.length>=2)return;
     p.cool=12;window.Snd&&Snd.play('spike');throws.push({x:p.face>0?p.x+p.w-2:p.x-14,y:p.y+8,w:16,h:16,vx:p.face*8+p.vx*.4,vy:-2,t:0,bn:0})}
   function dismount(){if(!p.horse)return;p.horse=false;p.inv=90;window.Snd&&Snd.play('hurt');pop(p.x+12,p.y-20,'THROWN FROM THE SADDLE!');fleeing.push({x:p.x,y:9*T-36,t:0,face:p.face})}
@@ -974,7 +974,7 @@ const Quest=(()=>{
     // boss
     const b=L.boss;
     if(b&&b.alive){
-      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss');pop(b.x+45,b.y-24,'NO VOLLEYBALL ALLOWED!')}
+      if(!b.on&&p.x>b.minX-80){b.on=true;window.Snd&&Snd.music('boss');window.Snd&&Snd.play('roar');pop(b.x+45,b.y-24,'NO VOLLEYBALL ALLOWED!')}
       if(b.on){
         b.t++;if(b.inv>0)b.inv--;
         b.vy=Math.min(b.vy+0.6,14);b.x+=b.vx;b.y+=b.vy;
