@@ -118,7 +118,7 @@ function pop(txt,col){pops.push({txt,col:col||'#fff',t:70})}
 function update(dt){
   t++;if(shake>0)shake--;pops.forEach(p=>p.t--);pops=pops.filter(p=>p.t>0);if(banner&&banner.t>0)banner.t--;
   dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.t--});dust=dust.filter(d=>d.t>0);
-  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');snd('crowd');mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
+  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');snd('crowd');setTimeout(()=>snd('neigh'),250);mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
   if(state!=='race'&&state!=='done')return;
   const seg=findSeg(pos+PLAYER_Z),pct=speed/MAX,dx=dt*2.5*pct;
   if(state==='race'){raceT+=dt;lapT+=dt}
@@ -159,8 +159,8 @@ function update(dt){
   collideCars(dt);
   if(state==='done'&&speed<10&&!results)showResults();
 }
-let crashWhy=[];function doCrash(why){crashWhy.push(why||'?');crash=70;speed=Math.min(speed,MAX*0.25);shake=14;snd('crash');boostT=0}
-function useBoost(){if(state!=='race'||crash>0||boostT>0)return;if(boost<34){pop('FILL YOUR BOOST: VOLLEYBALLS, NEAR MISSES, TAKEDOWNS','#ffffff');return}boost-=34;boostT=150;snd('whip');setTimeout(()=>snd('whoosh'),120);pop('HYAH!',GOLD)}
+let crashWhy=[];function doCrash(why){crashWhy.push(why||'?');crash=70;speed=Math.min(speed,MAX*0.25);shake=14;snd('crash');setTimeout(()=>snd('neigh'),180);boostT=0}
+function useBoost(){if(state!=='race'||crash>0||boostT>0)return;if(boost<34){pop('FILL YOUR BOOST: VOLLEYBALLS, NEAR MISSES, TAKEDOWNS','#ffffff');return}boost-=34;boostT=150;snd('whip');setTimeout(()=>snd('whoosh'),120);if(R()<0.5)setTimeout(()=>snd('neigh'),200);pop('HYAH!',GOLD)}
 function updateDragon(dt){dragon.t++;dragon.x=Math.sin(dragon.t*0.006)*130;
   if(state==='race'&&dragon.t%230===0){const z=wrap(pz()+SEG*ri(115,150));fires.push({z,o:R()*1.6-0.8,h:1,burn:0})}
   for(const f of fires){if(f.h>0){f.h-=1/75;if(f.h<=0){f.h=0;f.burn=200;const s=findSeg(f.z);s.haz.push({s:'fire',o:f.o,fire:true,f});snd('boom')}}else if(f.burn>0){f.burn--;if(f.burn===0){const s=findSeg(f.z);s.haz=s.haz.filter(h=>h.f!==f)}}}
@@ -189,7 +189,7 @@ function collideCars(dt){if(crash>0)return;const me=pz();
         c.wreck=110;c.push=steerT;c.v*=0.5;takedowns++;boost=Math.min(100,boost+18);shake=8;snd('stomp');pop('TAKEDOWN! '+c.name.toUpperCase(),GOLD)}
       else if(dz>0&&speed>c.v){speed=c.v*0.92;pos=wrap(c.z-PLAYER_Z-SEG*0.95);shake=6;snd('bump')}
       else if(dz<=0&&c.v>speed){c.v=speed*0.9}}}}
-function finishRace(){snd('crowd');if(lapT>0&&(!bestLap||lapT<bestLap))bestLap=lapT;const p=place();finished={t:raceT,place:p};state='done';mus(null);snd(p<=3?'win':'gameover');banner={txt:p<=3?'FINISH! '+ord(p).toUpperCase()+'!':'FINISHED '+ord(p).toUpperCase(),t:200}}
+function finishRace(){snd('crowd');setTimeout(()=>snd('neigh'),600);if(lapT>0&&(!bestLap||lapT<bestLap))bestLap=lapT;const p=place();finished={t:raceT,place:p};state='done';mus(null);snd(p<=3?'win':'gameover');banner={txt:p<=3?'FINISH! '+ord(p).toUpperCase()+'!':'FINISHED '+ord(p).toUpperCase(),t:200}}
 function showResults(){
   const order=cars.map(c=>({name:c.name,col:c.col,p:progress(c),done:c.done})).concat([{name:'CRUSADERS',col:RED,me:true}]);
   const fp=finished.place;const rest=order.filter(o=>!o.me).sort((a,b)=>(a.done!=null&&b.done!=null?a.done-b.done:a.done!=null?-1:b.done!=null?1:b.p-a.p));
