@@ -20,12 +20,18 @@ function loadSamples(){for(const k in SAMPLES)SAMPLES[k].forEach(u=>{try{fetch(u
 function playSample(k,t){const L=SBUF[k];if(!L||!L.length)return false;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastSample[k])i=(i+1)%L.length;lastSample[k]=i;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=0.95+Math.random()*0.1;g.gain.value=1.5;s.connect(g);g.connect(sfxBus);s.start(t);return true}
 /* big celebration music (an orchestral fanfare): loaded only when needed, follows the Music on/off setting */
-const LAZY={fanfare:'audio/fanfare.mp3'},lazyP={},playing={};let lazyWant=null;
+const LAZY={fanfare:'audio/fanfare.mp3',gallop:'audio/gallop.mp3'},lazyP={},playing={};let lazyWant=null;
 function preload(k){if(!LAZY[k]||SBUF[k]||lazyP[k])return lazyP[k];if(!ctx())return null;lazyP[k]=fetch(LAZY[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{SBUF[k]=[buf]}).catch(()=>{lazyP[k]=null});return lazyP[k]}
 function stopSample(k){lazyWant=null;const p=playing[k];if(p){try{p.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.15);p.s.stop(ac.currentTime+0.6)}catch(e){}playing[k]=null}}
 function celebrate(k){if(!st.music||!LAZY[k])return;if(!ctx())return;lazyWant=k;const go=()=>{if(lazyWant!==k||!SBUF[k])return;stopSample(k);lazyWant=k;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SBUF[k][0];g.gain.value=0.42;s.connect(g);g.connect(master);s.start(ac.currentTime+0.05);playing[k]={s,g};s.onended=()=>{if(playing[k]&&playing[k].s===s)playing[k]=null}};
   if(SBUF[k])go();else{const p=preload(k);if(p)p.then(go)}}
+/* looping recordings whose volume and speed follow the game (the chariot's hooves and wheels) */
+const loops={};
+function loopSet(k,vol,rate){if(!ctx())return false;if(!SBUF[k]){preload(k);return false}let L=loops[k];
+  if(!L){if(vol<=0.001)return true;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SBUF[k][0];s.loop=true;s.loopStart=0.06;s.loopEnd=s.buffer.duration-0.06;g.gain.value=0.0001;s.connect(g);g.connect(sfxBus);s.start(ac.currentTime,0.06+Math.random()*10);L=loops[k]={s,g}}
+  L.g.gain.setTargetAtTime(st.sfx?Math.max(0.0001,vol):0.0001,ac.currentTime,0.1);L.s.playbackRate.setTargetAtTime(rate||1,ac.currentTime,0.1);return true}
+function loopStop(k){const L=loops[k];if(!L)return;try{L.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.05);L.s.stop(ac.currentTime+0.3)}catch(e){}loops[k]=null}
 const NOTE={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
 function hz(n){if(typeof n==='number')return n;const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;let s=NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]-4)*12;return 440*Math.pow(2,s/12)}
 function tone(bus,type,f0,f1,t,dur,vol,attack){
@@ -135,9 +141,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(
 let humS=null,humF=null,humG=null;
 function hum(v,f){if(!ac&&!v)return;if(!ctx())return;if(!humS){humS=ac.createBufferSource();humS.buffer=noiseBuf;humS.loop=true;humF=ac.createBiquadFilter();humF.type='lowpass';humF.Q.value=2;humG=ac.createGain();humG.gain.value=0;humS.connect(humF);humF.connect(humG);humG.connect(sfxBus);humS.start()}
   const vol=st.sfx?Math.max(0,v):0;humG.gain.setTargetAtTime(vol,ac.currentTime,0.08);humF.frequency.setTargetAtTime(f||300,ac.currentTime,0.08)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in playing)if(playing[k])stopSample(k)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in playing)if(playing[k])stopSample(k);for(const k in loops)loopStop(k)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&humG)humG.gain.setTargetAtTime(0,ac.currentTime,0.02)});
-const Snd={play,music,stopMusic,hum,celebrate,preload,stopSample,get on(){return st},_resume:null};
+const Snd={play,music,stopMusic,hum,celebrate,preload,stopSample,loopSet,loopStop,get on(){return st},_resume:null};
 window.Snd=Snd;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',renderBtns):renderBtns();
 })();
