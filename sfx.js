@@ -60,6 +60,7 @@ const TR={
   sky:{bpm:144,lead:'A4 . C5 E5 . A5 . G5 E5 . C5 . D5 E5 . . F5 . E5 D5 . C5 . D5 E5 . G5 . A5 - . . ',bass:'A2 . A2 . E3 . A2 . C3 . C3 . G2 . C3 . F2 . F2 . C3 . F2 . G2 . G2 . E2 . E2 . ',drum:'k.h.s.hkk.h.s.hs'},
   fight:{bpm:150,lead:'D5 . D5 F5 . D5 A5 . G5 F5 . D5 . C5 D5 . D5 . F5 A5 . C6 A5 . G5 . F5 E5 D5 - . . ',bass:'D3 . D3 . D3 A2 . D3 . Bb2 . Bb2 Bb2 F2 . Bb2 . C3 . C3 C3 G2 . C3 . A2 . A2 E3 . A2 . ',drum:'k.hsk.hsk.hskkhs'},
   maze:{bpm:132,lead:'E5 . G5 E5 . C5 D5 . E5 . G5 A5 . G5 E5 . F5 . A5 F5 . D5 E5 . F5 . E5 D5 C5 - . . ',bass:'C3 . G2 . C3 . G2 . C3 . G2 . C3 . G2 . F2 . C3 . F2 . C3 . G2 . D3 . G2 . G2 . ',drum:'k.h.skh.k.h.s.hh'},
+  race:{bpm:160,lead:'E5 . G5 A5 . G5 E5 . D5 E5 . G5 . A5 B5 . C6 . B5 A5 . G5 E5 . D5 . E5 G5 A5 - . . ',bass:'A2 . A2 E3 A2 . A2 E3 F2 . F2 C3 F2 . F2 C3 C3 . C3 G3 C3 . C3 G3 G2 . G2 D3 E3 . E3 B2 ',drum:'k.hsk.hsk.hsk.hs'},
   dynasty:{bpm:120,lead:'C5 - . G4 C5 . E5 . D5 - . C5 D5 . G5 . E5 - . C5 E5 . A5 . G5 . F5 E5 D5 - . . ',bass:'C3 . C3 . C3 . G2 . G2 . G2 . G2 . A2 . A2 . A2 . E2 . F2 . F2 . G2 . G2 . G2 . ',drum:'k...s..kk...s...'}
 };
 let cur=null,timer=null,stepI=0,nextT=0,curName=null;

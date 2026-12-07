@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crusaders Volleyball Arcade</title>
-<meta name="description" content="The Crusaders Volleyball Arcade: 15 original games made for Crusaders players, from Crusader Quest and Crusader Clash to Beach 2v2 and the Rotation Puzzle. Free to play on any phone or computer.">
+<meta name="description" content="The Crusaders Volleyball Arcade: 16 original games made for Crusaders players, from Crusader Quest and Crusader Clash to Beach 2v2 and the Rotation Puzzle. Free to play on any phone or computer.">
 <meta property="og:title" content="Crusaders Volleyball Arcade">
 <meta property="og:image" content="https://www.crusadersvolleyballclub.org/img/share.jpg">
 <meta property="og:type" content="website">
@@ -76,6 +76,7 @@ main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 5
 .mpad button:active{background:var(--red)}
 @media (pointer:coarse){.mpad{display:flex}}
 .qpad button.on{transform:scale(.94);filter:brightness(1.3)}
+#rpad .qj{font-size:18px;letter-spacing:.02em}
 @media (pointer:coarse){.qpad{display:flex}}
 #fpad button{width:62px;height:62px;font-size:22px}#fpad .qs{font-size:14px}#fpad .qd{width:52px;height:52px}#fpad>div{gap:6px;align-items:flex-end}
 @media (max-width:520px){#fpad{flex-wrap:wrap;gap:10px;justify-content:center}#fpad button{width:54px;height:54px}#fpad .qs{font-size:11px;letter-spacing:0}}
@@ -140,7 +141,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 
 <header class="title"><div class="in">
   <h1>Crusaders Volleyball Arcade</h1>
-  <p>15 original games made for Crusaders players, many of them dreamed up by the players themselves. Pick a game and play on any phone or computer.</p>
+  <p>16 original games made for Crusaders players, many of them dreamed up by the players themselves. Pick a game and play on any phone or computer.</p>
   <div class="sndrow"><button class="sndbtn" type="button" data-snd="sfx">Sound effects: on</button><button class="sndbtn" type="button" data-snd="music">Music: on</button></div>
   <div class="tabs" role="tablist">
     <a href="#home" id="tab-home">All games</a>
@@ -151,6 +152,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <a href="#maze" id="tab-maze">Castle Chase</a>
     <a href="#fight" id="tab-fight">Crusader Clash</a>
     <a href="#sky" id="tab-sky">Sky Crusader</a>
+    <a href="#chariot" id="tab-chariot">Chariot</a>
     <a href="#checkers" id="tab-checkers">Checkers</a>
     <a href="#chess" id="tab-chess">Chess</a>
     <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
@@ -166,7 +168,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- HOME -->
   <section class="panel" id="panel-home" aria-labelledby="tab-home">
     <h2>Pick a game</h2>
-    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Mynothold to Minnapolle, power up, find the secret rooms and take down Grumbleclaw the Dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Charge on horseback from Minot to Minneapolis. Jump, duck, stomp trolls, grab power-ups and dodge the dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#chess"><span class="gname">Crusaders Chess</span><span class="gblurb">Full chess in red and black. Challenge the computer at three levels or play a friend.</span><span class="gplay">Play</span></a><a class="gcard" href="#checkers"><span class="gname">Crusaders Checkers</span><span class="gblurb">Classic checkers in red and black. Take on the computer at three levels or play a friend.</span><span class="gplay">Play</span></a><a class="gcard" href="#sky"><span class="gname">Sky Crusader</span><span class="gblurb">Monsters are swooping over Minot. Fly the Crusader shield and spike them out of the sky.</span><span class="gplay">Play</span></a><a class="gcard" href="#fight"><span class="gname">Crusader Clash</span><span class="gblurb">A volleyball fighting game. Pick your Crusader, master your special serve and take down the Troll King.</span><span class="gplay">Play</span></a><a class="gcard" href="#maze"><span class="gname">Castle Chase</span><span class="gblurb">Monsters locked your teammates in the castle. Find keys, free them and lead them home while you dodge, trap and bonk the monsters.</span><span class="gplay">Play</span></a><a class="gcard" href="#beach"><span class="gname">Crusaders Beach</span><span class="gblurb">2v2 beach volleyball. Dive, cut shots, rainbows and jump serves on a tour from North Dakota lakes to Copacabana.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Beat 10 teams with jump and float serves. Time your contact, find the seams and go ON FIRE with ace streaks.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#color"><span class="gname">Color by Number</span><span class="gblurb">Color in volleyball pixel pictures, one number at a time.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
+    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Mynothold to Minnapolle, power up, find the secret rooms and take down Grumbleclaw the Dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Charge on horseback from Minot to Minneapolis. Jump, duck, stomp trolls, grab power-ups and dodge the dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#chess"><span class="gname">Crusaders Chess</span><span class="gblurb">Full chess in red and black. Challenge the computer at three levels or play a friend.</span><span class="gplay">Play</span></a><a class="gcard" href="#checkers"><span class="gname">Crusaders Checkers</span><span class="gblurb">Classic checkers in red and black. Take on the computer at three levels or play a friend.</span><span class="gplay">Play</span></a><a class="gcard" href="#chariot"><span class="gname">Crusader Chariot</span><span class="gblurb">Race a chariot through the four kingdoms against seven rival teams. Boost, dodge trolls and outrun the dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#sky"><span class="gname">Sky Crusader</span><span class="gblurb">Monsters are swooping over Minot. Fly the Crusader shield and spike them out of the sky.</span><span class="gplay">Play</span></a><a class="gcard" href="#fight"><span class="gname">Crusader Clash</span><span class="gblurb">A volleyball fighting game. Pick your Crusader, master your special serve and take down the Troll King.</span><span class="gplay">Play</span></a><a class="gcard" href="#maze"><span class="gname">Castle Chase</span><span class="gblurb">Monsters locked your teammates in the castle. Find keys, free them and lead them home while you dodge, trap and bonk the monsters.</span><span class="gplay">Play</span></a><a class="gcard" href="#beach"><span class="gname">Crusaders Beach</span><span class="gblurb">2v2 beach volleyball. Dive, cut shots, rainbows and jump serves on a tour from North Dakota lakes to Copacabana.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Beat 10 teams with jump and float serves. Time your contact, find the seams and go ON FIRE with ace streaks.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#color"><span class="gname">Color by Number</span><span class="gblurb">Color in volleyball pixel pictures, one number at a time.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
   </section>
 
   <!-- ARCADE -->
@@ -222,6 +224,14 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <div class="stage"><canvas id="scv" width="800" height="450" aria-label="Sky Crusader arcade shooter"></canvas></div>
   </section>
   <script src="sky.js"></script>
+
+  <section class="panel" id="panel-chariot" aria-labelledby="tab-chariot" hidden>
+    <h2>Crusader Chariot</h2>
+    <p class="how">Race your chariot through the four kingdoms of the Crusaders world: Mynothold, Brandmoor, Wynnipike and the great city of Minnapolle. Your horses run on their own. Steer with <b>← → or A/D</b>, rein in with <b>↓ or S</b>, and press <b>Space</b> to crack the reins for a <b>boost</b>. Fill your boost meter by grabbing <b>volleyballs</b> on the road, squeezing past rivals and trolls (<b>near misses</b>), and steering into a rival's side for a <b>takedown</b>. Trolls on the road will wreck you, unless you're boosting. Stay on the road and away from the scenery. Two laps; finish in the <b>top 3</b> to unlock the next kingdom. In Minnapolle, watch for Grumbleclaw's fireballs: their shadows show where they'll land. P pauses. On a phone, use the buttons under the game.</p>
+    <div class="stage"><canvas id="rcv" width="800" height="450" aria-label="Crusader Chariot racing game"></canvas></div>
+    <div class="qpad" id="rpad"><div><button type="button" data-k="left" aria-label="Steer left">◀</button><button type="button" data-k="right" aria-label="Steer right">▶</button></div><div><button type="button" data-k="brake" class="qs" aria-label="Rein in (brake)">BRAKE</button><button type="button" data-k="boost" class="qj" aria-label="Boost">BOOST</button></div></div>
+  </section>
+  <script src="chariot.js"></script>
 
   <section class="panel" id="panel-fight" aria-labelledby="tab-fight" hidden>
     <h2>Crusader Clash</h2>
@@ -301,7 +311,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- tabs ---------- */
-const names=['home','spike','knight','quest','dynasty','maze','fight','sky','checkers','chess','beach','serve','rotation','color','volleydle','trivia'];
+const names=['home','spike','knight','quest','dynasty','maze','fight','sky','chariot','checkers','chess','beach','serve','rotation','color','volleydle','trivia'];
 let arcadeActive=false;
 function route(){
   if(window.Snd)Snd.stopMusic();
@@ -315,6 +325,7 @@ function route(){
   if(window.ChessGame){ if(cur==='chess') ChessGame.show(); else ChessGame.pause(); }
   if(window.CheckersGame){ if(cur==='checkers') CheckersGame.show(); else CheckersGame.pause(); }
   if(window.SkyGame){ if(cur==='sky') SkyGame.show(); else SkyGame.pause(); }
+  if(window.ChariotGame){ if(cur==='chariot') ChariotGame.show(); else ChariotGame.pause(); }
   if(window.FightGame){ if(cur==='fight') FightGame.show(); else FightGame.pause(); }
   if(window.MazeGame){ if(cur==='maze') MazeGame.show(); else MazeGame.pause(); }
   if(window.BeachGame){ if(cur==='beach') BeachGame.show(); else BeachGame.pause(); }
