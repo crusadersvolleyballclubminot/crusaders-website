@@ -11,8 +11,14 @@ function ctx(){
     sfxBus=ac.createGain();sfxBus.gain.value=0.32;sfxBus.connect(master);
     noiseBuf=ac.createBuffer(1,ac.sampleRate*0.6,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(ac.state==='suspended')ac.resume();
+  if(!samplesAsked){samplesAsked=true;loadSamples()}
   return ac;
 }
+/* ---- recorded sounds: real horse neighs (the synthesized version is the backup if they can't load) ---- */
+const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3']},SBUF={};let samplesAsked=false,lastSample={};
+function loadSamples(){for(const k in SAMPLES)SAMPLES[k].forEach(u=>{try{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{(SBUF[k]||(SBUF[k]=[])).push(buf)}).catch(()=>{})}catch(e){}})}
+function playSample(k,t){const L=SBUF[k];if(!L||!L.length)return false;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastSample[k])i=(i+1)%L.length;lastSample[k]=i;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=0.95+Math.random()*0.1;g.gain.value=1.5;s.connect(g);g.connect(sfxBus);s.start(t);return true}
 const NOTE={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
 function hz(n){if(typeof n==='number')return n;const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;let s=NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]-4)*12;return 440*Math.pow(2,s/12)}
 function tone(bus,type,f0,f1,t,dur,vol,attack){
@@ -65,7 +71,7 @@ const FX={
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.35);g.gain.setValueAtTime(0.16,t+0.9);g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);s2.connect(f);f.connect(g);g.connect(sfxBus);s2.start(t,Math.random()*0.5);s2.stop(t+1.85)}
     for(let i=0;i<5;i++)tone(sfxBus,'sine',1800+Math.random()*900,1500,t+0.2+Math.random()*0.8,0.18,0.05)}
 };
-function play(name){if(!st.sfx||!FX[name])return;if(!ctx())return;try{FX[name](ac.currentTime+0.005)}catch(e){}}
+function play(name){if(!st.sfx||!FX[name])return;if(!ctx())return;try{if(!playSample(name,ac.currentTime+0.005))FX[name](ac.currentTime+0.005)}catch(e){}}
 /* ---- music: original loops (16th-note steps; '.' = rest, '-' = hold) ---- */
 const TR={
   quest:{bpm:140,lead:'C5 . E5 G5 . E5 C5 . D5 . F5 A5 . F5 D5 . E5 . G5 C6 . G5 E5 . F5 E5 D5 . C5 - . . ',bass:'C3 . C3 . G2 . G2 . D3 . D3 . A2 . A2 . E3 . E3 . C3 . C3 . F2 . G2 . C3 . . . ',drum:'k.h.s.h.k.h.s.hk'},
