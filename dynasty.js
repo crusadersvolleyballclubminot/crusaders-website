@@ -476,6 +476,9 @@ function cheer(side){M.cheer={side,n:60};visible(side).forEach((a,i)=>setTimeout
 /* animation helpers: the ball flies from where it is to a spot, with an arc */
 function fly(to,h,n,then,z1){M.anim={from:{x:M.ball.x,y:M.ball.y,z:M.ball.z||0},to,h,n,f:0,then,z1:z1||0}}
 function wait(n,then){M.wait={n,then}}
+/* when a ball is called out, it has to look out: long past the end line or wide of a sideline */
+function outPt(L,oppSide){const inside=L.x>=20&&L.x<=780&&L.y>=50&&L.y<=350;if(!inside&&(oppSide?L.x>404:L.x<396))return {x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
+  if(R()<0.5)return {x:oppSide?795:5,y:clamp(L.y,60,340)};return {x:clamp(L.x,oppSide?470:30,oppSide?770:330),y:L.y<200?22:378}}
 function banner(text,n,sub){M.banner={text,n:n||60,sub}}
 /* rally flow */
 function nextRally(){
@@ -485,8 +488,8 @@ function nextRally(){
     jitterDef();M.phase='serve';const a=actor(s.id,s,0,P.srv.x,P.srv.y);a.x=P.srv.x;a.y=P.srv.y;
     M.prompt={type:'serve',aim:{dx:(600-P.srv.x)/2.6,dy:(200-P.srv.y)/2.6},drag:null};banner('#'+s.num+' '+s.last.toUpperCase()+' TO SERVE',70);if(M.auto)autoPrompt()}
   else{M.ball={x:P.oSrv.x-8,y:P.oSrv.y,z:34};M.phase='oserve';const sv=actor('osv',oppPlayer(7),1,P.oSrv.x,P.oSrv.y);sv.x=P.oSrv.x;sv.y=P.oSrv.y;
-    wait(30,()=>{pose(sv,'serve',18,9);window.Snd&&Snd.play('serve');const lane=ri(0,2),to={x:165,y:LANES[lane]+ri(-20,20)};const rc=nearest(0,to.x,to.y,true);go(rc,to.x-6,to.y,70);
-      wait(6,()=>fly(to,120,60,()=>{const o=recvOut();M.phase='rally';
+    wait(30,()=>{pose(sv,'serve',18,9);window.Snd&&Snd.play('serve');const o=recvOut(),lane=ri(0,2),land={x:165,y:LANES[lane]+ri(-20,20)},to=o.t==='err'?outPt({x:ri(60,300),y:land.y},false):land;const rc=o.t==='err'?null:nearest(0,to.x,to.y,true);go(rc,to.x-6,to.y,70);
+      wait(6,()=>fly(to,120,60,()=>{M.phase='rally';
         if(o.t==='err'){banner('THEIR SERVE IS OUT');point(0)}else if(o.t==='ace'){pose(rc,'dive',34);banner('ACE AGAINST US');point(1)}else{pose(rc,'dig',18);ourAttack(o.q)}}))})}
 }
 function ourAttack(p){
@@ -505,7 +508,7 @@ function doSpike(tmOver){
   const L=landing(pr),pw=power(pr);M.prompt=null;const tip=zoneOf(L,pr)==='tip';const o=spikeOutAim(z,tm,M.pass,M.hb,L,pw,pr);
   const h=hitterFor(z),ha=M.act[h.id];go(ha,330,LANES[z],30);pose(ha,'spike',28,17);
   const blockers=[M.act['of'+z]];if(z===M.hb)blockers.push(M.act['of'+(M.hb===1?0:1)]);blockers.forEach(b=>pose(b,'block',28,12));
-  const to=o.t==='err'&&o.why==='net'?{x:398,y:clamp(L.y,60,340)}:o.t==='blocked'?{x:300,y:clamp(LANES[z]+ri(-40,40),60,340)}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
+  const to=o.t==='err'&&o.why==='net'?{x:398,y:clamp(L.y,60,340)}:o.t==='err'?outPt(L,true):o.t==='blocked'?{x:300,y:clamp(LANES[z]+ri(-40,40),60,340)}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
   const df=(o.t==='kill'||o.t==='dug')?nearest(1,to.x,to.y,true):null;
   wait(9,()=>{window.Snd&&Snd.play(tip?'bump':'spike');M.ball={x:340,y:LANES[z],z:80};if(df)go(df,to.x+8,to.y,30);
     fly(to,o.t==='err'?16:(tip?40:o.t==='blocked'?30:8),Math.round(o.t==='kill'&&!o.tip?16+10*(1-Math.min(pw,1)):22),()=>{
@@ -518,7 +521,7 @@ function doSpike(tmOver){
 function doServe(){
   const pr=M.prompt;if(!pr||pr.type!=='serve')return;const L=landing(pr),pw=power(pr);M.prompt=null;const o=serveOutAim(L,pw,pr);
   pose(M.act[M.server.id],'serve',20,10);
-  const to=o.t==='err'&&L.x<404?{x:398,y:clamp(L.y,60,340)}:{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
+  const to=o.t==='err'&&L.x<404?{x:398,y:clamp(L.y,60,340)}:o.t==='err'?outPt(L,true):{x:clamp(L.x,0,800),y:clamp(L.y,10,440)};
   const rc=o.t!=='err'?nearest(1,to.x,to.y,true):null;
   wait(8,()=>{window.Snd&&Snd.play('serve');M.ball.z=60;if(rc)go(rc,to.x+6,to.y,60);
     fly(to,120,Math.round(60-18*Math.min(pw,1)),()=>{M.phase='rally';
@@ -537,12 +540,12 @@ function block(bz){
   pose(M.act.os,'set',14);const hit=M.act['of'+oz];if(M.decoy>=0)pose(M.act['of'+M.decoy],'spike',26,13);
   fly({x:470,y:LANES[oz]},60,24,()=>{
     pose(hit,'spike',28,17);if(bz>=0)pose(frontA(0,bz),'block',28,12);
-    const tx=o.t==='stuff'?520+R()*120:o.t==='oerr'?(R()<.5?400:12):60+R()*260, ty=o.t==='stuff'?LANES[oz]+ri(-30,30):60+R()*280;
+    let tx=o.t==='stuff'?520+R()*120:60+R()*260, ty=o.t==='stuff'?LANES[oz]+ri(-30,30):60+R()*280;let oNet=false;if(o.t==='oerr'){if(R()<.35){tx=402;ty=LANES[oz];oNet=true}else{const q=outPt({x:tx,y:ty},false);tx=q.x;ty=q.y}}
     const df=(o.t==='okill'||o.t==='dug')?nearest(0,tx,ty,true):null;
     wait(9,()=>{window.Snd&&Snd.play('spike');M.ball={x:462,y:LANES[oz],z:80};if(df)go(df,tx-8,ty,30);
       fly({x:tx,y:ty},o.t==='stuff'?30:10,21,()=>{
       if(o.t==='stuff'){M.stats.blocks++;stat(hitterFor(bz),'b');banner('STUFF BLOCK!',60,'Great read');point(0)}
-      else if(o.t==='oerr'){banner('THEIR HIT IS OUT');point(0)}
+      else if(o.t==='oerr'){banner(oNet?'THEY HIT THE NET':'THEIR HIT IS OUT');point(0)}
       else if(o.t==='okill'){if(df)pose(df,'dive',34);banner('THEY SCORE',50,bz===oz?'Got a hand on it':bz<0?'Too slow on the block':'Wrong side');point(1)}
       else{if(df)pose(df,'dig',18);stat(df?df.p:digger(),'d');banner('GREAT DIG!',40);ourAttack(o.q)}
     })});
