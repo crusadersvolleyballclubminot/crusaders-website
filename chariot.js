@@ -102,7 +102,7 @@ let pausedFrom='race',active=false,state='title',t=0,raf=0,last=0;
 let pos=0,px=0,speed=0,lap=0,raceT=0,lapT=0,bestLap=0,boost=0,boostT=0,crash=0,cars=[],finished=null,cd=0,skyOff=0,shake=0,pops=[],dust=[],banner=null,fires=[],dragon={x:0,t:0},prevPz=0,unlocked=store.get('cvc-chariot-unlocked',0),best=store.get('cvc-chariot-best',{}),sel=0,results=null,takedowns=0,steerT=0;
 const keys={left:false,right:false,brake:false};
 const pz=()=>wrap(pos+PLAYER_Z);
-function startRace(i){kIdx=i;buildTrack(i);sel=i;
+function startRace(i){kIdx=i;window.Snd&&Snd.stopSample&&Snd.stopSample('fanfare');if(i===KINGDOMS.length-1)window.Snd&&Snd.preload&&Snd.preload('fanfare');buildTrack(i);sel=i;
   const grid=trackLen-34*SEG;pos=wrap(grid-PLAYER_Z);prevPz=pz();px=0.35;speed=0;lap=0;raceT=0;lapT=0;bestLap=0;boost=20;boostT=0;crash=0;pops=[];dust=[];fires=[];finished=null;takedowns=0;banner=null;crashWhy=[];
   cars=RIVALS.map((r,k)=>{const z=wrap(grid+(8-k)*2*SEG),sp=lerp(K.speeds[0],K.speeds[1],(6-k)/6)*MAX;
     return {name:r[0],col:r[1],set:chariotSet(r[1],'#ffffff'),z,o:k%2?0.45:-0.45,v:0,top:sp,lap:0,wreck:0,done:null,lastRel:0}});
@@ -196,7 +196,7 @@ function showResults(){
   rest.splice(fp-1,0,order.find(o=>o.me));
   const won=fp<=3;const bk=best[kIdx];if(won&&(!bk||finished.t<bk))best[kIdx]=finished.t;store.set('cvc-chariot-best',best);
   if(won&&kIdx===unlocked&&unlocked<KINGDOMS.length-1){unlocked++;store.set('cvc-chariot-unlocked',unlocked)}
-  results={order:rest,place:fp,won,time:finished.t,bestLap,takedowns};state='results'}
+  results={order:rest,place:fp,won,time:finished.t,bestLap,takedowns};state='results';if(won&&kIdx===KINGDOMS.length-1)window.Snd&&Snd.celebrate&&Snd.celebrate('fanfare')}
 
 /* ---------- drawing ---------- */
 const fmt=s=>{const m=Math.floor(s/60),x=s-m*60;return m+':'+(x<10?'0':'')+x.toFixed(2)};
@@ -301,7 +301,7 @@ function press(p){
   if(state==='paused'){state=pausedFrom;if(state==='race')mus('race');return}
   if(state==='results'){const next=results.won&&kIdx<KINGDOMS.length-1;
     if(!p){next?startRace(kIdx+1):startRace(kIdx);return}
-    if(inR(p,RBTN[0])){state='title';K=null;results=null;snd('click')}else if(inR(p,RBTN[1]))startRace(kIdx);else if(next&&inR(p,RBTN[2]))startRace(kIdx+1);return}
+    if(inR(p,RBTN[0])){window.Snd&&Snd.stopSample&&Snd.stopSample('fanfare');state='title';K=null;results=null;snd('click')}else if(inR(p,RBTN[1]))startRace(kIdx);else if(next&&inR(p,RBTN[2]))startRace(kIdx+1);return}
   if(state==='race')useBoost()}
 const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowDown:'brake',s:'brake',S:'brake'};
 const BOOSTK=new Set([' ','Shift','j','J','Enter']),GOK=new Set(['ArrowUp','w','W']);

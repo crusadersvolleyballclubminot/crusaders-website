@@ -19,6 +19,13 @@ const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3'],roar:['audio/roar.m
 function loadSamples(){for(const k in SAMPLES)SAMPLES[k].forEach(u=>{try{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{(SBUF[k]||(SBUF[k]=[])).push(buf)}).catch(()=>{})}catch(e){}})}
 function playSample(k,t){const L=SBUF[k];if(!L||!L.length)return false;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastSample[k])i=(i+1)%L.length;lastSample[k]=i;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=0.95+Math.random()*0.1;g.gain.value=1.5;s.connect(g);g.connect(sfxBus);s.start(t);return true}
+/* big celebration music (an orchestral fanfare): loaded only when needed, follows the Music on/off setting */
+const LAZY={fanfare:'audio/fanfare.mp3'},lazyP={},playing={};let lazyWant=null;
+function preload(k){if(!LAZY[k]||SBUF[k]||lazyP[k])return lazyP[k];if(!ctx())return null;lazyP[k]=fetch(LAZY[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{SBUF[k]=[buf]}).catch(()=>{lazyP[k]=null});return lazyP[k]}
+function stopSample(k){lazyWant=null;const p=playing[k];if(p){try{p.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.15);p.s.stop(ac.currentTime+0.6)}catch(e){}playing[k]=null}}
+function celebrate(k){if(!st.music||!LAZY[k])return;if(!ctx())return;lazyWant=k;const go=()=>{if(lazyWant!==k||!SBUF[k])return;stopSample(k);lazyWant=k;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SBUF[k][0];g.gain.value=0.42;s.connect(g);g.connect(master);s.start(ac.currentTime+0.05);playing[k]={s,g};s.onended=()=>{if(playing[k]&&playing[k].s===s)playing[k]=null}};
+  if(SBUF[k])go();else{const p=preload(k);if(p)p.then(go)}}
 const NOTE={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
 function hz(n){if(typeof n==='number')return n;const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;let s=NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]-4)*12;return 440*Math.pow(2,s/12)}
 function tone(bus,type,f0,f1,t,dur,vol,attack){
@@ -110,6 +117,7 @@ function schedule(){
   }
 }
 function music(name){
+  for(const k in playing)if(playing[k])stopSample(k);lazyWant=null;
   if(name===curName&&timer)return;
   if(timer){clearInterval(timer);timer=null}cur=null;curName=name||null;
   if(!name||!st.music||!TR[name])return;if(!ctx())return;
@@ -127,8 +135,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(
 let humS=null,humF=null,humG=null;
 function hum(v,f){if(!ac&&!v)return;if(!ctx())return;if(!humS){humS=ac.createBufferSource();humS.buffer=noiseBuf;humS.loop=true;humF=ac.createBiquadFilter();humF.type='lowpass';humF.Q.value=2;humG=ac.createGain();humG.gain.value=0;humS.connect(humF);humF.connect(humG);humG.connect(sfxBus);humS.start()}
   const vol=st.sfx?Math.max(0,v):0;humG.gain.setTargetAtTime(vol,ac.currentTime,0.08);humF.frequency.setTargetAtTime(f||300,ac.currentTime,0.08)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in playing)if(playing[k])stopSample(k)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&humG)humG.gain.setTargetAtTime(0,ac.currentTime,0.02)});
-const Snd={play,music,stopMusic,hum,get on(){return st},_resume:null};
+const Snd={play,music,stopMusic,hum,celebrate,preload,stopSample,get on(){return st},_resume:null};
 window.Snd=Snd;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',renderBtns):renderBtns();
 })();

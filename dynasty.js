@@ -112,7 +112,7 @@ function advanceAfterOurMatch(opp,s){
   if(S.phase!=='offseason'&&!S.event&&R()<0.45)makeEvent();
   save();
 }
-function startPlayoffs(){const st=standings();const seeds=st.slice(0,4).map(t=>t.i);S.playoff={seeds,semis:[[seeds[0],seeds[3]],[seeds[1],seeds[2]]],winners:[],final:null,champ:null,stage:'semi',finalScore:null};S.phase='playoffs';
+function startPlayoffs(){window.Snd&&Snd.preload&&Snd.preload('fanfare');const st=standings();const seeds=st.slice(0,4).map(t=>t.i);S.playoff={seeds,semis:[[seeds[0],seeds[3]],[seeds[1],seeds[2]]],winners:[],final:null,champ:null,stage:'semi',finalScore:null};S.phase='playoffs';
   if(!seeds.includes(0))simRestOfPlayoffs()}
 function playoffResult(opp,s){const po=S.playoff;if(s[0]<s[1]&&S.nemesis!==opp){S.nemesis=opp;news(S.teams[opp].name+' ended your season. They are your NEMESIS now.')}else if(s[0]>s[1]&&S.nemesis===opp&&po.stage==='final'){S.nemesis=-1}
   if(po.stage==='semi'){po.semis.forEach(m=>{if(m.includes(0))po.winners.push(s[0]>s[1]?0:opp);else{const r=simMatch(m[0],m[1]);po.winners.push(r[0]>r[1]?m[0]:m[1])}});po.final=po.winners.slice(0,2);po.stage='final';
@@ -323,7 +323,7 @@ let tro=null,troRaf=0,troSound='';
 function trophyView(){return `<div class="dstage"><canvas id="dtro" width="800" height="450" aria-label="The Crusaders win the championship"></canvas></div><div class="drow" style="justify-content:center;margin-top:12px"><button class="dbtn" data-act="trophydone">On to the offseason</button></div>`}
 function startTrophy(){const c=root.querySelector('#dtro');if(!c)return;const cols=[RED,'#ffffff','#f2c230','#111111'];
   tro={c,x:c.getContext('2d'),t:0,conf:Array.from({length:140},()=>({x:R()*800,y:-R()*450,v:1+R()*2.5,w:(R()-.5)*2,c:pick(cols),s:3+R()*4,r:R()*6}))};
-  const yr=(S.history[0]||{}).year;if(troSound!==yr){troSound=yr;window.Snd&&Snd.play('win');window.Snd&&Snd.play('crowd')}if(!troRaf)troRaf=requestAnimationFrame(troFrame)}
+  const yr=(S.history[0]||{}).year;if(troSound!==yr){troSound=yr;window.Snd&&Snd.play('crowd');window.Snd&&Snd.celebrate&&Snd.celebrate('fanfare')}if(!troRaf)troRaf=requestAnimationFrame(troFrame)}
 function troFrame(){troRaf=0;if(!tro||view!=='trophy'||!active||!root.contains(tro.c))return;tro.t++;drawTrophy();troRaf=requestAnimationFrame(troFrame)}
 function drawTrophy(){const g=tro.x,t=tro.t,h=S.history[0]||{};g.imageSmoothingEnabled=false;
   g.fillStyle='#120a0e';g.fillRect(0,0,800,450);
@@ -356,7 +356,7 @@ root.addEventListener('click',e=>{
   if(act==='new'){newDynasty();view='home';render()}
   else if(act==='play'){if(S.event)return;S.eventMsg='';const g=nextGame();if(g)startMatch(g.opp,g.label)}
   else if(act==='ev'){const e=S.event;if(!e)return;const i=+b.dataset.i,p=e.pid?S.roster.find(x=>x.id===e.pid):null;S.event=null;S.eventMsg=(e.pid&&!p)?'':(EVENTS[e.id].go(e,i,p)||'');save();render()}
-  else if(act==='trophydone'){S.trophy=false;view='offseason';save();render()}
+  else if(act==='trophydone'){window.Snd&&Snd.stopSample&&Snd.stopSample('fanfare');S.trophy=false;view='offseason';save();render()}
   else if(act==='sim'){if(S.event)return;S.eventMsg='';const g=nextGame();if(!g)return;const s=simMatch(0,g.opp);const ps=synthStats(s);const bonus=applyOurResult(g.opp,s,false,ps);lastResult={opp:g.opp,s,win:s[0]>s[1],bonus,ps};advanceAfterOurMatch(g.opp,s);view=S.trophy?'trophy':'result';render()}
   else if(act==='continue'){view=S.phase==='offseason'?'offseason':'home';render()}
   else if(act==='dinner'){if(S.coins>=2){S.coins-=2;S.dinnerWeek=S.week+(S.phase==='playoffs'?100:0);S.roster.forEach(p=>p.morale=clamp(p.morale+8,20,100));save();render()}}
