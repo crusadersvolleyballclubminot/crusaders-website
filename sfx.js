@@ -77,6 +77,14 @@ const FX={
     o2.connect(bp);bp.connect(lp);lp.connect(tr);tr.connect(g);g.connect(sfxBus);[o2,v,am].forEach(x=>{x.start(t);x.stop(t+1.25)});
     noise(sfxBus,t+1.12,0.22,0.25,700,0.8)},
   roar:t=>{noise(sfxBus,t,1.2,0.6,260,0.6);tone(sfxBus,'sawtooth',120,55,t,1.2,0.3,0.15);tone(sfxBus,'sawtooth',181,70,t,1.1,0.18,0.15)},
+  swish:t=>{const s2=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=noiseBuf;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(3500,t);f.frequency.exponentialRampToValueAtTime(600,t+0.35);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.6,t+0.15);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);s2.connect(f);f.connect(g);g.connect(sfxBus);s2.start(t);s2.stop(t+0.42)},
+  rumble:t=>{noise(sfxBus,t,0.9,0.7,140,0.7);tone(sfxBus,'sine',60,40,t,0.9,0.5,0.2)},
+  grunt:t=>{tone(sfxBus,'sawtooth',120,80,t,0.28,0.35);tone(sfxBus,'square',95,70,t,0.25,0.15);noise(sfxBus,t,0.12,0.25,400)},
+  squelch:t=>{tone(sfxBus,'sine',300,90,t,0.18,0.5);tone(sfxBus,'sine',500,140,t+0.08,0.14,0.35);noise(sfxBus,t,0.15,0.3,600,2)},
+  fwoosh:t=>{noise(sfxBus,t,0.6,0.6,900,0.5);noise(sfxBus,t+0.05,0.5,0.4,2500,0.7)},
+  clank:t=>{tone(sfxBus,'square',220,200,t,0.08,0.3);tone(sfxBus,'triangle',660,600,t,0.25,0.35);noise(sfxBus,t,0.06,0.4,3000,2)},
+  squeak:t=>{for(let i=0;i<4;i++)tone(sfxBus,'sine',2400+Math.random()*900,3200,t+i*0.07,0.05,0.12)},
+  twang:t=>{tone(sfxBus,'triangle',420,180,t,0.3,0.4);noise(sfxBus,t+0.05,0.25,0.25,4000,3)},
   hoof:t=>{noise(sfxBus,t,0.05,0.32,280,1.4);tone(sfxBus,'sine',105,55,t,0.06,0.38)},
   whip:t=>{noise(sfxBus,t,0.05,0.7,4200,2);noise(sfxBus,t+0.05,0.35,0.35,900,0.5);tone(sfxBus,'sawtooth',180,420,t+0.04,0.3,0.12)},
   whoosh:t=>{const s2=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=noiseBuf;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3000,t+0.25);

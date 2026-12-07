@@ -63,25 +63,28 @@ const ROOMS=[
  {name:'Troll Bridge',theme:'bridge',steps:['pit','troll','rock']},
  {name:'The Bandit Cellar',theme:'cellar',steps:['bandit','bats','spikes']},
  {name:'The Grumbling Slime',theme:'slime',steps:['slime','rock','slime','exitL']},
- {name:'Boulder Run',theme:'run',steps:['boulder','pit','boulder','door']},
+ {name:'Boulder Run',theme:'run',chain:true,steps:['boulder','pit','boulder','door']},
  {name:'The Furnace',theme:'furnace',steps:['fire','spikes','arrow','fire']},
  {name:'Troll Barracks',theme:'barracks',steps:['troll','bandit','bats','troll']},
- {name:'The Crumbling Treasury',theme:'treasury',steps:['rock','blade','pit','exitR']},
- {name:"Grumbleclaw's Throne",theme:'throne',steps:['dfire','dtail','dlunge','dfire','dtail','dlunge','dlunge']}];
-const KEYOF={door:'right',blade:'down',pit:'up',arrow:'sword',exitR:'right',exitL:'left',troll:'sword',rock:'right',bandit:'right',bats:'sword',spikes:'left',slime:'up',boulder:'up',fire:'right',dfire:'left',dtail:'up',dlunge:'sword'};
-const DEATH={door:'bonk',blade:'bonk',pit:'fall',arrow:'flat',exitR:'fall',exitL:'fall',troll:'launch',rock:'flat',bandit:'net',bats:'dizzy',spikes:'launch',slime:'slimed',boulder:'flat',fire:'burnt',dfire:'burnt',dtail:'launch',dlunge:'flat'};
+ {name:'The Crumbling Treasury',theme:'treasury',chain:true,steps:['rock','blade','pit','rock','exitR']},
+ {name:"Grumbleclaw's Throne",theme:'throne',steps:['dfire','dtail','dlunge','dfire','dtail','dlunge','ddive','dfire','ddive','dlunge']}];
+const KEYOF={door:'right',blade:'down',pit:'up',arrow:'sword',exitR:'right',exitL:'left',troll:'sword',rock:'right',bandit:'right',bats:'sword',spikes:'left',slime:'up',boulder:'up',fire:'right',dfire:'left',dtail:'up',dlunge:'sword',ddive:'right'};
+const DEATH={door:'bonk',blade:'bonk',pit:'fall',arrow:'flat',exitR:'fall',exitL:'fall',troll:'launch',rock:'flat',bandit:'net',bats:'dizzy',spikes:'launch',slime:'slimed',boulder:'flat',fire:'burnt',dfire:'burnt',dtail:'launch',dlunge:'flat',ddive:'flat'};
 const GAGS={bonk:['BONK!','Ouch. Right on the helmet.'],fall:['AAAAAHHH...','That was a long way down.'],flat:['SQUASHED!','Flat as a pancake.'],launch:['YEEOWW!','Launched clean out of the room.'],net:['CAUGHT!','Tangled in a bandit net.'],dizzy:['BATTY!','The bats got the best of you.'],slimed:['SPLAT!','Covered in grumbling slime.'],burnt:['TOASTED!','Extra crispy.']};
 const KEYLBL={up:'▲ JUMP',down:'▼ DUCK',left:'◀ LEFT',right:'▶ RIGHT',sword:'SWORD'};
 
 /* ---------- state ---------- */
-let cam={x:0,y:0,w:OW},active=false,raf=0,state='title',t=0,mode=0,room=0,step=0,phase='in',pf=0,lives=5,score=0,shown=0,flash=0,deathKind='',save=store.get('cvc-lair',{reached:0,best:0}),startSel=0,pausedFrom='play',titleSel=0,ok=false,lastKey=null,cardT=0,winT=0,stepRes=0;
+let scroll=0,lastKx=150,punch=0,roomDeaths=0,runDeaths=0,perfectMsg=0,grade='',cam={x:0,y:0,w:OW},active=false,raf=0,state='title',t=0,mode=0,room=0,step=0,phase='in',pf=0,lives=5,score=0,shown=0,flash=0,deathKind='',save=store.get('cvc-lair',{reached:0,best:0}),startSel=0,pausedFrom='play',titleSel=0,ok=false,lastKey=null,cardT=0,winT=0,stepRes=0;
 const PH={in:34,warn:0,prompt:0,ok:46,dead:110,out:14};
-function warnLen(h){return {door:40,blade:46,pit:34,arrow:36,exitR:40,exitL:40,troll:46,rock:40,bandit:36,bats:40,spikes:34,slime:40,boulder:44,fire:38,dfire:44,dtail:40,dlunge:40}[h]||40}
+function warnLen(h){return {door:40,blade:46,pit:34,arrow:36,exitR:40,exitL:40,troll:46,rock:40,bandit:36,bats:40,spikes:34,slime:40,boulder:44,fire:38,dfire:44,dtail:40,dlunge:40,ddive:50}[h]||40}
 function windowLen(){const base=mode===0?62:40;return Math.round(base*(1-0.028*room))}
 const haz=()=>ROOMS[room].steps[step];
-function newGame(m,from){mode=m;room=from||0;lives=m===0?7:5;score=0;startRoom()}
-function startRoom(){step=0;state='card';cardT=110;snd('whistle');mus(room===ROOMS.length-1?'boss':'lair');if(room===ROOMS.length-1)setTimeout(()=>snd('roar'),500)}
-function startStep(){phase=haz().startsWith('d')?'warn':'in';pf=0;ok=false;lastKey=null;state='play'}
+const HSND={door:['clank',null],blade:[null,'swish'],pit:['rumble',null],arrow:[null,'twang'],troll:['grunt','grunt'],rock:['rumble',null],bandit:[null,'whoosh'],bats:['squeak','squeak'],spikes:[null,'clank'],slime:['squelch','squelch'],boulder:['rumble','rumble'],fire:[null,'fwoosh'],dfire:['roar','fwoosh'],dtail:[null,'swish'],dlunge:[null,'grunt'],ddive:['roar','swish'],exitR:[null,null],exitL:[null,null]};
+const ORIGIN={door:[250,44],blade:[95,30],pit:[150,FL+8],arrow:[330,FL-24],troll:[330,FL-30],rock:[150,24],bandit:[124,22],bats:[330,FL-34],spikes:[150,FL-6],slime:[330,FL-12],boulder:[330,FL-22],fire:[14,FL-14]};
+function newGame(m,from){mode=m;room=from||0;lives=m===0?7:5;score=0;runDeaths=0;startRoom()}
+function startRoom(){step=0;roomDeaths=0;state='card';cardT=110;snd('whistle');mus(room===ROOMS.length-1?'boss':'lair');if(room===ROOMS.length-1)setTimeout(()=>snd('roar'),500)}
+function startStep(){phase=haz().startsWith('d')?'warn':'in';pf=0;ok=false;lastKey=null;state='play';if(phase==='warn')hsnd(0)}
+function hsnd(i){const s=HSND[haz()];if(s&&s[i])snd(s[i])}
 function setPhase(p){phase=p;pf=0}
 function press(k){
   if(state==='title'){return}
@@ -89,38 +92,42 @@ function press(k){
   if(phase!=='prompt'){return}
   if(k===KEYOF[haz()]){ok=true;stepRes=Math.max(0,1-pf/windowLen());const pts=100*(room+1)+Math.round(stepRes*100);score+=pts;snd(k==='sword'?'spike':'whoosh');setPhase('ok');if(haz()==='dlunge'){snd('roar')}}
   else fail()}
-function fail(){deathKind=DEATH[haz()];setPhase('dead');snd(deathKind==='fall'?'lose':deathKind==='burnt'?'boom':'crash');if(deathKind==='launch'||deathKind==='bonk')setTimeout(()=>snd('hurt'),150);flash=8}
+function fail(){deathKind=DEATH[haz()];roomDeaths++;runDeaths++;setPhase('dead');punch=-8;snd(deathKind==='fall'?'lose':deathKind==='burnt'?'boom':'crash');if(deathKind==='launch'||deathKind==='bonk')setTimeout(()=>snd('hurt'),150);flash=8}
 function update(){
-  t++;if(flash>0)flash--;
+  t++;if(flash>0)flash--;if(punch>0)punch--;else if(punch<0)punch++;if(perfectMsg>0)perfectMsg--;
   if(state==='card'){if(--cardT<=0)startStep();return}
   if(state==='win'){winT++;return}
   if(state!=='play')return;
   pf++;const h=haz();
-  if(phase==='in'&&pf>=PH.in)setPhase('warn');
-  else if(phase==='warn'&&pf>=warnLen(h)){setPhase('prompt');snd('key')}
+  const inLen=ROOMS[room].chain&&step>0?16:PH.in;
+  if(phase==='in'){scroll+=ROOMS[room].chain&&step>0?Math.max(0,(lastKx-150))/16+2:4;if(pf>=inLen){setPhase('warn');hsnd(0)}}
+  else if(phase==='warn'&&pf>=warnLen(h)){setPhase('prompt');snd('key');hsnd(1);punch=10;flash=3}
   else if(phase==='prompt'&&pf>=windowLen())fail();
-  else if(phase==='ok'&&pf>=PH.ok){if(step+1<ROOMS[room].steps.length){step++;setPhase('out')}else roomClear()}
+  else if(phase==='ok'&&pf>=PH.ok){if(step+1<ROOMS[room].steps.length){step++;if(ROOMS[room].chain||haz().startsWith('d')){if(haz().startsWith('d')){setPhase('warn');hsnd(0)}else setPhase('in')}else setPhase('out')}else roomClear()}
   else if(phase==='out'&&pf>=PH.out)startStep();
   else if(phase==='dead'&&pf>=PH.dead){lives--;if(lives<=0){state='over';mus(null);snd('gameover');saveProg()}else{state='card';cardT=80;step=0}}
 }
-function roomClear(){score+=250;snd('check');if(room+1>save.reached&&room+1<ROOMS.length)save.reached=room+1;saveProg();
-  if(room===ROOMS.length-1){state='win';winT=0;score+=lives*500;saveProg();mus(null);snd('crowd');window.Snd&&Snd.celebrate&&Snd.celebrate('fanfare');return}
+function roomClear(){score+=250;snd('check');if(roomDeaths===0){score+=1000;perfectMsg=150}if(room+1>save.reached&&room+1<ROOMS.length)save.reached=room+1;saveProg();
+  if(room===ROOMS.length-1){state='win';winT=0;score+=lives*500;grade=runDeaths===0?'S':runDeaths<=2?'A':runDeaths<=5?'B':'C';const order='CBAS';if(!save.grade||order.indexOf(grade)>order.indexOf(save.grade))save.grade=grade;if(mode===1)save.knight=true;saveProg();mus(null);snd('crowd');window.Snd&&Snd.celebrate&&Snd.celebrate('fanfare');return}
   room++;startRoom()}
 function saveProg(){if(score>save.best)save.best=score;store.set('cvc-lair',save)}
 
 /* ---------- drawing a room ---------- */
 const TH={gate:['#3d3a42','#2e2b33','#5a5560'],blades:['#2e3446','#232838','#4a5370'],bridge:['#1d1a22','#141118','#3a3240'],cellar:['#33281f','#241c16','#4a3a2c'],slime:['#22342a','#18261e','#35503f'],run:['#4a3a2a','#3a2c1e','#6a5238'],furnace:['#3a1c16','#2a120e','#5a2a1c'],barracks:['#3a2e22','#2a2018','#5a4632'],treasury:['#33264a','#241a36','#4a3a6a'],throne:['#2e1218','#200a10','#4a1c24']};
-function bg(){const th=ROOMS[room].theme,C=TH[th];
-  r(0,0,OW,OH,C[1]);for(let y=8;y<FL;y+=12)for(let x=((y/12)%2)*12-12;x<OW;x+=24){r(x,y,23,11,C[0])}
+function bg(){const th=ROOMS[room].theme,C=TH[th],so=Math.round(scroll)%24,s4=Math.round(scroll)%400;
+  r(0,0,OW,OH,C[1]);for(let y=8;y<FL;y+=12)for(let x=((y/12)%2)*12-24-so;x<OW+24;x+=24){r(x,y,23,11,C[0])}
+  g.save();g.translate(-s4,0);for(let rep2=0;rep2<2;rep2++){if(rep2)g.translate(400,0);bgDeco(th,C)}g.restore()}
+function bgDeco(th,C){
   // floor
   if(th==='bridge'){r(0,FL,OW,OH-FL,'#0a080c');for(let x=0;x<OW;x+=14)r(x,FL-2,12,6,'#6b4a2a');r(0,FL-12,OW,1,'#8a6a42')}
   else if(th==='slime'){r(0,FL,OW,10,'#3a3a3a');r(0,FL+10,OW,OH-FL,'#3f8a2a');for(let x=0;x<OW;x+=10){const y=FL+12+Math.sin(t*0.08+x*0.2)*2;r(x,y,10,2,'#6fc04a')}}
   else{r(0,FL,OW,OH-FL,C[2]);r(0,FL,OW,2,'#000');for(let x=0;x<OW;x+=20)r(x,FL+8+((x/20)%2)*8,18,1,'rgba(0,0,0,.3)')}
+  if(th==='cellar'){}
   // torches
   for(const tx of [60,340]){r(tx-2,90,4,14,'#5a3a20');const fl=Math.sin(t*0.4+tx)*1.5;circ(tx,84+fl,5,'#ff8a2a');circ(tx,85,3,'#ffd23a');g.fillStyle='rgba(255,170,60,.06)';g.beginPath();g.arc(tx,86,46,0,7);g.fill()}
   if(th==='gate'){r(150,40,100,8,'#5a3a20');r(150,40,8,FL-40,'#5a3a20');r(242,40,8,FL-40,'#5a3a20')}
   if(th==='blades'||th==='throne'){for(const bx of [110,290]){r(bx,30,24,40,RED);r(bx,70,10,6,RED);r(bx+14,70,10,6,RED);r(bx+10,36,4,26,'#fff');r(bx+4,44,16,4,'#fff')}}
-  if(th==='cellar'){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,OW,OH);for(const bx of [20,350])r(bx,FL-26,22,26,'#6b4a2a')}
+  if(th==='cellar'){for(const bx of [20,350])r(bx,FL-26,22,26,'#6b4a2a')}
   if(th==='furnace'){for(let i=0;i<8;i++)r(i*50+((t>>2)%10),FL+6+(i%3)*6,30,2,'#ff6a1a');g.fillStyle='rgba(255,80,20,.08)';g.fillRect(0,0,OW,OH)}
   if(th==='barracks'){for(const bx of [24,330]){r(bx,60,40,4,'#6b4a2a');for(let i=0;i<4;i++)r(bx+4+i*9,40,2,24,'#c4ccd4')}}
   if(th==='treasury'){for(const [px,s] of [[30,22],[360,26],[300,14]]){for(let i=0;i<s;i+=2)r(px-s+i,FL-((s-Math.abs(i-s))*0.5),2,(s-Math.abs(i-s))*0.5,i%4?GOLD:'#d4a017')}}
@@ -132,7 +139,7 @@ function scene(){
   if(phase==='out'){knight(300,FL,'stand',t,{});if(ROOMS[room].theme==='throne')drawTrophy(355,FL-128);g.fillStyle='rgba(0,0,0,'+(pf/PH.out).toFixed(2)+')';g.fillRect(0,0,OW,OH);return}
   const h=haz(),p=phase,k=pf/(p==='in'?PH.in:p==='warn'?warnLen(h):p==='prompt'?windowLen():p==='ok'?PH.ok:p==='dead'?PH.dead:PH.out),KX=150;
   let kx=KX,ky=FL,pose='stand',opt={};
-  if(p==='in'){kx=lerp(-20,KX,ease(Math.min(1,k)));pose='walk'}
+  if(p==='in'){kx=ROOMS[room].chain&&step>0?lerp(lastKx,KX,ease(Math.min(1,k))):KX;knight(kx,ky,'walk',t*2,{});if(ROOMS[room].theme==='throne')drawTrophy(355,FL-128);return}
   const tt=p==='warn'?k*0.6:p==='prompt'?0.6+k*0.4:p==='in'?0:1; // how far the danger has come (reaches 1 at the end of the window)
   const dead=p==='dead',okp=p==='ok',dk=dead?Math.min(1,k*2.2):0,ok2=okp?k:0;
   switch(h){
@@ -168,6 +175,10 @@ function scene(){
       if(okp){const j=ease(Math.min(1,ok2*1.4));pose=ok2<0.72?'jump':'stand';opt.h=Math.sin(j*Math.PI)*56}if(dead){pose='flat'}break}
     case 'fire':{const reach=dead?KX+20:okp?lerp(tt*(KX-20),KX-40,ok2):tt*(KX-20);for(let x=0;x<reach;x+=6){const fy=FL-16+Math.sin(x*0.3+t*0.5)*4;circ(x,fy,5+((x+t)%7>3?1:0),(x+t)%9>4?'#ff8a2a':'#ffd23a')}r(0,FL-24,10,20,'#2a2a2a');
       if(okp){kx=lerp(KX,KX+120,ease(ok2));pose=ok2<0.8?'dash':'stand'}if(dead){pose='burnt'}break}
+    case 'ddive':{const sx=okp?lerp(KX+10,OW+200,ok2):dead?KX+10:lerp(-120,KX+10,tt),sy=okp?lerp(FL-10,-60,ok2):dead?FL-10:lerp(-40,FL-10,tt);
+      if(p==='warn'&&k<0.5)textAt('HE TAKES TO THE AIR!',200,60,GOLD);circ(sx-20,FL-1,8+tt*16,'rgba(0,0,0,.3)');
+      g.save();g.translate(sx,sy);g.scale(0.55,0.55);dragon(0,0,t,{});g.restore();
+      if(okp){kx=lerp(KX,KX+120,ease(ok2));pose=ok2<0.8?'roll':'stand'}if(dead)pose='flat';break}
     case 'dfire':case 'dtail':case 'dlunge':{const DX=300,o={};
       if(h==='dfire'){o.fire=p==='prompt'?0.3+k*0.4:okp?0.7+ok2*0.3:dead?1:p==='warn'&&k>0.7?(k-0.7):0;if(okp){const j=ease(ok2);kx=lerp(KX,60,j);pose=ok2<1?'jump':'stand';opt.h=Math.sin(j*Math.PI)*30}if(dead)pose='burnt'}
       if(h==='dtail'){o.tail=p==='prompt'?k:p==='warn'?k*0.3:okp?1:dead?1:0;const sweep=p==='prompt'||okp||dead;if(sweep){const tx=okp?lerp(KX+40,-40,ok2):dead?KX:lerp(DX,KX+40,k);r(tx,FL-12,120,10,'#7a1a28');r(tx,FL-12,8,10,'#4a0e18')}
@@ -176,9 +187,8 @@ function scene(){
       if(p==='in'){pose='walk'}
       const finalHit=h==='dlunge'&&step===ROOMS[room].steps.length-1&&okp;dragon(DX,FL,t,finalHit?{recoil:1,hurt:true}:o);break}
   }
-  if(p==='out'){kx=KX+150;pose='stand'}
-  if(p==='in'&&h.startsWith('d')){kx=lerp(-20,KX,ease(Math.min(1,k)))}
-  knight(kx,ky,pose,t,opt);
+  if(p==='warn'&&ORIGIN[h]&&(t>>3)%2){const ox=clamp(ORIGIN[h][0],cam.x+14,cam.x+cam.w-14),oy=clamp(ORIGIN[h][1],cam.y+24,FL-6);circ(ox,oy-6,7,'rgba(0,0,0,.6)');textAt('!',ox,oy+2,GOLD)}
+  knight(kx,ky,pose,t,opt);if(okp||dead)lastKx=kx;
   // trophy on the throne
   if(ROOMS[room].theme==='throne')drawTrophy(355,FL-128);
 }
@@ -196,12 +206,12 @@ function keyIcon(k,x,y,s){ctx.save();ctx.translate(x,y);const pulse=1+Math.sin(t
 function draw(){
   deferredText.length=0;
   if(state==='title'||state==='over'){room=Math.min(room,ROOMS.length-1)}
-  bg();if(state==='play')scene();else if(state==='card'||state==='paused'||state==='over'){knight(150,FL,'stand',t,{});if(ROOMS[room].theme==='throne'){dragon(300,FL,t,{});drawTrophy(355,FL-128)}}
+  bg();if(ROOMS[room].theme==='cellar'){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,OW,OH)}if(state==='play')scene();else if(state==='card'||state==='paused'||state==='over'){knight(150,FL,'stand',t,{});if(ROOMS[room].theme==='throne'){dragon(300,FL,t,{});drawTrophy(355,FL-128)}}
   else if(state==='win'){dragon(300+Math.min(winT,120)*2,FL-Math.min(winT,120)*1.2,t,{hurt:true});const kx=Math.min(330,150+winT*1.5);knight(kx,FL,winT>120?'stand':'walk',t,{});drawTrophy(kx+8,winT>120?FL-46-Math.abs(Math.sin(t*0.1))*6:FL-128)}
   else if(state==='title'){dragon(300,FL,t,{fire:Math.max(0,Math.sin(t*0.02))*0.5});knight(120,FL,'stand',t,{});drawTrophy(355,FL-128)}
-  const wide=state!=='play'&&state!=='card'||ROOMS[room].theme==='throne'||(state==='play'&&haz().startsWith('exit')),tg=wide?{x:0,y:0,w:OW}:{x:42,y:FL+22-163,w:290};
-  const kc=state==='play'&&!wide?0.14:1;cam.x=lerp(cam.x,tg.x,kc);cam.y=lerp(cam.y,tg.y,kc);cam.w=lerp(cam.w,tg.w,kc);
-  const shake=state==='play'&&phase==='prompt'&&!wide?(R()-.5)*1.2:0,ch=cam.w*OH/OW;
+  const wide=state!=='play'&&state!=='card'||ROOMS[room].theme==='throne'||(state==='play'&&haz().startsWith('exit')),pw=punch>0?punch*2.4:0,tg=wide?{x:0,y:0,w:OW}:{x:42+pw*0.45,y:FL+22-163+pw*0.4,w:290-pw};
+  const kc=state==='play'&&!wide?(punch>0?0.5:0.14):1;cam.x=lerp(cam.x,tg.x,kc);cam.y=lerp(cam.y,tg.y,kc);cam.w=lerp(cam.w,tg.w,kc);
+  const shake=punch<0?(R()-.5)*(-punch)*0.8:state==='play'&&phase==='prompt'&&!wide?(R()-.5)*1.2:0,ch=cam.w*OH/OW;
   ctx.imageSmoothingEnabled=false;ctx.drawImage(off,cam.x+shake,cam.y,cam.w,ch,0,0,W,H);
   if(flash>0){ctx.fillStyle='rgba(255,255,255,'+(flash/10)+')';ctx.fillRect(0,0,W,H)}
   {const sc=W/cam.w;deferredText.forEach(d=>txt(d[0],(d[1]/2-cam.x)*sc,(d[2]/2-cam.y)*sc,30,'center',d[3],'BPimperial, Impact, sans-serif'))}
@@ -214,15 +224,17 @@ function draw(){
     if(phase==='dead'){const G=GAGS[deathKind]||['OOPS!',''];const a=Math.min(1,pf/12);ctx.globalAlpha=a;txt(G[0],W/2,120,54,'center','#fff','BPimperial, Impact, sans-serif');txt(G[1],W/2,156,18,'center','#eee','Montserrat, sans-serif');txt(lives>1?(lives-1)+' '+(lives-1===1?'life':'lives')+' left. The room starts over.':'That was your last life...',W/2,186,16,'center','#ddd','Montserrat, sans-serif');ctx.globalAlpha=1}
     if(phase==='ok'&&pf<24){txt('NICE!',W/2,120,30,'center',GOLD,'BPimperial, Impact, sans-serif')}}
   if(state==='card'){ctx.fillStyle='rgba(0,0,0,'+(cardT>20?0.7:cardT/28)+')';ctx.fillRect(0,40,W,H-40);txt('ROOM '+(room+1),W/2,170,26,'center',GOLD);txt(ROOMS[room].name.toUpperCase(),W/2,220,46,'center','#fff','BPimperial, Impact, sans-serif');
+    if(perfectMsg>0)txt('PERFECT ROOM! +1000',W/2,120,30,'center',GOLD,'BPimperial, Impact, sans-serif');
     txt(room===ROOMS.length-1?'Grumbleclaw guards the trophy. Strike his nose!':mode===0?'Watch the danger. Press the move that glows.':'No hints. Read the danger and react.',W/2,262,17,'center','#ddd','Montserrat, sans-serif')}
   if(state==='paused'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,210,50,'center','#fff','BPimperial, Impact, sans-serif');txt('Tap or press Space to keep going',W/2,250,17,'center','#ddd','Montserrat, sans-serif')}
   if(state==='title'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);txt("CRUSADER'S LAIR",W/2,72,52,'center','#fff','BPimperial, Impact, sans-serif');txt('Grumbleclaw stole the championship trophy. Go get it back.',W/2,108,18,'center','#eee','Montserrat, sans-serif');
     button(BTN(0,2,170,250),'SQUIRE (HINTS)',titleSel===0);button(BTN(1,2,170,250),'KNIGHT (NO HINTS)',titleSel===1);
     txt('Start at room:',W/2-120,276,18,'right','#fff','Montserrat, sans-serif');for(let i=0;i<ROOMS.length;i++){const b={x:W/2-110+i*34,y:252,w:30,h:34},lock=i>save.reached;ctx.fillStyle=lock?'#222':i===startSel?GOLD:'#000';ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,6);ctx.fill();ctx.strokeStyle=lock?'#444':'#fff';ctx.lineWidth=2;ctx.stroke();txt(String(i+1),b.x+15,b.y+24,16,'center',lock?'#555':i===startSel?'#000':'#fff')}
-    txt('Rooms you reach unlock here, so you can practice the hard ones.'+(save.best?'  ·  Best score '+save.best:''),W/2,318,14,'center','#ccc','Montserrat, sans-serif');txt('Arrows or WASD to move, Space for your sword. Phones: buttons under the game.',W/2,420,14,'center','#bbb','Montserrat, sans-serif')}
+    txt('Rooms you reach unlock here, so you can practice the hard ones.'+(save.best?'  ·  Best score '+save.best:'')+(save.grade?'  ·  Best grade '+save.grade+(save.knight?' (Knight ★)':''):''),W/2,318,14,'center','#ccc','Montserrat, sans-serif');txt('Arrows or WASD to move, Space for your sword. Phones: buttons under the game.',W/2,420,14,'center','#bbb','Montserrat, sans-serif')}
   if(state==='over'){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,W,H);txt('GAME OVER',W/2,160,56,'center','#fff','BPimperial, Impact, sans-serif');txt('You made it to room '+(room+1)+': '+ROOMS[room].name+'  ·  Score '+score,W/2,200,18,'center','#ddd','Montserrat, sans-serif');button(BTN(0,2,250,240),'TRY THIS ROOM',true);button(BTN(1,2,250,240),'MENU',false)}
   if(state==='win'&&winT>60){ctx.fillStyle='rgba(0,0,0,'+Math.min(0.55,(winT-60)/120)+')';ctx.fillRect(0,0,W,H);txt('TROPHY RECOVERED!',W/2,120,50,'center',GOLD,'BPimperial, Impact, sans-serif');txt('Grumbleclaw flew off grumbling. The Crusaders get their trophy back.',W/2,158,18,'center','#fff','Montserrat, sans-serif');
-    txt('Score '+score+'   ·   Best '+save.best+(mode===1?'   ·   Knight mode!':''),W/2,190,18,'center','#ddd','Montserrat, sans-serif');if(winT>150)button(BTN(0,1,360,240),'PLAY AGAIN',true)}
+    txt('Score '+score+'   ·   Best '+save.best+(mode===1?'   ·   Knight mode!':''),W/2,190,18,'center','#ddd','Montserrat, sans-serif');
+    if(winT>90){txt('GRADE',W/2,236,18,'center','#fff');txt(grade+(mode===1?' ★':''),W/2,296,64,'center',grade==='S'?GOLD:'#fff','BPimperial, Impact, sans-serif');txt(runDeaths===0?'Not a single wipeout!':runDeaths+' wipeout'+(runDeaths===1?'':'s'),W/2,326,15,'center','#ddd','Montserrat, sans-serif')}if(winT>150)button(BTN(0,1,370,240),'PLAY AGAIN',true)}
 }
 
 /* ---------- loop and input ---------- */
