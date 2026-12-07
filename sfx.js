@@ -123,7 +123,7 @@ function schedule(){
   }
 }
 /* recorded music loops for some games; the chiptune version plays until the recording has loaded */
-const REC={race:['audio/m_race.mp3',28],fight:['audio/m_fight.mp3',21.3333],maze:['audio/m_maze.mp3',28]},recBuf={},recP={};let recNow=null;
+const REC={race:['audio/m_race.mp3',28],fight:['audio/m_fight.mp3',21.3333],quest:['audio/m_quest.mp3',28]},recBuf={},recP={};let recNow=null;
 function recStop(){if(!recNow)return;const r=recNow;recNow=null;try{r.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.12);r.s.stop(ac.currentTime+0.7)}catch(e){}}
 function recStart(name){if(!recBuf[name]||!st.music)return;recStop();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=recBuf[name];s.loop=true;s.loopStart=0.5;s.loopEnd=0.5+REC[name][1];
   g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+0.6);s.connect(g);g.connect(master);s.start(ac.currentTime+0.02,0.5);recNow={s,g,name}}
