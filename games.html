@@ -130,6 +130,7 @@ main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 5
 footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14px;text-align:center}
 @media(prefers-reduced-motion:reduce){.tile.flip,.tile.pop{animation:none}.btn:hover,.opt:hover:not(:disabled){transform:none}}
 </style>
+<style>body.ingame #xmas-snow{display:none}</style>
 </head>
 <body>
 <nav><div class="in">
@@ -196,7 +197,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
 
   <section class="panel" id="panel-dynasty" aria-labelledby="tab-dynasty" hidden>
     <h2>Crusaders Dynasty</h2>
-    <p class="how">Run the Crusaders like a real club director. Play the big moments of every match (serves, spikes and blocks), then recruit players, keep your team happy, upgrade your club and chase championships season after season. Your dynasty saves on this device.</p>
+    <p class="how">Run the Crusaders like a real club director. Play the big moments of every match (serves, spikes and blocks), then recruit players, make tough calls between matches, earn awards, set club records, build rivalries and chase championships season after season. Your dynasty saves on this device.</p>
     <div id="dyn" class="dyn"></div>
   </section>
   <script src="dynasty.js"></script>
@@ -305,6 +306,7 @@ let arcadeActive=false;
 function route(){
   if(window.Snd)Snd.stopMusic();
   const h=(location.hash||'#home').slice(1); const cur=names.includes(h)?h:'home';
+  document.body.classList.toggle('ingame',cur!=='home');
   names.forEach(n=>{$('panel-'+n).hidden=n!==cur; const t=$('tab-'+n); if(n===cur)t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current')});
   arcadeActive=cur==='spike'; if(!arcadeActive) Arcade.pause();
   knightActive=cur==='knight'; if(typeof Knight!=='undefined'){ if(knightActive) Knight.show(); else Knight.pause(); }
