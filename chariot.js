@@ -298,10 +298,11 @@ function press(p){
     if(inR(p,RBTN[0])){state='title';K=null;results=null;snd('click')}else if(inR(p,RBTN[1]))startRace(kIdx);else if(next&&inR(p,RBTN[2]))startRace(kIdx+1);return}
   if(state==='race')useBoost()}
 const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowDown:'brake',s:'brake',S:'brake'};
-const BOOSTK=new Set([' ','Shift','j','J','ArrowUp','w','W','Enter']);
+const BOOSTK=new Set([' ','Shift','j','J','Enter']),GOK=new Set(['ArrowUp','w','W']);
 window.addEventListener('keydown',e=>{if(!active||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;
   if(state==='title'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const d=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;sel=clamp(sel+d,0,unlocked);K=KINGDOMS[sel];buildTrack(sel);snd('key');return}
   if(KM[e.key]){e.preventDefault();keys[KM[e.key]]=true;return}
+  if(GOK.has(e.key)){e.preventDefault();if(state==='title'||state==='results'||state==='paused')press(null);return}
   if(BOOSTK.has(e.key)){e.preventDefault();if(tg&&tg!==document.body&&tg.blur)tg.blur();if(!e.repeat)press(null);return}
   if((e.key==='p'||e.key==='P'||e.key==='Escape')&&(state==='race'||state==='count')){pausedFrom=state;state='paused';mus(null)}});
 window.addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=false});
