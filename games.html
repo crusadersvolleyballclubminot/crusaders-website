@@ -77,6 +77,8 @@ main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 5
 @media (pointer:coarse){.mpad{display:flex}}
 .qpad button.on{transform:scale(.94);filter:brightness(1.3)}
 @media (pointer:coarse){.qpad{display:flex}}
+#fpad button{width:62px;height:62px;font-size:22px}#fpad .qs{font-size:14px}#fpad .qd{width:52px;height:52px}#fpad>div{gap:6px;align-items:flex-end}
+@media (max-width:520px){#fpad{flex-wrap:wrap;gap:10px;justify-content:center}#fpad button{width:54px;height:54px}#fpad .qs{font-size:11px;letter-spacing:0}}
 .bpad{display:none;justify-content:space-between;gap:10px;margin-top:12px;user-select:none;-webkit-user-select:none;touch-action:none}
 .bgrp{display:flex;gap:8px;align-items:center}.bgrp span{font:400 16px Anton,Impact,sans-serif}
 .bgrp.p2{display:none}.bpad.two .bgrp.p2{display:flex}.bpad:not(.two){justify-content:flex-start}
@@ -145,6 +147,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <a href="#quest" id="tab-quest">Crusader Quest</a>
     <a href="#dynasty" id="tab-dynasty">Dynasty</a>
     <a href="#maze" id="tab-maze">Castle Chase</a>
+    <a href="#fight" id="tab-fight">Crusader Clash</a>
     <a href="#volleydle" id="tab-volleydle">Volley-dle</a>
     <a href="#beach" id="tab-beach">Beach 2v2</a>
     <a href="#serve" id="tab-serve">Serve Challenge</a>
@@ -158,7 +161,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- HOME -->
   <section class="panel" id="panel-home" aria-labelledby="tab-home">
     <h2>Pick a game</h2>
-    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Minot to Minneapolis, power up, find the secret rooms and take down Grumbleclaw the Dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Charge on horseback from Minot to Minneapolis. Jump, duck, stomp trolls, grab power-ups and dodge the dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#maze"><span class="gname">Castle Chase</span><span class="gblurb">Collect every volleyball in the castle while four monsters chase you. Grab a golden shield and bonk them back.</span><span class="gplay">Play</span></a><a class="gcard" href="#beach"><span class="gname">Crusaders Beach</span><span class="gblurb">2v2 beach volleyball. Play the computer or challenge a friend on the same device.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Aim your serves at the targets, dodge the passers and hit the coach&#39;s calls.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#color"><span class="gname">Color by Number</span><span class="gblurb">Color in volleyball pixel pictures, one number at a time.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
+    <div class="ggrid"><a class="gcard" href="#dynasty"><span class="gname">Crusaders Dynasty</span><span class="gblurb">Run the club Retro Bowl style. Play the big moments, recruit players and chase titles.</span><span class="gplay">Play</span></a><a class="gcard" href="#quest"><span class="gname">Crusader Quest</span><span class="gblurb">Guide the knight from Minot to Minneapolis, power up, find the secret rooms and take down Grumbleclaw the Dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#spike"><span class="gname">Bump, Set, Spike!</span><span class="gblurb">Keep the rally alive and time your spikes. How long can you last?</span><span class="gplay">Play</span></a><a class="gcard" href="#knight"><span class="gname">Crusaders Charge</span><span class="gblurb">Charge on horseback from Minot to Minneapolis. Jump, duck, stomp trolls, grab power-ups and dodge the dragon.</span><span class="gplay">Play</span></a><a class="gcard" href="#fight"><span class="gname">Crusader Clash</span><span class="gblurb">A volleyball fighting game. Pick your Crusader, master your special serve and take down the Troll King.</span><span class="gplay">Play</span></a><a class="gcard" href="#maze"><span class="gname">Castle Chase</span><span class="gblurb">Collect every volleyball in the castle while four monsters chase you. Grab a golden shield and bonk them back.</span><span class="gplay">Play</span></a><a class="gcard" href="#beach"><span class="gname">Crusaders Beach</span><span class="gblurb">2v2 beach volleyball. Play the computer or challenge a friend on the same device.</span><span class="gplay">Play</span></a><a class="gcard" href="#serve"><span class="gname">Serve Challenge</span><span class="gblurb">Aim your serves at the targets, dodge the passers and hit the coach&#39;s calls.</span><span class="gplay">Play</span></a><a class="gcard" href="#rotation"><span class="gname">Rotation Puzzle</span><span class="gblurb">Learn the 5-1 and 6-2: where everyone stands and how the team rotates.</span><span class="gplay">Play</span></a><a class="gcard" href="#color"><span class="gname">Color by Number</span><span class="gblurb">Color in volleyball pixel pictures, one number at a time.</span><span class="gplay">Play</span></a><a class="gcard" href="#volleydle"><span class="gname">Volley-dle</span><span class="gblurb">Guess the daily five-letter volleyball word in six tries.</span><span class="gplay">Play</span></a><a class="gcard" href="#trivia"><span class="gname">Crusaders Trivia</span><span class="gblurb">Ten questions about volleyball and the Crusaders.</span><span class="gplay">Play</span></a></div>
   </section>
 
   <!-- ARCADE -->
@@ -193,6 +196,14 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
     <div id="dyn" class="dyn"></div>
   </section>
   <script src="dynasty.js"></script>
+
+  <section class="panel" id="panel-fight" aria-labelledby="tab-fight" hidden>
+    <h2>Crusader Clash</h2>
+    <p class="how">Pick a Crusader and fight best 2 out of 3 rounds. <b>1 player:</b> beat the other Crusaders, then defend the gym from Grumble the Troll King. Move with <b>arrows or WASD</b> (up jumps, down crouches). <b>Bump</b> (quick hit): J or F. <b>Spike</b> (big hit): K or G. <b>Serve</b> (your special move): L or H. Hold <b>away</b> from your opponent to block (crouch-block low attacks like sweeps, stand-block jump attacks). Landing hits fills your <b>SUPER</b> bar, and when it says SUPER READY, your Serve button does your super move. Tip: a bump that connects can go straight into a spike or your special. <b>2 players:</b> Player 1 uses WASD + F, G, H and Player 2 uses the arrow keys + comma, period, slash. Enter pauses.</p>
+    <div class="stage"><canvas id="fcv" width="800" height="450" aria-label="Crusader Clash fighting game"></canvas></div>
+    <div class="qpad" id="fpad"><div><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="d" class="qd" aria-label="Crouch">▼</button><button type="button" data-k="r" aria-label="Right">▶</button></div><div><button type="button" data-k="u" class="qd" aria-label="Jump">▲</button><button type="button" data-k="L" class="qs" aria-label="Bump">BUMP</button><button type="button" data-k="H" class="qs" aria-label="Spike">SPIKE</button><button type="button" data-k="S" class="qs" aria-label="Serve special">SERVE</button></div></div>
+  </section>
+  <script src="fight.js"></script>
 
   <section class="panel" id="panel-maze" aria-labelledby="tab-maze" hidden>
     <h2>Castle Chase</h2>
@@ -263,7 +274,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- tabs ---------- */
-const names=['home','spike','knight','quest','dynasty','maze','beach','serve','rotation','color','volleydle','trivia'];
+const names=['home','spike','knight','quest','dynasty','maze','fight','beach','serve','rotation','color','volleydle','trivia'];
 let arcadeActive=false;
 function route(){
   if(window.Snd)Snd.stopMusic();
@@ -273,6 +284,7 @@ function route(){
   knightActive=cur==='knight'; if(typeof Knight!=='undefined'){ if(knightActive) Knight.show(); else Knight.pause(); }
   questActive=cur==='quest'; if(typeof Quest!=='undefined'){ if(questActive) Quest.show(); else Quest.pause(); }
   if(window.Dynasty){ if(cur==='dynasty') Dynasty.show(); else Dynasty.pause(); }
+  if(window.FightGame){ if(cur==='fight') FightGame.show(); else FightGame.pause(); }
   if(window.MazeGame){ if(cur==='maze') MazeGame.show(); else MazeGame.pause(); }
   if(window.BeachGame){ if(cur==='beach') BeachGame.show(); else BeachGame.pause(); }
   if(window.ServeGame){ if(cur==='serve') ServeGame.show(); else ServeGame.pause(); }
