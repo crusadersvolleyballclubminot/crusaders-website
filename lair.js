@@ -5,7 +5,7 @@ const cv=document.getElementById('lcv');if(!cv)return;const ctx=cv.getContext('2
 const W=800,H=450,OW=400,OH=225,FL=184,RED='#cd0b3f',GOLD='#f2c230';
 const off=document.createElement('canvas');off.width=OW;off.height=OH;const g=off.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const snd=n=>window.Snd&&Snd.play(n),mus=n=>window.Snd&&Snd.music(n);
+const snd=n=>window.Snd&&Snd.play(n),mus=n=>window.Snd&&Snd.music(null); // this game plays no music, only sound effects
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
 const circ=(cx,cy,rad,c)=>{for(let y=-rad;y<=rad;y++){const w=Math.round(Math.sqrt(Math.max(0,rad*rad-y*y)));r(cx-w,cy+y,w*2+1,1,c)}};
@@ -108,7 +108,7 @@ function update(){
   else if(phase==='dead'&&pf>=PH.dead){lives--;if(lives<=0){state='over';mus(null);snd('gameover');saveProg()}else{state='card';cardT=80;step=0}}
 }
 function roomClear(){score+=250;snd('check');if(roomDeaths===0){score+=1000;perfectMsg=150}if(room+1>save.reached&&room+1<ROOMS.length)save.reached=room+1;saveProg();
-  if(room===ROOMS.length-1){state='win';winT=0;score+=lives*500;grade=runDeaths===0?'S':runDeaths<=2?'A':runDeaths<=5?'B':'C';const order='CBAS';if(!save.grade||order.indexOf(grade)>order.indexOf(save.grade))save.grade=grade;if(mode===1)save.knight=true;saveProg();mus(null);snd('crowd');window.Snd&&Snd.celebrate&&Snd.celebrate('fanfare');return}
+  if(room===ROOMS.length-1){state='win';winT=0;score+=lives*500;grade=runDeaths===0?'S':runDeaths<=2?'A':runDeaths<=5?'B':'C';const order='CBAS';if(!save.grade||order.indexOf(grade)>order.indexOf(save.grade))save.grade=grade;if(mode===1)save.knight=true;saveProg();mus(null);snd('crowd');return}
   room++;startRoom()}
 function saveProg(){if(score>save.best)save.best=score;store.set('cvc-lair',save)}
 
