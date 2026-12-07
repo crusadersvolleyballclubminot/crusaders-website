@@ -230,7 +230,7 @@ function update(){t++;mt++;
     if(mt>=220){const m=fighters.find(f=>f.wins>=2);if(m){matchEnd(m)}else{round++;startRound()}}return}
 }
 function matchEnd(w){mt=0;if(vs){mode='vsEnd';result={w};return}
-  if(w===fighters[0]){ladderI++;if(ladderI>=ladder.length){mode='champion';store.set('cvc-clash-champ',clashWins()+1);snd('win');mus('dynasty');return}mode='next'}else mode='lost'}
+  if(w===fighters[0]){ladderI++;if(ladderI>=ladder.length){mode='champion';store.set('cvc-clash-champ',clashWins()+1);snd('win');snd('crowd');mus('dynasty');return}mode='next'}else mode='lost'}
 function startArcade(){ladder=shuffle([0,1,2,3].filter(i=>i!==sel[0])).concat([4]);ladderI=0;nextFight()}
 function nextFight(){const oi=ladder[ladderI];diff=oi===4?.85:.32+ladderI*.17;vs=false;const p1w=0;startMatch(sel[0],oi,true,oi===4?3:ladderI%3);fighters[0].wins=0;fighters[1].wins=0}
 

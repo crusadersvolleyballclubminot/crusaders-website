@@ -323,7 +323,7 @@ let tro=null,troRaf=0,troSound='';
 function trophyView(){return `<div class="dstage"><canvas id="dtro" width="800" height="450" aria-label="The Crusaders win the championship"></canvas></div><div class="drow" style="justify-content:center;margin-top:12px"><button class="dbtn" data-act="trophydone">On to the offseason</button></div>`}
 function startTrophy(){const c=root.querySelector('#dtro');if(!c)return;const cols=[RED,'#ffffff','#f2c230','#111111'];
   tro={c,x:c.getContext('2d'),t:0,conf:Array.from({length:140},()=>({x:R()*800,y:-R()*450,v:1+R()*2.5,w:(R()-.5)*2,c:pick(cols),s:3+R()*4,r:R()*6}))};
-  const yr=(S.history[0]||{}).year;if(troSound!==yr){troSound=yr;window.Snd&&Snd.play('win')}if(!troRaf)troRaf=requestAnimationFrame(troFrame)}
+  const yr=(S.history[0]||{}).year;if(troSound!==yr){troSound=yr;window.Snd&&Snd.play('win');window.Snd&&Snd.play('crowd')}if(!troRaf)troRaf=requestAnimationFrame(troFrame)}
 function troFrame(){troRaf=0;if(!tro||view!=='trophy'||!active||!root.contains(tro.c))return;tro.t++;drawTrophy();troRaf=requestAnimationFrame(troFrame)}
 function drawTrophy(){const g=tro.x,t=tro.t,h=S.history[0]||{};g.imageSmoothingEnabled=false;
   g.fillStyle='#120a0e';g.fillRect(0,0,800,450);
@@ -526,7 +526,7 @@ function doServe(){
   wait(8,()=>{window.Snd&&Snd.play('serve');M.ball.z=60;if(rc)go(rc,to.x+6,to.y,60);
     fly(to,120,Math.round(60-18*Math.min(pw,1)),()=>{M.phase='rally';
     if(o.t==='err'){M.stats.errors++;banner(L.x<404?'SERVE IN THE NET':'SERVE IS OUT');point(1)}
-    else if(o.t==='ace'){M.stats.aces++;stat(M.server,'a');if(rc)pose(rc,'dive',34);banner('ACE!',60,openness(L)>0.8?'Right in the seam':'');point(0)}
+    else if(o.t==='ace'){M.stats.aces++;stat(M.server,'a');window.Snd&&Snd.play('crowd');if(rc)pose(rc,'dive',34);banner('ACE!',60,openness(L)>0.8?'Right in the seam':'');point(0)}
     else{if(rc)pose(rc,'dig',18);oppAttack(o.q)}})});
 }
 function oppAttack(op){
@@ -544,7 +544,7 @@ function block(bz){
     const df=(o.t==='okill'||o.t==='dug')?nearest(0,tx,ty,true):null;
     wait(9,()=>{window.Snd&&Snd.play('spike');M.ball={x:462,y:LANES[oz],z:80};if(df)go(df,tx-8,ty,30);
       fly({x:tx,y:ty},o.t==='stuff'?30:10,21,()=>{
-      if(o.t==='stuff'){M.stats.blocks++;stat(hitterFor(bz),'b');banner('STUFF BLOCK!',60,'Great read');point(0)}
+      if(o.t==='stuff'){M.stats.blocks++;stat(hitterFor(bz),'b');window.Snd&&Snd.play('crowd');banner('STUFF BLOCK!',60,'Great read');point(0)}
       else if(o.t==='oerr'){banner(oNet?'THEY HIT THE NET':'THEIR HIT IS OUT');point(0)}
       else if(o.t==='okill'){if(df)pose(df,'dive',34);banner('THEY SCORE',50,bz===oz?'Got a hand on it':bz<0?'Too slow on the block':'Wrong side');point(1)}
       else{if(df)pose(df,'dig',18);stat(df?df.p:digger(),'d');banner('GREAT DIG!',40);ourAttack(o.q)}
@@ -557,8 +557,8 @@ function point(w){
   const tgt=S.settings.len;
   if(M.pts[w]>=tgt&&M.pts[w]-M.pts[1-w]>=2){
     M.sets[w]++;
-    if(M.sets[w]===2){window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');wait(90,()=>finishMatch());banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);M.over=true;return}
-    wait(90,()=>{M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;nextRally()});banner(w===0?'SET CRUSADERS':'SET '+S.teams[M.opp].short,90,'Sets '+M.sets[0]+' – '+M.sets[1]);return;
+    if(M.sets[w]===2){window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');if(w===0)window.Snd&&Snd.play('crowd');wait(90,()=>finishMatch());banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);M.over=true;return}
+    wait(90,()=>{M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;nextRally()});banner(w===0?'SET CRUSADERS':'SET '+S.teams[M.opp].short,90,'Sets '+M.sets[0]+' – '+M.sets[1]);if(w===0)window.Snd&&Snd.play('crowd');return;
   }
   wait(60,nextRally);
 }
@@ -595,7 +595,7 @@ function fastSim(all){
     const w=fastRally();M.pts[w]++;if(w!==M.serve){M.serve=w;if(w===0)M.srv++}
     const tgt=S.settings.len;
     if(M.pts[w]>=tgt&&M.pts[w]-M.pts[1-w]>=2){M.sets[w]++;
-      if(M.sets[w]===2){M.over=true;window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);cheer(w);wait(80,()=>finishMatch());return}
+      if(M.sets[w]===2){M.over=true;window.Snd&&Snd.music(null);window.Snd&&Snd.play(w===0?'win':'gameover');if(w===0)window.Snd&&Snd.play('crowd');banner(w===0?'MATCH WON!':'MATCH LOST',120,'Crusaders '+M.sets[0]+' – '+M.sets[1]);cheer(w);wait(80,()=>finishMatch());return}
       M.pts=[0,0];M.setNo++;M.serve=M.setNo%2===1?M.firstServe:1-M.firstServe;
       if(!all){banner('SET '+(w===0?'CRUSADERS':S.teams[M.opp].short),80,'Sets '+M.sets[0]+' – '+M.sets[1]);wait(80,nextRally);return}
     }

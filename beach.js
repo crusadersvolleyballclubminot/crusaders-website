@@ -83,10 +83,10 @@ function block(p){
 }
 function point(winner,text){
   if(state!=='play')return;score[winner]++;banner={text,n:80};state='dead';wait=90;players.forEach(q=>{q.cele=q.team===winner?'cheer':'sad';q.dive=0});if(/KILL|ACE|BLOCK|TIP|RAINBOW/.test(text))for(let i=0;i<24;i++)sand.push({x:200+R()*400,y:60+R()*80,vx:(R()-.5)*3,vy:R()*-2,t:50+R()*30,c:[RED,'#fff','#f2c230',TEAMS[winner].jersey][i%4],conf:1});
-  snd(isHumanTeam(winner)?'point':'lose');
+  snd(isHumanTeam(winner)?'point':'lose');if(/KILL|ACE|BLOCK|RAINBOW/.test(text))snd('crowd');
   serving=winner;
   const tgt=target;if(score[winner]>=tgt&&score[winner]-score[1-winner]>=2){state='over';wait=0;window.Snd&&Snd.music(null);
-    if(mode===1){if(winner===0)stats.w++;else stats.l++;store.set('cvc-beach',stats);if(tourI>=0&&winner===0&&tourI+1>tourBest){tourBest=tourI+1;store.set('cvc-beach-tour',tourBest)}}snd(mode===2||winner===0?'win':'gameover')}
+    if(mode===1){if(winner===0)stats.w++;else stats.l++;store.set('cvc-beach',stats);if(tourI>=0&&winner===0&&tourI+1>tourBest){tourBest=tourI+1;store.set('cvc-beach-tour',tourBest)}}snd(mode===2||winner===0?'win':'gameover');if(mode===2||winner===0)snd('crowd')}
 }
 function fault(team,text){point(1-team,text)}
 function pop(p,text,col){pops.push({x:p.x,y:p.y-215,text,col:col||'#fff',n:50})}

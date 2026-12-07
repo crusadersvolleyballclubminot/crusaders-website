@@ -44,7 +44,7 @@ function judge(){const b=ball,x=b.x1,y=b.y1,L=level();let pts=0,label='',sub=[],
   score+=pts;if(scEl)scEl.textContent=score;lastRes={label,sub:sub.join('  ·  '),pts,x,y,ace};state='result';st=0}
 function endMatch(){state='end';st=0;mus(null);
   if(mode==='career'){const g=goals(lvl),s=score>=g[2]?3:score>=g[1]?2:score>=g[0]?1:0;lastRes.stars=s;if(s>prog.stars[lvl])prog.stars[lvl]=s;snd(s?'win':'lose')}
-  else{lastRes.newBest=score>prog.ace;if(score>prog.ace)prog.ace=score;if(bsEl)bsEl.textContent=prog.ace;snd('clear')}store.set('cvc-serve2',prog)}
+  else{lastRes.newBest=score>prog.ace;if(score>prog.ace)prog.ace=score;if(bsEl)bsEl.textContent=prog.ace;snd('clear');snd('crowd')}store.set('cvc-serve2',prog)}
 function update(){t++;st++;if(crowdJump>0)crowdJump--;parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.t--});parts=parts.filter(p=>p.t>0);
   if(state==='intro'){if(st>100)setupServe();return}
   if(state==='toss'){tossT++;if(tossT>70){lastRes={label:'MISSED TOSS',sub:'Hit the ball near the top of the toss',pts:0};streak=0;if(mode==='ace')strikes++;state='result';st=0;snd('wrong')}return}

@@ -15,7 +15,7 @@ function ctx(){
   return ac;
 }
 /* ---- recorded sounds: real horse neighs (the synthesized version is the backup if they can't load) ---- */
-const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3'],roar:['audio/roar.mp3']},SBUF={};let samplesAsked=false,lastSample={};
+const SAMPLES={neigh:['audio/neigh1.mp3','audio/neigh2.mp3'],roar:['audio/roar.mp3'],crowd:['audio/crowd1.mp3','audio/crowd2.mp3','audio/crowd3.mp3']},SBUF={};let samplesAsked=false,lastSample={};
 function loadSamples(){for(const k in SAMPLES)SAMPLES[k].forEach(u=>{try{fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{(SBUF[k]||(SBUF[k]=[])).push(buf)}).catch(()=>{})}catch(e){}})}
 function playSample(k,t){const L=SBUF[k];if(!L||!L.length)return false;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastSample[k])i=(i+1)%L.length;lastSample[k]=i;
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=0.95+Math.random()*0.1;g.gain.value=1.5;s.connect(g);g.connect(sfxBus);s.start(t);return true}
