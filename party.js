@@ -1,4 +1,4 @@
-/* Crusaders Games: Serve Challenge and Rotation Puzzle */
+/* Crusaders Games: Rotation Puzzle (Serve Challenge lives in serve.js) */
 (()=>{
 const RED='#cd0b3f', W=800, H=450;
 const R=Math.random, ri=(a,b)=>a+Math.floor(R()*(b-a+1)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -10,92 +10,6 @@ const inR=(p,r)=>p&&p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 function vball(c,x,y,r){c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle=RED;c.lineWidth=2.5;c.beginPath();c.arc(x,y,r*.7,-.6,1.6);c.stroke();c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
 function cpos(cv,e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 function looper(isActive,step,draw){let raf=0;const f=()=>{raf=0;if(!isActive()||document.hidden)return;step();draw();raf=requestAnimationFrame(f)};return ()=>{if(!raf&&isActive())raf=requestAnimationFrame(f)}}
-
-/* ================= SERVE CHALLENGE ================= */
-(()=>{
-  const cv=document.getElementById('svc');if(!cv)return;const c=cv.getContext('2d');
-  let active=false,state='ready',serveN=0,score=0,streak=0,best=store.get('cvc-serve-best',0),t=0,S=null,ball=null,res=null,aim={dx:0,dy:0},drag=null;
-  const SRV={x:34,y:300}, K=2.6, ROUND=10;
-  const scEl=document.getElementById('svsc'),bsEl=document.getElementById('svbs');if(bsEl)bsEl.textContent=best;
-  // their zones (they face the net, so their right side is the top of the screen)
-  const ZONES={1:{x:590,y:50,w:190,h:100},6:{x:590,y:150,w:190,h:100},5:{x:590,y:250,w:190,h:100},2:{x:400,y:50,w:190,h:100},3:{x:400,y:150,w:190,h:100},4:{x:400,y:250,w:190,h:100}};
-  function newServe(){
-    serveN++;const lvl=serveN;aim={dx:(600-SRV.x)/K,dy:(200-SRV.y)/K};
-    const r=lvl<=3?62:lvl<=6?48:lvl<=9?40:30;
-    const ring={x:ri(470,740),y:ri(90,310),r,move:lvl>=7&&lvl<=9?{a:ri(40,80),s:0.025+R()*0.02,y0:0}:null,mult:lvl===10?2:1};if(ring.move){ring.move.y0=clamp(ring.y,50+ring.move.a+10,350-ring.move.a-10);ring.y=ring.move.y0}
-    const defs=[];if(lvl>=4){const n=lvl>=8?3:2;for(let i=0;i<n;i++){let d;do{d={x:ri(440,760),y:ri(70,330)}}while(Math.hypot(d.x-ring.x,d.y-ring.y)<ring.r+40);defs.push(d)}}
-    const call=lvl%3===0?ri(1,6):0;
-    S={ring,defs,call};state='aim';res=null;
-  }
-  function start(){serveN=0;score=0;streak=0;if(scEl)scEl.textContent=0;newServe();window.Snd&&Snd.music('spike')}
-  const landing=()=>({x:SRV.x+aim.dx*K,y:SRV.y+aim.dy*K});
-  const power=()=>clamp(Math.hypot(aim.dx,aim.dy)*K/640,0,1.3);
-  function serve(){
-    if(state!=='aim')return;const L=landing(),pw=power();
-    const spread=6+Math.min(pw,1.3)*20,ang=R()*Math.PI*2,rad=Math.abs((R()+R()+R()-1.5)/1.5)*spread;
-    const end={x:L.x+Math.cos(ang)*rad,y:L.y+Math.sin(ang)*rad};
-    ball={from:{...SRV},to:end,f:0,n:Math.round(56-18*Math.min(pw,1)),pw};state='fly';snd('serve');
-  }
-  function judge(){
-    const p=ball.to,pw=ball.pw,rg=S.ring;let pts=0,label='',sub='';
-    if(p.x<404){label='INTO THE NET';streak=0;snd('wrong')}
-    else if(p.x>780||p.y<50||p.y>350){label='OUT!';streak=0;snd('wrong')}
-    else if(S.defs.some(d=>Math.hypot(d.x-p.x,d.y-p.y)<24)){label='PASSED';sub='Right at a passer, aim for open floor';streak=0;snd('lose')}
-    else{const d=Math.hypot(p.x-rg.x,p.y-rg.y);
-      if(d<=rg.r*0.33){pts=50;label='BULLSEYE!'}else if(d<=rg.r*0.66){pts=25;label='GREAT SERVE'}else if(d<=rg.r){pts=10;label='ON TARGET'}else{pts=5;label='IN'}
-      pts*=rg.mult;if(pw>0.9){pts+=10;sub='+10 heat'}
-      if(S.call){const z=ZONES[S.call];if(p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h){pts+=40;sub=(sub?sub+' · ':'')+'+40 zone '+S.call}}
-      streak++;const m=Math.min(2,1+0.1*(streak-1));pts=Math.round(pts*m);if(m>1)sub=(sub?sub+' · ':'')+'streak x'+m.toFixed(1);
-      snd(pts>=50?'win':pts>=25?'point':'click')}
-    score+=pts;if(scEl)scEl.textContent=score;res={label,sub,pts,n:80,p:{...p}};state='result';
-  }
-  function step(){
-    t++;if(S&&S.ring.move)S.ring.y=S.ring.move.y0+Math.sin(t*S.ring.move.s)*S.ring.move.a;
-    if(state==='fly'){ball.f++;if(ball.f>=ball.n)judge()}
-    else if(state==='result'){res.n--;if(res.n<=0){if(serveN>=ROUND){state='over';if(score>best){best=score;store.set('cvc-serve-best',best);if(bsEl)bsEl.textContent=best}window.Snd&&Snd.music(null);snd(score>=400?'win':'clear')}else newServe()}}
-  }
-  function draw(){
-    c.fillStyle='#14141a';c.fillRect(0,0,W,H);
-    c.fillStyle='#c98b4a';c.fillRect(20,50,760,300);c.fillStyle='rgba(205,11,63,.18)';c.fillRect(20,50,380,300);
-    c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(20,50,760,300);c.beginPath();c.moveTo(280,50);c.lineTo(280,350);c.moveTo(520,50);c.lineTo(520,350);c.stroke();
-    // zone numbers
-    for(const z in ZONES){const r=ZONES[z];const hi=S&&S.call===+z;if(hi){c.fillStyle='rgba(255,255,255,'+(0.18+0.1*Math.sin(t*.15))+')';c.fillRect(r.x,r.y,r.w,r.h)}c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.strokeRect(r.x,r.y,r.w,r.h);txt(c,z,r.x+r.w-16,r.y+24,hi?22:16,'center',hi?'#fff':'rgba(255,255,255,.7)')}
-    // net
-    c.fillStyle='rgba(0,0,0,.22)';c.fillRect(405,50,14,300);c.fillStyle='rgba(20,20,24,.55)';c.fillRect(392,46,16,308);
-    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();for(let y=46;y<=354;y+=6){c.moveTo(392,y+.5);c.lineTo(408,y+.5)}for(let x=392;x<=408;x+=4){c.moveTo(x+.5,46);c.lineTo(x+.5,354)}c.stroke();
-    c.fillStyle='#fff';c.fillRect(391,46,4,308);for(const py of [38,362]){c.fillStyle='#9aa3ad';c.beginPath();c.arc(400,py,7,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke()}
-    if(S){const rg=S.ring;[[1,'#fff'],[.66,RED],[.33,'#fff']].forEach(([k,col])=>{c.fillStyle=col;c.beginPath();c.arc(rg.x,rg.y,rg.r*k,0,7);c.fill()});c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(rg.x,rg.y,rg.r,0,7);c.stroke();if(rg.mult>1)txt(c,'x2',rg.x,rg.y-rg.r-8,18);
-      S.defs.forEach(d=>{c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(d.x+3,d.y+8,16,6,0,0,7);c.fill();c.fillStyle='#2f5fd0';c.beginPath();c.arc(d.x,d.y,17,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke()})}
-    // server
-    c.fillStyle=RED;c.beginPath();c.arc(SRV.x,SRV.y,17,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke();txt(c,'YOU',SRV.x,SRV.y+5,12);
-    // aim
-    if(state==='aim'){const L=landing(),pw=power(),bad=L.x<404||L.x>780||L.y<50||L.y>350;
-      c.setLineDash([8,7]);c.strokeStyle=bad?RED:'#fff';c.lineWidth=3;c.beginPath();c.moveTo(SRV.x,SRV.y);c.lineTo(L.x,L.y);c.stroke();c.setLineDash([]);
-      const r=8+Math.min(pw,1.2)*8;c.lineWidth=4;c.strokeStyle='#000';c.beginPath();c.moveTo(L.x-r,L.y-r);c.lineTo(L.x+r,L.y+r);c.moveTo(L.x+r,L.y-r);c.lineTo(L.x-r,L.y+r);c.stroke();c.lineWidth=2.5;c.strokeStyle=bad?RED:'#fff';c.stroke();
-      const bx=250,bw=300,by=412;c.fillStyle='#000';c.fillRect(bx-4,by-4,bw+8,22);c.fillStyle='#333';c.fillRect(bx,by,bw,14);c.fillStyle=pw>0.9?RED:'#fff';c.fillRect(bx,by,bw*Math.min(pw,1.2)/1.2,14);txt(c,'POWER',bx-36,by+13,14);
-      txt(c,S.call?"COACH'S CALL: SERVE TO ZONE "+S.call:'DRAG TO AIM · LONGER DRAG = HARDER SERVE',400,400,18)}
-    if(state==='fly'){const k=ball.f/ball.n,x=ball.from.x+(ball.to.x-ball.from.x)*k,y=ball.from.y+(ball.to.y-ball.from.y)*k,z=Math.sin(k*Math.PI)*110;
-      c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y+4,9,4,0,0,7);c.fill();vball(c,x,y-z,9+z/40)}
-    if(state==='result'){vball(c,res.p.x,res.p.y,9);txt(c,res.label,400,110,40,'center','#fff','BPimperial, Impact, sans-serif');txt(c,(res.pts?'+'+res.pts:'0')+(res.sub?'   '+res.sub:''),400,146,20)}
-    // HUD
-    c.fillStyle='#000';c.fillRect(0,0,W,40);txt(c,'SERVE '+Math.min(serveN,ROUND)+' / '+ROUND,20,28,20,'left');txt(c,'SCORE '+score,400,28,22);txt(c,'BEST '+best,780,28,18,'right');
-    if(state==='ready'||state==='over'){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,0,W,H);txt(c,state==='over'?'NICE SERVING!':'SERVE CHALLENGE',W/2,170,52,'center','#fff','BPimperial, Impact, sans-serif');
-      txt(c,state==='over'?'Score '+score+'   ·   Best '+best:'10 serves. Hit the targets, dodge the passers, nail the coach\'s calls.',W/2,212,20);btn(c,{x:W/2-140,y:250,w:280,h:56},state==='over'?'SERVE AGAIN':'START',true)}
-  }
-  const loop=looper(()=>active,step,draw);
-  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=cpos(cv,e);
-    if(state==='ready'||state==='over'){if(inR(p,{x:W/2-140,y:250,w:280,h:56})){start();loop()}return}
-    if(state==='aim'){try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={sx:p.x,sy:p.y}}});
-  cv.addEventListener('pointermove',e=>{if(!drag||state!=='aim')return;const p=cpos(cv,e),vx=p.x-drag.sx,vy=p.y-drag.sy;if(Math.hypot(vx,vy)>12)aim={dx:vx,dy:vy}});
-  const up=()=>{if(!drag)return;drag=null;serve()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  window.addEventListener('keydown',e=>{if(!active||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('input,textarea,select'))return;
-    const d={ArrowUp:[0,-6],ArrowDown:[0,6],ArrowLeft:[-6,0],ArrowRight:[6,0]}[k];
-    if(d&&state==='aim'){e.preventDefault();aim={dx:aim.dx+d[0],dy:aim.dy+d[1]};return}
-    if(k===' '||k==='Enter'){e.preventDefault();if(ae&&ae!==document.body&&ae.blur)ae.blur();if(e.repeat)return;if(state==='ready'||state==='over'){start();loop()}else serve()}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
-  window.ServeGame={show(){active=true;draw();loop();if(state==='aim'||state==='fly'||state==='result')window.Snd&&Snd.music('spike')},pause(){active=false;draw()},_s:()=>({state,score,serveN,S,aim})};
-  draw();
-})();
 
 /* ================= ROTATION PUZZLE ================= */
 (()=>{
