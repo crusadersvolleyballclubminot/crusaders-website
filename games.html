@@ -188,9 +188,9 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,16px);font-size:14p
   <!-- WORDLE -->
   <section class="panel" id="panel-quest" aria-labelledby="tab-quest" hidden>
     <h2>Crusader Quest</h2>
-    <p class="how">Guide the Crusader knight across four kingdoms: Mynothold, Brandmoor, Wynnipike and the great city of Minnapolle! <b>Arrow keys or A/D</b> move, <b>Space or ↑</b> jumps (hold for higher), and <b>hold F or X</b> to run. Hit blocks from below: a <b>red shield</b> makes your knight big (big knights can smash bricks and survive one hit), a <b>golden volleyball</b> turns his armor gold so <b>F or X</b> spikes volleyballs, and the <b>spinning Crusader medal</b> makes you unstoppable for a few seconds. Collect 100 volleyballs for an extra life, stomp a slime and then touch it to kick it into other monsters, look for <b>castle towers</b> and press <b>↑ or W</b> (the small ▲ button on phones) at the door to climb up inside, where raiders guard the <b>Crusader Sword</b> (once you have it, <b>F or X</b> swings it at monsters, bandits, arrows and even the dragon), watch the timer, jump high on the flagpole for bonus points, and beat Grumbleclaw the Dragon in Minnapolle. On a phone, use the buttons under the game (turning your phone sideways helps).</p>
+    <p class="how">Guide the Crusader knight across four kingdoms: Mynothold, Brandmoor, Wynnipike and the great city of Minnapolle! <b>Arrow keys or A/D</b> move, <b>Space or ↑</b> jumps (hold for higher), and <b>hold F or X</b> to run. Hit blocks from below: a <b>red shield</b> makes your knight big (big knights can smash bricks and survive one hit), a <b>golden volleyball</b> turns his armor gold so <b>F or X</b> spikes volleyballs, and the <b>spinning Crusader medal</b> makes you unstoppable for a few seconds. Hold <b>↓ or S</b> (the ▼ button on phones) to raise your <b>shield</b>: it blocks arrows and dragon fireballs, and raising it just in time for a <b>perfect block</b> sends them flying back. Jump on a <b>horse</b> to gallop and trample monsters (a hit only knocks you out of the saddle). Save your volleyballs: between worlds the <b>blacksmith</b> sells a long sword, leaping boots, armor, a tower shield and extra lives. Stomp a slime and then touch it to kick it into other monsters, look for <b>castle towers</b> and press <b>↑ or W</b> (the small ▲ button on phones) at the door to climb up inside, where raiders guard the <b>Crusader Sword</b> (once you have it, <b>F or X</b> swings it at monsters, bandits, arrows and even the dragon), watch the timer, plant the Crusaders banner and ring the castle bell, and beat Grumbleclaw the Dragon in Minnapolle. On a phone, use the buttons under the game (turning your phone sideways helps).</p>
     <div class="stage"><canvas id="qcv" width="800" height="450" aria-label="Crusader Quest platform game. Arrow keys to move, space to jump."></canvas></div>
-    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="door" class="qd" aria-label="Go in a castle door">▲</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><div><button type="button" data-k="run" class="qs" aria-label="Run, swing your sword or spike a volleyball">RUN<br>ATTACK</button><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div></div>
+    <div class="qpad" id="qpad"><div><button type="button" data-k="left" aria-label="Move left">◀</button><button type="button" data-k="door" class="qd" aria-label="Go in a castle door">▲</button><button type="button" data-k="down" class="qd" aria-label="Raise shield">▼</button><button type="button" data-k="right" aria-label="Move right">▶</button></div><div><button type="button" data-k="run" class="qs" aria-label="Run, swing your sword or spike a volleyball">RUN<br>ATTACK</button><button type="button" data-k="jump" class="qj" aria-label="Jump">JUMP</button></div></div>
     <div class="row"><span class="stat">Score: <span id="qsc">0</span></span><span class="stat">Best: <span id="qbs">0</span></span></div>
   </section>
 
@@ -725,7 +725,7 @@ const Quest=(()=>{
       L.G(27,45);L.P(31,34,7);L.C(31,34,6);L.Hd(33,3);L.E(37);L.S(40,41);L.E(44);
       L.G(48,65);L.H(52,55,7);L.C(52,55,6);L.E(60);L.K(62);
       L.P(67,68,7);
-      L.G(70,100);L.E(75);L.E(79);L.X(80,81,6);L.Q(82,6,'pow');L.M(83,6);L.X(84,84,6);L.C(85,90,8);L.S(92,93);L.H(96,99,7);L.C(96,99,6);
+      L.G(70,100);L.Hr(71);L.E(75);L.E(79);L.X(80,81,6);L.Q(82,6,'pow');L.M(83,6);L.X(84,84,6);L.C(85,90,8);L.S(92,93);L.H(96,99,7);L.C(96,99,6);
       L.G(103,139);L.E(110);L.P(114,117,7);L.E(116,6);L.C(120,125,8);L.F(132);
     }},
     {name:'Brandmoor',theme:1,w:170,build(L){
@@ -733,7 +733,7 @@ const Quest=(()=>{
       L.G(22,40);L.H(25,27,7);L.H(28,30,5);L.C(28,30,4);L.H(31,33,7);L.E(34);L.S(36,37);
       L.G(43,70);L.D(46,1,82);L.P(48,51,7);L.P(53,56,5);L.C(53,56,4);L.E(54,4);L.E(60,8,'hop');L.E(64);L.Q(66,6,'star');L.Q(67,6,'pow');L.K(69);
       L.G(74,96);L.S(78,80);L.E(84);L.E(88,8,'hop');L.H(90,92,7);L.H(93,96,5);L.C(93,96,4);
-      L.G(100,130);L.E(105);L.E(108);L.E(111,8,'hop');L.P(114,117,7);L.C(114,117,6);L.S(120,121);L.X(122,123,6);L.Q(124,6,'pow');L.M(125,6);
+      L.G(100,130);L.Hr(101);L.E(105);L.E(108);L.E(111,8,'hop');L.P(114,117,7);L.C(114,117,6);L.S(120,121);L.X(122,123,6);L.Q(124,6,'pow');L.M(125,6);
       L.G(134,169);L.E(140,8,'hop');L.C(145,150,8);L.F(162);
     }},
     {name:'Wynnipike',theme:2,w:150,build(L){
@@ -741,7 +741,7 @@ const Quest=(()=>{
       L.G(24,46);L.P(27,29,7);L.P(31,33,5);L.C(31,33,4);L.P(35,37,7);L.E(40,8,'hop');L.S(43,44);
       L.P(48,49,7);
       L.G(51,75);L.E(55);L.E(57);L.E(59,8,'hop');L.K(58);L.H(62,66,7);L.S(64,64,6);L.C(68,72,8);
-      L.G(79,105);L.Q(83,6,'pow');L.Q(84,6,'star');L.E(88);L.E(90);L.E(92,8,'hop');L.P(96,99,7);L.E(97,6);L.S(101,101);
+      L.G(79,105);L.Hr(80);L.Q(83,6,'pow');L.Q(84,6,'star');L.E(88);L.E(90);L.E(92,8,'hop');L.P(96,99,7);L.E(97,6);L.S(101,101);
       L.G(109,149);L.E(113);L.C(115,120,8);L.E(124,8,'hop');L.E(128);L.Q(131,6,'pow');L.Hd(128,5);L.F(140);
     }},
     {name:'Minnapolle',theme:3,w:190,build(L){
@@ -749,7 +749,7 @@ const Quest=(()=>{
       L.G(20,41);L.P(23,25,7);L.P(27,29,5);L.C(27,29,4);L.P(31,33,7);L.E(34);L.E(36,8,'hop');L.S(38,38);L.D(40,3,99);
       L.G(45,70);L.H(48,50,7);L.H(51,53,5);L.C(51,53,4);L.H(54,56,7);L.E(59);L.E(61);L.E(63,8,'hop');L.Q(65,6,'pow');L.Q(66,6,'star');L.K(67);
       L.G(74,100);L.S(77,78);L.E(82);L.E(85,8,'hop');L.P(88,91,7);L.E(89,6);L.P(93,96,5);L.C(93,96,4);
-      L.G(104,130);L.E(108);L.E(110);L.E(112,8,'hop');L.H(115,118,7);L.S(117,117,6);L.C(120,124,8);L.K(127);
+      L.G(104,130);L.Hr(105);L.E(108);L.E(110);L.E(112,8,'hop');L.H(115,118,7);L.S(117,117,6);L.C(120,124,8);L.K(127);
       L.G(134,189);L.E(137);L.C(139,142,8);L.K(144);L.R(147,6,'pow');L.B(170,150);L.F(185);
     }}
   ];
@@ -762,7 +762,7 @@ const Quest=(()=>{
     L.U(19,7);L.U(20,7);L.U(19,8);L.U(20,8)}}));
   function makeLevel(def){
     const w=def.w, g=[]; for(let r=0;r<ROWS;r++) g.push(new Array(w).fill('.'));
-    const out={g,w,ents:[],checks:[],flag:null,boss:null,name:def.name,theme:def.theme,blk:{},multi:{},regen:[],flagDrop:0,doors:{},exits:[]};
+    const out={g,w,ents:[],checks:[],flag:null,boss:null,name:def.name,theme:def.theme,blk:{},multi:{},regen:[],flagDrop:0,doors:{},exits:[],horses:[]};
     def.build({
       G(a,b){for(let x=a;x<=b;x++){g[9][x]='#';g[10][x]='#'}},
       H(a,b,top){for(let x=a;x<=b;x++)for(let r=top;r<=10;r++)g[r][x]='#'},
@@ -774,6 +774,7 @@ const Quest=(()=>{
       Hd(x,r){g[r][x]='h'},
       D(x,room,exit){g[8][x]='d';g[7][x]='d';out.doors[x]={room,exit};g[8][exit]='e';g[7][exit]='e';out.exits.push(exit)},
       W(a,b,r){for(let x=a;x<=b;x++)g[r][x]='#'},
+      Hr(x){out.horses.push({x:x*T,y:9*T-36,w:44,h:36,t:0})},
       U(x,r){g[r][x]='u'},
       S(a,b,r=8){for(let x=a;x<=b;x++)g[r][x]='^'},
       C(a,b,r){for(let x=a;x<=b;x++)g[r][x]='o'},
@@ -799,16 +800,19 @@ const Quest=(()=>{
     return null}
 
   let state='title', lvl=0, unlocked=Math.min(store.get('cvc-quest-level',0),LEVELS.length-1), best=store.get('cvc-quest-best',0);
-  let mainL=null, warp=null, arrows=[], keepSword=false, bumps=[], flying=[], throws=[], items=[], debris=[], timeLeft=300, introT=0, dieT=0, fs=null, keepPow=0, p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
+  const ITEMS=[{id:'longsword',name:'LONG SWORD',d:['Start every world','with the sword.','Longer reach.'],price:40},{id:'boots',name:'LEAPING BOOTS',d:['Jump again','in mid-air.',''],price:50},{id:'armor',name:'KNIGHT ARMOR',d:['Start every world','big and strong.',''],price:35},{id:'tshield',name:'TOWER SHIELD',d:['Shield knocks','monsters back. Easier','perfect blocks.'],price:45},{id:'life',name:'EXTRA LIFE',d:['One more try.','Buy as many','as you like.'],price:25,rep:1}];
+  let gear={longsword:0,boots:0,armor:0,tshield:0},shopSel=0,shopMsg='';
+  const saveRun=()=>store.set('cvc-quest-run',{gear,balls});
+  let mainL=null, warp=null, fleeing=[], arrows=[], keepSword=false, bumps=[], flying=[], throws=[], items=[], debris=[], timeLeft=300, introT=0, dieT=0, fs=null, keepPow=0, p, camX=0, score=0, lvlStartScore=0, balls=0, lives=3, pops=[], t=0, shown=-1;
   const keys={left:false,right:false,jump:false,run:false,down:false,jumpPressed:false,throwPressed:false};
   $('qbs').textContent=best;
-  function loadLevel(i,pw=0){lvl=i;mainL=null;warp=null;L=makeLevel(LEVELS[i]);const hh=pw?38:28;p={x:2*T,y:9*T-hh,w:24,h:hh,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0,cool:0,pow:pw,star:0,chain:0,grow:0,sword:keepSword,slashT:0};arrows=[];camX=0;pops=[];bumps=[];flying=[];throws=[];items=[];debris=[];fs=null;timeLeft=300;keys.throwPressed=false;lvlStartScore=score}
-  function startGame(i){score=0;balls=0;lives=3;keepSword=false;loadLevel(i,0);startIntro()}
+  function loadLevel(i,pw=0){lvl=i;mainL=null;warp=null;L=makeLevel(LEVELS[i]);if(gear.armor)pw=Math.max(pw,1);const hh=pw?38:28;p={x:2*T,y:9*T-hh,w:24,h:hh,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,inv:0,run:0,cool:0,pow:pw,star:0,chain:0,grow:0,sword:keepSword||!!gear.longsword,slashT:0,horse:false,dj:false,shield:false,shieldT:0};arrows=[];camX=0;pops=[];bumps=[];flying=[];throws=[];items=[];debris=[];fs=null;timeLeft=300;keys.throwPressed=false;lvlStartScore=score}
+  function startGame(i){score=0;lives=3;keepSword=false;if(i===0){gear={longsword:0,boots:0,armor:0,tshield:0};balls=0;saveRun()}else{const r=store.get('cvc-quest-run',null);gear=Object.assign({longsword:0,boots:0,armor:0,tshield:0},r&&r.gear||{});balls=r&&r.balls||0}loadLevel(i,0);startIntro()}
   function startIntro(){state='intro';introT=130;window.Snd&&Snd.music(null)}
   function resumeMusic(){window.Snd&&Snd.music(p&&p.star>0?'charge':(L.boss&&L.boss.on&&L.boss.alive?'boss':'quest'))}
   function die(){if(state!=='play')return;state='dying';dieT=0;p.vy=-11;p.star=0;throws=[];window.Snd&&Snd.music(null);window.Snd&&Snd.play('hurt')}
   function setPow(n){const was=p.pow;if(n>0&&was===0){p.y-=10;p.h=38;p.grow=36}if(n===0&&was>0){p.y+=10;p.h=28;p.grow=36}p.pow=n}
-  function addBalls(n){balls+=n;while(balls>=100){balls-=100;lives++;window.Snd&&Snd.play('point');pop(p.x+12,p.y-30,'1UP!')}}
+  function addBalls(n){balls=Math.min(999,balls+n)}
   function chainPts(){const v=[100,200,400,800,1000,2000,4000,8000];const i=p.chain++;if(i>=v.length){lives++;window.Snd&&Snd.play('point');return '1UP!'}score+=v[i];return '+'+v[i]}
   function spawnItem(type,c,r){items.push({type,x:c*T+6,y:r*T+6,w:28,h:28,vx:type==='gold'||type==='sword'?0:(type==='star'?2.2:1.8),vy:0,rise:24,t:0})}
   function hitBlock(c,r){const ch=L.g[r]&&L.g[r][c],key=c+','+r;let hit=true;
@@ -820,15 +824,16 @@ const Quest=(()=>{
     if(hit)for(const e of L.ents)if(e.alive&&Math.abs(e.y+e.h-r*T)<6&&e.x<c*T+T&&e.x+e.w>c*T){e.alive=false;e.squash=20;score+=100;pop(e.x+14,e.y-6,'+100');window.Snd&&Snd.play('stomp')}}
   function saveBest(){if(score>best){best=score;store.set('cvc-quest-best',best);$('qbs').textContent=best}}
   function pop(x,y,txt){pops.push({x,y,txt,t:45})}
-  function respawn(){if(mainL){L=mainL;mainL=null}warp=null;const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.pow=0;p.h=28;p.y=4*T;p.vx=0;p.vy=0;p.inv=90;p.star=0;p.grow=0;p.sword=false;p.slashT=0;arrows=[];throws=[];items=[];timeLeft=300;for(const [x,r,it] of L.regen){L.g[r][x]='?';L.blk[x+','+r]=it}if(L.boss){L.boss.shots=[]}}
-  function hurt(fell){if(fell){die();return}if(p.star>0||p.inv>0)return;if(p.pow>0){setPow(0);p.inv=120;window.Snd&&Snd.play('hurt');return}die()}
+  function respawn(){if(mainL){L=mainL;mainL=null}warp=null;const on=L.checks.filter(c=>c.on);p.x=on.length?on[on.length-1].x:2*T;p.pow=0;p.h=28;p.y=4*T;p.vx=0;p.vy=0;p.inv=90;p.star=0;p.grow=0;p.sword=!!gear.longsword;p.slashT=0;p.horse=false;fleeing=[];arrows=[];throws=[];items=[];timeLeft=300;for(const [x,r,it] of L.regen){L.g[r][x]='?';L.blk[x+','+r]=it}if(L.boss){L.boss.shots=[]}}
+  function hurt(fell){if(fell){p.horse=false;die();return}if(p.star>0||p.inv>0)return;if(p.horse){dismount();return}if(p.pow>0){setPow(0);p.inv=120;window.Snd&&Snd.play('hurt');return}die()}
   function hitBoss(b,dmg,inv){b.hp=Math.max(0,b.hp-dmg);b.inv=inv;score+=50*dmg;window.Snd&&Snd.play('boom');pop(b.x+45,b.y-10,'+'+(50*dmg));
     b.vx=(b.vx<0?-1:1)*Math.min(4.2,Math.abs(b.vx)*(dmg>1?1.25:1.1));
     if(b.hp<=0){b.alive=false;b.pop=40;b.shots=[];score+=400;window.Snd&&Snd.play('win');window.Snd&&Snd.music('quest');pop(b.x+45,b.y-30,'DRAGON DEFEATED! +400')}}
   function throwBall(){if(p.pow!==2||p.cool>0||throws.length>=2)return;
     p.cool=12;window.Snd&&Snd.play('spike');throws.push({x:p.face>0?p.x+p.w-2:p.x-14,y:p.y+8,w:16,h:16,vx:p.face*8+p.vx*.4,vy:-2,t:0,bn:0})}
+  function dismount(){if(!p.horse)return;p.horse=false;p.inv=90;window.Snd&&Snd.play('hurt');pop(p.x+12,p.y-20,'THROWN FROM THE SADDLE!');fleeing.push({x:p.x,y:9*T-36,t:0,face:p.face})}
   function slash(){if(p.slashT>0||p.cool>0)return;p.slashT=16;p.cool=18;window.Snd&&Snd.play('spike')}
-  function swordBox(){return {x:p.face>0?p.x+p.w-4:p.x-34,y:p.y-4,w:38,h:p.h+4}}
+  function swordBox(){const r=gear.longsword?58:38;return {x:p.face>0?p.x+p.w-4:p.x-r+4,y:p.y-4,w:r,h:p.h+4}}
   function swordHits(){const sb=swordBox();
     for(const e of L.ents)if(e.alive&&overlap(sb,e)){e.alive=false;e.squash=20;score+=200;pop(e.x+14,e.y-6,'+200');window.Snd&&Snd.play('stomp')}
     for(const a of arrows)if(!a.dead&&overlap(sb,a)){a.dead=true;score+=10;pop(a.x,a.y-10,'BLOCKED!');window.Snd&&Snd.play('hit')}
@@ -841,10 +846,10 @@ const Quest=(()=>{
       if(w.dir==='in'){mainL=L;L=makeLevel(ROOMS[w.door.room]);L.exitTo=w.door.exit;p.x=2*T;p.y=T;p.vy=0;camX=0}
       else{const ex=L.exitTo;L=mainL;mainL=null;p.x=ex*T+8;p.y=9*T-p.h;p.vy=0;camX=Math.max(0,Math.min(L.w*T-W,p.x-W*0.4))}}
     if(w.t>=56){state='play';warp=null}}
-  function startFlag(){state='flag';const y=p.y,pts=y<=200?5000:y<=240?2000:y<=280?800:y<=320?400:100;score+=pts;pop(L.flag.x+30,p.y,'+'+pts);
-    fs={ph:0,t:0};p.x=L.flag.x-p.w+6;p.vx=0;p.vy=0;p.star=0;throws=[];window.Snd&&Snd.music(null);window.Snd&&Snd.play('check')}
+  function startFlag(){state='flag';const pts=p.horse?1500:1000;score+=pts;pop(L.flag.x+20,7*T,(p.horse?'CHARGE! ':'')+'BANNER PLANTED! +'+pts);p.horse=false;p.shield=false;
+    fs={ph:0,t:0};p.x=L.flag.x-p.w-2;p.vx=0;p.vy=0;p.star=0;throws=[];window.Snd&&Snd.music(null);window.Snd&&Snd.play('check')}
   function flagStep(){fs.t++;const gy=9*T-p.h;
-    if(fs.ph===0){p.y=Math.min(gy,p.y+4);L.flagDrop=Math.min(1,L.flagDrop+0.035);if(p.y>=gy&&L.flagDrop>=1){fs.ph=1;fs.t=0}}
+    if(fs.ph===0){p.y=Math.min(gy,p.y+6);p.face=1;L.flagDrop=Math.min(1,L.flagDrop+0.03);if(fs.t===36){window.Snd&&Snd.play('win');pop(L.flag.x+60,4*T,'DING! DING!')}if(p.y>=gy&&L.flagDrop>=1){fs.ph=1;fs.t=0}}
     else if(fs.ph===1){if(fs.t>20){fs.ph=2;fs.t=0;window.Snd&&Snd.play('clear')}}
     else if(fs.ph===2){p.face=1;p.x+=2.4;p.run+=2.4;p.y=gy;if(p.x>=L.flag.x+96){fs.ph=3;fs.t=0}}
     else if(fs.ph===3){if(timeLeft>0){const d=Math.min(3,timeLeft);timeLeft-=d;score+=50*d;if(fs.t%4===0)window.Snd&&Snd.play('coin')}else if(fs.t>40||fs.done){if(!fs.done){fs.done=1;fs.t=0}else if(fs.t>30)levelClear()}}
@@ -852,18 +857,19 @@ const Quest=(()=>{
     pops.forEach(q=>{q.y-=0.7;q.t--});pops=pops.filter(q=>q.t>0)}
   function dyingStep(){dieT++;if(dieT>28){p.vy=Math.min(p.vy+0.55,14);p.y+=p.vy}
     if(dieT>120){lives--;if(lives<=0){state='over';saveBest();window.Snd&&Snd.play('gameover');return}respawn();startIntro()}}
-  function levelClear(){score+=100;keepPow=p.pow;keepSword=p.sword;window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
+  function levelClear(){score+=100;keepPow=p.pow;keepSword=p.sword;saveRun();window.Snd&&Snd.music(null);window.Snd&&Snd.play(lvl+1<LEVELS.length?'clear':'win');if(lvl+1<LEVELS.length){unlocked=Math.max(unlocked,lvl+1);store.set('cvc-quest-level',unlocked);state='clear'}else{state='win'}saveBest()}
 
   function step(){
     t++;
     // player
-    const acc=(p.ground?0.6:0.4)*(keys.run?1.15:1), max=keys.run?6.4:4.6;
+    p.shield=!!keys.down&&(p.ground||p.coyote>0)&&!p.horse;p.shieldT=p.shield?p.shieldT+1:0;
+    const acc=(p.ground?0.6:0.4)*(keys.run||p.horse?1.2:1), max=p.shield?1.2:p.horse?7.2:keys.run?6.4:4.6;
     if(keys.left&&!keys.right){p.vx=Math.max(p.vx-acc,-max);p.face=-1}
     else if(keys.right&&!keys.left){p.vx=Math.min(p.vx+acc,max);p.face=1}
     else{p.vx*=p.ground?0.72:0.95;if(Math.abs(p.vx)<0.1)p.vx=0}
     if(keys.jumpPressed){p.buf=8;keys.jumpPressed=false}
     const upP=keys.upPressed;keys.upPressed=false;
-    if(upP&&p.coyote>0&&p.vy>=0){const cc=Math.floor((p.x+p.w/2)/T),rr=Math.floor((p.y+p.h-4)/T);if(tileAt(cc,rr)==='d'&&L.doors[cc]){p.buf=0;p.x=cc*T+(T-p.w)/2;startWarp('in',L.doors[cc]);return}}
+    if(upP&&p.coyote>0&&p.vy>=0){const cc=Math.floor((p.x+p.w/2)/T),rr=Math.floor((p.y+p.h-4)/T);if(tileAt(cc,rr)==='d'&&L.doors[cc]&&p.horse){p.horse=false;L.horses.push({x:p.x-10,y:9*T-36,w:44,h:36,t:0});pop(p.x+12,p.y-24,'HORSES WAIT OUTSIDE');}if(tileAt(cc,rr)==='d'&&L.doors[cc]){p.buf=0;p.x=cc*T+(T-p.w)/2;startWarp('in',L.doors[cc]);return}}
     if(p.cool>0)p.cool--;if(p.grow>0)p.grow--;
     if(p.star>0){p.star--;if(p.star===0)resumeMusic()}
     if(t%24===0){timeLeft--;if(timeLeft===100){window.Snd&&Snd.play('whistle');pop(p.x+12,p.y-30,'HURRY UP!')}if(timeLeft<=0){timeLeft=0;die();return}}
@@ -871,7 +877,9 @@ const Quest=(()=>{
     if(p.slashT>0){p.slashT--;if(p.slashT>=5)swordHits()}
     if(p.buf>0)p.buf--;
     if(p.ground)p.coyote=6;else if(p.coyote>0)p.coyote--;
-    if(p.buf>0&&p.coyote>0){window.Snd&&Snd.play('jump');p.vy=Math.abs(p.vx)>5.2?-14.6:-13.5;p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
+    if(p.ground)p.dj=false;
+    if(p.buf>0&&p.coyote>0&&!p.shield){window.Snd&&Snd.play('jump');p.vy=(p.horse?-15:Math.abs(p.vx)>5.2?-14.6:-13.5);p.jt=5;p.buf=0;p.coyote=0;p.ground=false}
+    else if(p.buf===7&&gear.boots&&!p.dj&&p.coyote<=0&&!p.horse){window.Snd&&Snd.play('jump');p.vy=-12.5;p.jt=5;p.buf=0;p.dj=true;for(let k=0;k<6;k++)debris.push({x:p.x+12,y:p.y+p.h,vx:(Math.random()-.5)*3,vy:Math.random()*2,t:16,boot:1})}
     if(p.jt>0)p.jt--;else if(!keys.jump&&p.vy<-6)p.vy=-6;
     p.vy=Math.min(p.vy+0.6,14);
     moveX(p);if(p.x<0)p.x=0;
@@ -932,6 +940,8 @@ const Quest=(()=>{
       }
       if(overlap(p,e)){
         if(p.star>0){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;score+=200;pop(e.x+14,e.y-6,'+200')}
+        else if(p.horse&&!(p.vy>0&&p.y+p.h-e.y<18)){window.Snd&&Snd.play('stomp');e.alive=false;e.squash=20;score+=200;pop(e.x+14,e.y-6,'TRAMPLED! +200')}
+        else if(p.shield&&gear.tshield&&Math.sign(e.x+e.w/2-(p.x+p.w/2))===p.face){e.vx=p.face*Math.max(2.5,Math.abs(e.vx));e.charge=0;e.x+=p.face*10;p.vx=-p.face*2;window.Snd&&Snd.play('bump');pop(e.x+14,e.y-6,'SHIELD BASH!')}
         else if(e.shell&&e.vx===0){if(e.kick>0)continue;const dir=p.x+p.w/2<e.x+e.w/2?1:-1;e.vx=dir*8.5;e.kick=14;e.idle=0;e.kc=0;score+=400;pop(e.x+14,e.y-6,'KICK! +400');window.Snd&&Snd.play('spike');if(p.vy>0&&p.y+p.h-e.y<14)p.vy=-8;else e.x=dir>0?Math.max(e.x,p.x+p.w):Math.min(e.x,p.x-e.w)}
         else if(p.vy>0&&p.y+p.h-e.y<18){window.Snd&&Snd.play('stomp');p.vy=keys.jump?-11:-8;
           if(e.kind==='hop'){if(!e.shell){e.shell=true;e.y+=10;e.h=18}e.vx=0;e.idle=0;e.kick=10;pop(e.x+14,e.y-6,chainPts())}
@@ -939,9 +949,14 @@ const Quest=(()=>{
         else if(!(e.shell&&e.kick>0)){hurt(false);if(state!=='play')return}
       }
     }
+    // horses
+    for(const hs of L.horses)if(!hs.taken&&!p.horse&&overlap(p,hs)){hs.taken=true;p.horse=true;p.shield=false;window.Snd&&Snd.play('point');pop(p.x+12,p.y-24,'GIDDY UP!')}
+    fleeing.forEach(fh=>{fh.t++;fh.x+=fh.face*-5});fleeing=fleeing.filter(fh=>fh.t<80);
     // arrows
     for(const a of arrows){a.x+=a.vx;if(solid(tileAt(Math.floor((a.x+8)/T),Math.floor((a.y+2)/T)))||a.x<camX-60||a.x>camX+W+60){a.dead=true;continue}
-      if(overlap(p,a)){a.dead=true;if(p.star>0)continue;hurt(false);if(state!=='play')return}}
+      if(a.reflect){for(const e of L.ents)if(e.alive&&overlap(a,e)){e.alive=false;e.squash=20;a.dead=true;score+=300;pop(e.x+14,e.y-6,'RIGHT BACK AT YOU! +300');window.Snd&&Snd.play('stomp');break}continue}
+      if(overlap(p,a)){if(p.shield&&Math.sign(a.vx)===-p.face){if(p.shieldT<=(gear.tshield?16:9)){a.vx=-a.vx*1.2;a.reflect=true;pop(p.x+12,p.y-14,'PERFECT BLOCK!');window.Snd&&Snd.play('spike')}else{a.dead=true;pop(p.x+12,p.y-14,'BLOCKED');window.Snd&&Snd.play('hit')}continue}
+        a.dead=true;if(p.star>0)continue;if(p.horse){dismount();continue}hurt(false);if(state!=='play')return}}
     arrows=arrows.filter(a=>!a.dead);
     // boss
     const b=L.boss;
@@ -963,7 +978,10 @@ const Quest=(()=>{
           }else if(b.inv===0||p.y+p.h-b.y>=24){hurt(false);if(state!=='play')return}
         }
       }
-      for(const s of b.shots){s.vy+=0.35;s.x+=s.vx;s.y+=s.vy;if(overlap(p,s)){s.dead=true;if(p.star>0)continue;hurt(false);if(state!=='play')return}if(s.y>9*T)s.dead=true}
+      for(const s of b.shots){s.vy+=0.35;s.x+=s.vx;s.y+=s.vy;
+        if(s.reflect){if(b.alive&&overlap(s,b)){s.dead=true;if(b.inv===0){hitBoss(b,1,30);pop(b.x+45,b.y-20,'FIREBALL RETURNED!')}}if(s.y>9*T)s.dead=true;continue}
+        if(overlap(p,s)){if(p.shield&&Math.sign(s.vx)===-p.face){if(p.shieldT<=(gear.tshield?16:9)){s.vx=-s.vx*1.3;s.vy=-7;s.reflect=true;pop(p.x+12,p.y-14,'PERFECT BLOCK!');window.Snd&&Snd.play('spike')}else{s.dead=true;pop(p.x+12,p.y-14,'BLOCKED');window.Snd&&Snd.play('hit')}continue}
+          s.dead=true;if(p.star>0)continue;if(p.horse){dismount();continue}hurt(false);if(state!=='play')return}if(s.y>9*T)s.dead=true}
       b.shots=b.shots.filter(s=>!s.dead);
     } else if(b&&b.pop>0)b.pop--;
     if(L.flag&&(!b||!b.alive)&&p.x+p.w>=L.flag.x+2){startFlag();return}
@@ -1060,7 +1078,7 @@ const Quest=(()=>{
     b.shots.forEach(s=>{ctx.fillStyle='#2f5fd0';ctx.beginPath();ctx.arc(s.x-camX+9,s.y+9,9,0,7);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.stroke()});
   }
   function heart(x,y){ctx.fillStyle=RED;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.bezierCurveTo(x,y-2,x-10,y-2,x-10,y+5);ctx.bezierCurveTo(x-10,y+11,x,y+15,x,y+18);ctx.bezierCurveTo(x,y+15,x+10,y+11,x+10,y+5);ctx.bezierCurveTo(x+10,y-2,x,y-2,x,y+5);ctx.fill();ctx.stroke()}
-  function txt(s,x,y,size,align='left',font='Anton, Impact, sans-serif'){ctx.font=size+'px '+font;ctx.textAlign=align;ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle='#fff';ctx.fillText(s,x,y)}
+  function txt(s,x,y,size,align='left',font='Anton, Impact, sans-serif',col='#fff'){ctx.font=size+'px '+font;ctx.textAlign=align;ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
   function btn(r,label,primary){ctx.fillStyle=primary?RED:'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='22px Anton, Impact, sans-serif';ctx.textAlign='center';ctx.fillText(label,r.x+r.w/2,r.y+r.h/2+8)}
   const B1={x:W/2-170,y:282,w:340,h:52},B2={x:W/2-170,y:346,w:340,h:52};
   const inR=(pt,r)=>pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h;
@@ -1150,6 +1168,10 @@ const Quest=(()=>{
     rows:['..h..........h..','..hh.TTTTTT.hh..','...hTttttttTh...','...TttttttttT...','..TtkkkttkkktT..','..TteetttteetT..','..TttttTTttttT..','..TtkwkkkkwktT..','...TttttttttT...','.TTttttttttttTT.','TttttbbbbbbttttT','Ttt.tttttttt.ttT','TT..tttttttt..TT','....tttttttt....','....bbbbbbbb....'],
     legs:[['....TTT..TTT....','....TTT..TTT....','...kkkk..kkkk...'],['...TTT....TTT...','..TTT......TTT..','..kkkk.....kkkk.']]};
   const BANDIT=['.....hhhhh......','....hhhhhhh.....','...hhhhhhhhh....','...hhkkkkkkh....','...hhkekkekh....','...hhffffffh....','....hfffffh.....','....gggggggg....','...gggggggggg...','..ffgggbggggff..','..ffgggbggggff..','....bbbbbbbb....','....gggggggg....','....gggggggg....'],BANDIT_L=[['....pp....pp....','....pp....pp....','...kkk....kkk...','...kkk....kkk...'],['....pp...pp.....','...pp.....pp....','..kkk......kkk..','..kkk......kkk..']];
+  function qhorse(cx,by,face,run,rider){const R2=(dx,dy,w,h,c)=>qp(face>0?cx+dx:cx-dx-w,by+dy,w,h,c),O='#111',coat='#d9dee4',sh='#9aa6b2';const f=Math.floor(run/7)%4,OFF=[[0,2,0,-2],[2,0,-2,0],[0,-2,0,2],[-2,0,2,0]][f];
+    R2(-15,-17,3,3,'#2a2a2a');R2(-16,-14,3,7,'#2a2a2a');[-9,-5,6,10].forEach((lx,i)=>{const o=run?OFF[i]:0;R2(lx,-8,2,5,sh);R2(lx+o,-4,2,4,sh);R2(lx+o,-1,3,1,'#222')});
+    R2(-13,-18,28,11,O);R2(-12,-17,26,9,coat);R2(-12,-10,26,2,sh);R2(-7,-18,14,8,RED);R2(-7,-12,14,1,'#ffffff');
+    R2(11,-26,7,9,O);R2(12,-25,5,8,coat);R2(14,-30,11,7,O);R2(15,-29,9,5,coat);R2(18,-28,1,1,O);R2(14,-32,2,2,coat);R2(10,-28,2,10,'#2a2a2a')}
   function qenemy(e){const x=Math.round((e.x-camX)/PS),y=Math.round(e.y/PS),cx=x+7,cy=y+7,d=e.vx<0?-1:1;
     if(!e.alive){if(e.squash>0){const sw=e.w/PS,sy=y+e.h/PS-4;qp(x,sy,sw,4,'#111');qp(x+1,sy,sw-2,3,e.kind==='hop'?'#8a3fd1':e.kind==='bandit'?'#5a3a22':e.kind==='archer'?'#2f5a2a':'#5c9a34');if(e.kind==='walk'){qp(x+1,sy-2,2,2,'#efe3bf');qp(x+sw-3,sy-2,2,2,'#efe3bf')}}return}
     if(e.shell){const wig=e.vx===0&&e.idle>360?((t>>2)%2?1:-1):0,sx=x+wig,sy=y+e.h/PS-9;
@@ -1199,7 +1221,14 @@ const Quest=(()=>{
   function qcastle(){if(!L.flag)return;const x=Math.round((L.flag.x-camX)/PS),gy=9*T/PS;if(x<-100||x>OW+100)return;const cx=x+25;
     qp(cx,gy-65,60,65,'#2a2a33');for(let by=gy-65;by<gy;by+=5){qp(cx,by,60,1,'#1c1c24');const o=((by-gy)/5)%2?6:0;for(let bx=o;bx<60;bx+=12)qp(cx+bx,by,1,5,'#1c1c24')}
     for(let k=0;k<5;k++)qp(cx+k*13,gy-73,7,8,'#2a2a33');qp(cx+21,gy-26,18,26,RED);for(let yy=0;yy<9;yy++){const w=Math.round(Math.sqrt(81-yy*yy));qp(cx+30-w,gy-26-9+yy+1,w*2,1,RED)}qp(cx+29,gy-30,2,30,'#5a0a22');
-    const open=!L.boss||!L.boss.alive;qp(x,gy-85,2,85,'#ffffff');const wv=Math.round(Math.sin(t*.1)*2);const fd=Math.round((L.flagDrop||0)*66);for(let k=0;k<16;k++)qp(x+2,gy-85+fd+k,Math.max(1,26-Math.abs(k-8)*3.2)+(k>4&&k<12?wv:0),1,open?RED:'#777777');qp(x-1,gy-88,4,3,'#ffffff')}
+    const open=!L.boss||!L.boss.alive,raise=L.flagDrop||0;
+    // bell in an arch on top of the castle
+    const bx=cx+30,by=gy-94,sw=raise>.85?Math.round(Math.sin(t*.4)*3):0;qp(bx-9,by-6,18,22,'#2a2a33');qp(bx-6,by-3,12,18,'#111');qp(bx-1+sw,by,2,3,'#b8901c');qp(bx-4+sw,by+3,8,7,'#f2c230');qp(bx-5+sw,by+10,10,2,'#b8901c');qp(bx-1+sw,by+12,2,2,'#6b4a2a');
+    // banner stand: the knight raises the Crusaders banner
+    qp(x,gy-52,3,52,'#6b4a2a');qp(x-2,gy-54,7,3,'#f2c230');qp(x-3,gy-2,9,2,'#3a2a20');
+    const top=Math.round(gy-50+(1-raise)*30),wv=Math.round(Math.sin(t*.12)*1.5),fc=open?RED:'#777777',hh=Math.round(8+raise*12);
+    qp(x+3,top,16+wv,hh,'#111');qp(x+3,top+1,15+wv,hh-2,fc);qp(x+3+Math.round((15+wv)/2)-1,top+2,2,hh-4,open?'#ffffff':'#aaaaaa');qp(x+5,top+Math.round(hh/2)-1,11+wv,2,open?'#ffffff':'#aaaaaa');
+    for(let k=0;k<4;k++)qp(x+3+k*4,top+hh-1+(k%2),3,2,fc)}
   function hud(){txt('CRUSADER',24,30,16);txt(String(score).padStart(6,'0'),24,57,26);
     vball(236,47,9);txt('x '+String(balls).padStart(2,'0'),252,56,22);heart(356,33);txt('x '+lives,372,56,22);
     txt('WORLD',565,30,16,'center');txt((lvl+1)+' · '+(mainL||L).name.toUpperCase(),565,57,22,'center');
@@ -1222,10 +1251,13 @@ const Quest=(()=>{
       if(lvl===LEVELS.length-1)txt('A dragon who hates volleyball waits at the end...',W/2,350,20,'center');hud();if(shown!==score){shown=score;$('qsc').textContent=score}return}
     if(L.theme===5)qhall();else qsky(L.theme,camX);L.checks.forEach(qcheck);qcastle();qtowers();items.forEach(qitem);qtiles();
     L.ents.forEach(e=>{if(e.x>camX-60&&e.x<camX+W+60)qenemy(e)});if(L.boss)qboss(L.boss);
-    debris.forEach(d=>{const dx=Math.round((d.x-camX)/PS),dy=Math.round(d.y/PS);qp(dx,dy,5,4,'#a3123f');qp(dx,dy+3,5,1,'#3a0612')});
+    debris.forEach(d=>{const dx=Math.round((d.x-camX)/PS),dy=Math.round(d.y/PS);if(d.boot){qp(dx,dy,2,2,'#ffffff');return}qp(dx,dy,5,4,'#a3123f');qp(dx,dy+3,5,1,'#3a0612')});
+    L.horses.forEach(hs=>{if(!hs.taken){const bob=Math.round(Math.sin(t*.05)*1);qhorse(Math.round((hs.x+22-camX)/PS),Math.round((hs.y+36)/PS)+bob*0,1,0)}});fleeing.forEach(fh=>qhorse(Math.round((fh.x-camX)/PS),Math.round((fh.y+36)/PS),-fh.face,fh.t*3));
     const hideK=fs&&fs.ph>=3,blink=p.inv>0&&p.star===0&&(t>>2)%2&&state==='play';
     if(!hideK&&!blink){const big=p.grow>0?((t>>2)%2?p.h<38:p.h>=38):p.h>=38;const pal=p.star>0?STARPALS[(t>>2)%4]:p.pow===2?GOLDPAL:KN.pal;
-      qknight(p.x-camX,p.y+p.h,p.face,state==='dying'?0:p.run,state==='dying'||(!p.ground&&state!=='flag'),!big,pal);
+      if(p.horse)qhorse(Math.round((p.x+p.w/2-camX)/PS),Math.round((p.y+p.h)/PS),p.face,Math.abs(p.vx)>.5?p.run:0);
+      qknight(p.x-camX,p.y+p.h-(p.horse?22:0),p.face,p.horse?0:(state==='dying'?0:p.run),!p.horse&&(state==='dying'||(!p.ground&&state!=='flag')),!big,pal);
+      if(p.shield){const kx=Math.round((p.x-camX)/PS),ky=Math.round(p.y/PS),sx2=p.face>0?kx+11:kx-3,sy2=ky+Math.round(p.h/PS)-15,glow=p.shieldT<=(gear.tshield?16:9);qp(sx2-1,sy2-1,8,12,glow?'#f2c230':'#111');qp(sx2,sy2,6,8,RED);qp(sx2+1,sy2+8,4,2,RED);qp(sx2+2,sy2+1,2,8,'#fff');qp(sx2,sy2+3,6,2,'#fff')}
       if(p.sword&&state!=='dying'){const kx=Math.round((p.x-camX)/PS),ky=Math.round(p.y/PS),hx=p.face>0?kx+12:kx,hy=ky+Math.round(p.h/PS*.55),f=p.face;
         if(p.slashT>0){const k=1-p.slashT/16,ang=(-80+k*150)*Math.PI/180;for(let i=0;i<14;i++){const px=hx+f*Math.cos(ang)*i,py=hy+Math.sin(ang)*i;qp(px,py,2,2,i<3?'#6b4a2a':i===3?'#f2c230':'#e9eef5')}
           if(p.slashT>4)for(let j=0;j<5;j++){const a2=ang-j*.22;qp(hx+f*Math.cos(a2)*15,hy+Math.sin(a2)*15,2,2,'rgba(255,255,255,'+(0.8-j*.15)+')')}}
@@ -1242,10 +1274,11 @@ const Quest=(()=>{
       const big={paused:'PAUSED',clear:'LEVEL CLEAR',over:'GAME OVER',win:'QUEST COMPLETE'}[state];
       if(state==='win'||state==='clear')logoBadge(W/2,96,52);
       txt(big,W/2,state==='paused'||state==='over'?190:206,54,'center','BPimperial, Impact, sans-serif');
-      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next stop: '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat Grumbleclaw the Dragon!  Score '+score+'   ·   Best '+best}[state];
+      const sub={paused:'Tap or press Space to keep going',clear:LEVELS[lvl].name+' conquered!  Next: the blacksmith, then '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:''),over:'Score '+score+'   ·   Best '+best,win:'You beat Grumbleclaw the Dragon!  Score '+score+'   ·   Best '+best}[state];
       txt(sub,W/2,state==='paused'||state==='over'?232:246,22,'center');
       btn(B1,{paused:'RESUME',clear:'NEXT LEVEL',over:'TRY AGAIN',win:'PLAY AGAIN'}[state],true);
     }
+    if(state==='shop')drawShop();
     if(shown!==score){shown=score;$('qsc').textContent=score}
   }
 
@@ -1259,18 +1292,43 @@ const Quest=(()=>{
     draw();raf=requestAnimationFrame(frame);
   }
   function loop(){if(!raf&&questActive){last=performance.now();accum=0;raf=requestAnimationFrame(frame)}}
+  const SHOPC=i=>({x:22+i*154,y:150,w:146,h:178}),SHOPGO={x:W/2-170,y:368,w:340,h:52};
+  function buy(i){const it=ITEMS[i];if(!it.rep&&gear[it.id]){shopMsg='You already own that!';window.Snd&&Snd.play('wrong');return}if(balls<it.price){shopMsg='You need '+(it.price-balls)+' more volleyballs.';window.Snd&&Snd.play('wrong');return}
+    balls-=it.price;if(it.id==='life')lives++;else gear[it.id]=1;saveRun();shopMsg=it.name+' is yours!';window.Snd&&Snd.play('point')}
+  function leaveShop(){saveRun();loadLevel(lvl+1,keepPow);startIntro()}
+  function shopTap(pt){if(!pt){if(shopSel===ITEMS.length)leaveShop();else buy(shopSel);return}for(let i=0;i<ITEMS.length;i++)if(inR(pt,SHOPC(i))){shopSel=i;buy(i);return}if(inR(pt,SHOPGO))leaveShop()}
+  function drawShop(){ctx.fillStyle='#1b1a20';ctx.fillRect(0,0,W,H);for(let y=0;y<H;y+=20){ctx.fillStyle='#24232b';ctx.fillRect(0,y,W,2);for(let x=(y/20)%2?20:0;x<W;x+=40)ctx.fillRect(x,y,2,20)}
+    const fl=Math.sin(t*.2)*4;const gr=ctx.createRadialGradient(700,110,10,700,110,140);gr.addColorStop(0,'rgba(255,140,40,.55)');gr.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=gr;ctx.fillRect(540,0,260,260);
+    ctx.fillStyle='#3a3036';ctx.fillRect(650,70,100,70);ctx.fillStyle='#111';ctx.fillRect(670,90,60,40);ctx.fillStyle='#ff7a1a';ctx.fillRect(676,100+fl/2,48,30-fl/2);ctx.fillStyle='#ffe066';ctx.fillRect(688,112+fl/2,24,18-fl/2);
+    ctx.fillStyle='#55585f';ctx.fillRect(80,100,70,16);ctx.fillRect(95,116,40,20);ctx.fillRect(85,136,60,8);
+    txt('THE BLACKSMITH',W/2,64,40,'center');txt('Spend your volleyballs on gear for the road to '+(LEVELS[lvl+1]?LEVELS[lvl+1].name:'')+'.',W/2,96,17,'center');
+    txt('VOLLEYBALLS: '+balls+'      LIVES: '+lives,W/2,128,20,'center','Anton, Impact, sans-serif','#f2c230');
+    ITEMS.forEach((it,i)=>{const r=SHOPC(i),own=!it.rep&&gear[it.id],afford=balls>=it.price;ctx.fillStyle=own?'#1f3a1f':'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle=shopSel===i?'#f2c230':own?'#7fe07f':RED;ctx.lineWidth=shopSel===i?5:3;ctx.stroke();
+      shopIcon(it.id,r.x+r.w/2,r.y+44);txt(it.name,r.x+r.w/2,r.y+92,16,'center');it.d.forEach((l,k)=>txt(l,r.x+r.w/2,r.y+112+k*15,12,'center','Montserrat, sans-serif','#dddddd'));
+      txt(own?'OWNED':it.price+' VOLLEYBALLS',r.x+r.w/2,r.y+r.h-10,14,'center','Anton, Impact, sans-serif',own?'#7fe07f':afford?'#f2c230':'#888888')});
+    if(shopMsg)txt(shopMsg,W/2,352,16,'center','Anton, Impact, sans-serif','#ffffff');
+    btn(SHOPGO,'ON TO '+(LEVELS[lvl+1]?LEVELS[lvl+1].name.toUpperCase():'')+'  ▶',shopSel===ITEMS.length)}
+  function shopIcon(id,x,y){ctx.save();ctx.translate(x,y);ctx.lineWidth=3;ctx.strokeStyle='#111';const P=(c,pts)=>{ctx.beginPath();pts.forEach(([a,b],k)=>k?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.stroke()};
+    if(id==='longsword'){ctx.rotate(-.7);P('#e9eef5',[[-3,-30],[3,-30],[3,10],[-3,10]]);P('#f2c230',[[-12,10],[12,10],[12,15],[-12,15]]);P('#6b4a2a',[[-3,15],[3,15],[3,26],[-3,26]])}
+    else if(id==='boots'){P('#6b4a2a',[[-18,-14],[-4,-14],[-4,8],[10,10],[16,18],[-18,18]]);P('#f2c230',[[-18,-14],[-4,-14],[-4,-8],[-18,-8]]);ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(14,-14);ctx.lineTo(20,-20);ctx.moveTo(18,-8);ctx.lineTo(26,-10);ctx.stroke()}
+    else if(id==='armor'){P('#c4ccd4',[[-20,-18],[20,-18],[16,20],[-16,20]]);P(RED,[[-8,-18],[8,-18],[8,20],[-8,20]]);ctx.fillStyle='#fff';ctx.fillRect(-2,-10,4,22);ctx.fillRect(-8,-2,16,4)}
+    else if(id==='tshield'){P(RED,[[-20,-22],[20,-22],[20,6],[0,26],[-20,6]]);ctx.fillStyle='#fff';ctx.fillRect(-4,-16,8,34);ctx.fillRect(-14,-6,28,8)}
+    else{ctx.fillStyle='#ff4d77';ctx.beginPath();ctx.moveTo(0,20);ctx.bezierCurveTo(-30,0,-18,-24,0,-10);ctx.bezierCurveTo(18,-24,30,0,0,20);ctx.fill();ctx.stroke()}
+    ctx.restore()}
   function tap(pt){
+    if(state==='shop'){shopTap(pt);return}
     if(state==='title'){if(pt&&unlocked>0&&inR(pt,B2))startGame(unlocked);else if(!pt||inR(pt,B1))startGame(0);return}
     if(pt&&!inR(pt,B1)&&state!=='paused')return;
     if(state==='paused'){state='play';resumeMusic()}
-    else if(state==='clear'){loadLevel(lvl+1,keepPow);startIntro()}
-    else if(state==='over'){score=lvlStartScore;lives=3;balls=0;loadLevel(lvl,0);startIntro()}
+    else if(state==='clear'){state='shop';shopSel=0;shopMsg='';window.Snd&&Snd.music('dynasty')}
+    else if(state==='over'){score=lvlStartScore;lives=3;loadLevel(lvl,0);startIntro()}
     else if(state==='win')state='title';
   }
   cv.addEventListener('pointerdown',e=>{if(state==='play')return;const r=cv.getBoundingClientRect();tap({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H});e.preventDefault()});
   const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',' ':'jump',ArrowUp:'jump',w:'jump',W:'jump',f:'run',F:'run',x:'run',X:'run',z:'run',Z:'run',Shift:'run',ArrowDown:'down',s:'down',S:'down'};
   window.addEventListener('keydown',e=>{if(!questActive||e.ctrlKey||e.metaKey||e.altKey)return;const k=KM[e.key];if(!k)return;
     const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select'))return;e.preventDefault();if(tg&&tg!==document.body&&tg.blur)tg.blur();
+    if(state==='shop'){if(e.repeat)return;if(k==='left'){shopSel=Math.max(0,shopSel-1);window.Snd&&Snd.play('key')}else if(k==='right'){shopSel=Math.min(ITEMS.length,shopSel+1);window.Snd&&Snd.play('key')}else if(k==='jump'||k==='run')tap(null);return}
     if(state!=='play'){if(k==='left'||k==='right'||k==='run'||k==='down')keys[k]=true;else if(!e.repeat)tap(null);return}
     if(k==='run'){if(!e.repeat)keys.throwPressed=true;keys.run=true;return}
     if((e.key==='ArrowUp'||e.key==='w'||e.key==='W')&&!e.repeat)keys.upPressed=true;
@@ -1289,7 +1347,7 @@ const Quest=(()=>{
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
   logo.onload=()=>{if(!raf)draw()};
-  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=keys.run=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,balls,items,timeLeft,fs,setBalls:n=>{balls=n},lives,p,camX,boss:L&&L.boss,unlocked,L})};
+  return {show(){loop();if(!raf)draw()},pause(){keys.left=keys.right=keys.jump=keys.run=false;if(state==='play')state='paused';draw()},draw,_s:()=>({state,lvl,score,balls,items,timeLeft,fs,setBalls:n=>{balls=n},lives,p,camX,boss:L&&L.boss,unlocked,L,gear,arrows,shopSel,shopMsg})};
 })();
 
 /* ---------- VOLLEY-DLE ---------- */
