@@ -47,7 +47,14 @@ const FX={
   click:t=>tone(sfxBus,'square',1200,0,t,0.03,0.15),
   key:t=>tone(sfxBus,'triangle',900,700,t,0.04,0.35),
   correct:t=>{tone(sfxBus,'square',hz('E5'),0,t,0.09,0.25);tone(sfxBus,'square',hz('A5'),0,t+0.09,0.2,0.25)},
-  wrong:t=>tone(sfxBus,'square',150,110,t,0.25,0.22)
+  wrong:t=>tone(sfxBus,'square',150,110,t,0.25,0.22),
+  hoof:t=>{noise(sfxBus,t,0.05,0.32,280,1.4);tone(sfxBus,'sine',105,55,t,0.06,0.38)},
+  whip:t=>{noise(sfxBus,t,0.05,0.7,4200,2);noise(sfxBus,t+0.05,0.35,0.35,900,0.5);tone(sfxBus,'sawtooth',180,420,t+0.04,0.3,0.12)},
+  whoosh:t=>{const s2=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=noiseBuf;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(3000,t+0.25);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.08);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);s2.connect(f);f.connect(g);g.connect(sfxBus);s2.start(t);s2.stop(t+0.32)},
+  crowd:t=>{for(let i=0;i<4;i++){const s2=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s2.buffer=noiseBuf;s2.loop=true;f.type='bandpass';f.frequency.value=700+i*450;f.Q.value=0.7;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.35);g.gain.setValueAtTime(0.16,t+0.9);g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);s2.connect(f);f.connect(g);g.connect(sfxBus);s2.start(t,Math.random()*0.5);s2.stop(t+1.85)}
+    for(let i=0;i<5;i++)tone(sfxBus,'sine',1800+Math.random()*900,1500,t+0.2+Math.random()*0.8,0.18,0.05)}
 };
 function play(name){if(!st.sfx||!FX[name])return;if(!ctx())return;try{FX[name](ac.currentTime+0.005)}catch(e){}}
 /* ---- music: original loops (16th-note steps; '.' = rest, '-' = hold) ---- */
@@ -89,7 +96,12 @@ function renderBtns(){document.querySelectorAll('[data-snd]').forEach(b=>{const 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;const k=b.dataset.snd;st[k]=!st[k];saveSt();renderBtns();
   if(k==='music'){if(!st.music){const n=curName;music(null);curName=n}else if(curName){const n=curName;curName=null;music(n)}}
   if(k==='sfx'&&st.sfx)play('click')});
-const Snd={play,music,stopMusic,get on(){return st},_resume:null};
+/* a steady, adjustable rumble (wheels on the road) */
+let humS=null,humF=null,humG=null;
+function hum(v,f){if(!ac&&!v)return;if(!ctx())return;if(!humS){humS=ac.createBufferSource();humS.buffer=noiseBuf;humS.loop=true;humF=ac.createBiquadFilter();humF.type='lowpass';humF.Q.value=2;humG=ac.createGain();humG.gain.value=0;humS.connect(humF);humF.connect(humG);humG.connect(sfxBus);humS.start()}
+  const vol=st.sfx?Math.max(0,v):0;humG.gain.setTargetAtTime(vol,ac.currentTime,0.08);humF.frequency.setTargetAtTime(f||300,ac.currentTime,0.08)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&humG)humG.gain.setTargetAtTime(0,ac.currentTime,0.02)});
+const Snd={play,music,stopMusic,hum,get on(){return st},_resume:null};
 window.Snd=Snd;
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',renderBtns):renderBtns();
 })();

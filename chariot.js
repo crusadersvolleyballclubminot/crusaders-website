@@ -7,6 +7,7 @@ const W=800,H=450,OW=400,OH=225,RED='#cd0b3f',GOLD='#f2c230';
 const off=document.createElement('canvas');off.width=OW;off.height=OH;const g=off.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const snd=n=>window.Snd&&Snd.play(n),mus=n=>window.Snd&&Snd.music(n);
+const hum=(v,f)=>window.Snd&&Snd.hum&&Snd.hum(v,f);let gal=0,galBeat=0;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const easeIn=(a,b,k)=>a+(b-a)*Math.pow(k,2),easeInOut=(a,b,k)=>a+(b-a)*((-Math.cos(k*Math.PI)/2)+0.5);
 
@@ -117,7 +118,7 @@ function pop(txt,col){pops.push({txt,col:col||'#fff',t:70})}
 function update(dt){
   t++;if(shake>0)shake--;pops.forEach(p=>p.t--);pops=pops.filter(p=>p.t>0);if(banner&&banner.t>0)banner.t--;
   dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.t--});dust=dust.filter(d=>d.t>0);
-  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
+  if(state==='count'){cd--;if(cd%60===0&&cd>0)snd('click');if(cd===0){state='race';snd('whistle');snd('crowd');mus('race');banner={txt:'GO!',t:60}}updateCars(dt,true);return}
   if(state!=='race'&&state!=='done')return;
   const seg=findSeg(pos+PLAYER_Z),pct=speed/MAX,dx=dt*2.5*pct;
   if(state==='race'){raceT+=dt;lapT+=dt}
@@ -138,15 +139,19 @@ function update(dt){
   if(boostT>0){boostT--;if(t%2===0)dust.push({x:OW/2+(R()-.5)*30,y:OH-10,vx:(R()-.5)*1.5,vy:1.5+R(),t:14,c:R()<.5?GOLD:'#ffffff'})}
   speed=clamp(speed,0,MAX*1.32);
   const oldPz=pz();pos=wrap(pos+speed*dt);const nz=pz();
-  if(nz<oldPz-trackLen/2){lap++;if(lap>=1&&lap<=LAPS){if(lap>1){if(!bestLap||lapT<bestLap)bestLap=lapT;}snd('check');lapT=0;if(lap===LAPS)banner={txt:'FINAL LAP!',t:110}}
+  if(nz<oldPz-trackLen/2){lap++;if(lap>=1&&lap<=LAPS){if(lap>1){if(!bestLap||lapT<bestLap)bestLap=lapT;}snd('check');snd('crowd');lapT=0;if(lap===LAPS)banner={txt:'FINAL LAP!',t:110}}
     if(lap>LAPS&&state==='race')finishRace()}
   skyOff+=seg.curve*pct*0.006;
+  // sound: galloping hooves speed up with the horses; wheels rumble louder and lower off the road
+  const offRoad=px<-1||px>1,sp=speed/MAX;
+  if(sp>0.05&&crash===0){const cyc=lerp(0.6,0.27,Math.min(1,sp));gal+=dt;const ph=gal/cyc,beats=[0,0.17,0.33];if(ph>=1){gal-=cyc;galBeat=0}while(galBeat<3&&ph>=beats[galBeat]){snd('hoof');galBeat++}}
+  hum(crash>0?0:(0.05+0.2*Math.min(1,sp))+(offRoad?0.18:0),offRoad?160:180+Math.min(1.3,sp)*520);
   // hazards on the road: trolls, volleyballs, fireballs
   const pseg=findSeg(pos+PLAYER_Z);
   for(const s of [pseg,segs[(pseg.index+1)%segs.length]]){for(const h of s.haz){if(h.gone)continue;const hw=SPR[h.s].w*SPR[h.s].k*0.00714;
     if(Math.abs(px-h.o)<hw/2+0.13){if(h.ball){h.gone=true;boost=Math.min(100,boost+7);snd('coin')}
       else if(h.troll&&crash===0){h.gone=true;if(boostT>0){pop('TROLL TOSSED!',GOLD);snd('stomp');boost=Math.min(100,boost+6)}else{pop('TROLL!',RED);doCrash('troll')}}}
-    else if(h.troll&&!h.near&&Math.abs(px-h.o)<hw/2+0.32&&crash===0){h.near=true;boost=Math.min(100,boost+5);pop('NEAR MISS +5',GOLD)}}}
+    else if(h.troll&&!h.near&&Math.abs(px-h.o)<hw/2+0.32&&crash===0){h.near=true;boost=Math.min(100,boost+5);pop('NEAR MISS +5',GOLD);snd('whoosh')}}}
   // trolls shuffle across the road
   if(t%2===0)for(let k=0;k<30;k++){const s=segs[(pseg.index+k)%segs.length];for(const h of s.haz)if(h.troll&&!h.gone){h.o+=h.dir*0.006;if(Math.abs(h.o)>0.85)h.dir*=-1}}
   if(K.dragon)updateDragon(dt);
@@ -155,7 +160,7 @@ function update(dt){
   if(state==='done'&&speed<10&&!results)showResults();
 }
 let crashWhy=[];function doCrash(why){crashWhy.push(why||'?');crash=70;speed=Math.min(speed,MAX*0.25);shake=14;snd('crash');boostT=0}
-function useBoost(){if(state!=='race'||crash>0||boostT>0)return;if(boost<34){pop('FILL YOUR BOOST: VOLLEYBALLS, NEAR MISSES, TAKEDOWNS','#ffffff');return}boost-=34;boostT=150;snd('serve');pop('HYAH!',GOLD)}
+function useBoost(){if(state!=='race'||crash>0||boostT>0)return;if(boost<34){pop('FILL YOUR BOOST: VOLLEYBALLS, NEAR MISSES, TAKEDOWNS','#ffffff');return}boost-=34;boostT=150;snd('whip');setTimeout(()=>snd('whoosh'),120);pop('HYAH!',GOLD)}
 function updateDragon(dt){dragon.t++;dragon.x=Math.sin(dragon.t*0.006)*130;
   if(state==='race'&&dragon.t%230===0){const z=wrap(pz()+SEG*ri(115,150));fires.push({z,o:R()*1.6-0.8,h:1,burn:0})}
   for(const f of fires){if(f.h>0){f.h-=1/75;if(f.h<=0){f.h=0;f.burn=200;const s=findSeg(f.z);s.haz.push({s:'fire',o:f.o,fire:true,f});snd('boom')}}else if(f.burn>0){f.burn--;if(f.burn===0){const s=findSeg(f.z);s.haz=s.haz.filter(h=>h.f!==f)}}}
@@ -178,13 +183,13 @@ function collideCars(dt){if(crash>0)return;const me=pz();
   for(const c of cars){let dz=c.z-me;if(dz>trackLen/2)dz-=trackLen;if(dz<-trackLen/2)dz+=trackLen;
     const lat=Math.abs(c.o-px),cw=0.23;
     // passing someone: near miss
-    const rel=dz>0?1:-1;if(c.lastRel===1&&rel===-1&&lat<cw*1.9&&lat>cw*0.9&&c.wreck===0){boost=Math.min(100,boost+6);pop('CLOSE PASS +6',GOLD)}c.lastRel=rel;
+    const rel=dz>0?1:-1;if(c.lastRel===1&&rel===-1&&lat<cw*1.9&&lat>cw*0.9&&c.wreck===0){boost=Math.min(100,boost+6);pop('CLOSE PASS +6',GOLD);snd('whoosh')}c.lastRel=rel;
     if(lat<cw*0.95&&dz>-SEG*0.6&&dz<SEG*0.9){
       if(Math.abs(dz)<SEG*0.55&&steerT!==0&&Math.sign(c.o-px)===steerT&&speed>MAX*0.45&&c.wreck===0){
         c.wreck=110;c.push=steerT;c.v*=0.5;takedowns++;boost=Math.min(100,boost+18);shake=8;snd('stomp');pop('TAKEDOWN! '+c.name.toUpperCase(),GOLD)}
       else if(dz>0&&speed>c.v){speed=c.v*0.92;pos=wrap(c.z-PLAYER_Z-SEG*0.95);shake=6;snd('bump')}
       else if(dz<=0&&c.v>speed){c.v=speed*0.9}}}}
-function finishRace(){if(lapT>0&&(!bestLap||lapT<bestLap))bestLap=lapT;const p=place();finished={t:raceT,place:p};state='done';mus(null);snd(p<=3?'win':'gameover');banner={txt:p<=3?'FINISH! '+ord(p).toUpperCase()+'!':'FINISHED '+ord(p).toUpperCase(),t:200}}
+function finishRace(){snd('crowd');if(lapT>0&&(!bestLap||lapT<bestLap))bestLap=lapT;const p=place();finished={t:raceT,place:p};state='done';mus(null);snd(p<=3?'win':'gameover');banner={txt:p<=3?'FINISH! '+ord(p).toUpperCase()+'!':'FINISHED '+ord(p).toUpperCase(),t:200}}
 function showResults(){
   const order=cars.map(c=>({name:c.name,col:c.col,p:progress(c),done:c.done})).concat([{name:'CRUSADERS',col:RED,me:true}]);
   const fp=finished.place;const rest=order.filter(o=>!o.me).sort((a,b)=>(a.done!=null&&b.done!=null?a.done-b.done:a.done!=null?-1:b.done!=null?1:b.p-a.p));
@@ -286,6 +291,7 @@ function draw(){
 
 /* ---------- loop and input ---------- */
 function frame(ts){raf=0;if(!active)return;const dt=Math.min(0.05,(ts-(last||ts))/1000)||1/60;last=ts;
+  if(state==='paused'||state==='title'||state==='results')hum(0);
   let acc=dt;while(acc>0){const d=Math.min(acc,1/60);if(state!=='paused'&&state!=='title'&&state!=='results')update(d);else t++;acc-=d}
   draw();raf=requestAnimationFrame(frame)}
 function loop(){if(!raf&&active){last=0;raf=requestAnimationFrame(frame)}}
@@ -313,6 +319,6 @@ document.querySelectorAll('#rpad [data-k]').forEach(b=>{const k=b.dataset.k;
   const up=()=>{b.classList.remove('on');if(k!=='boost')keys[k]=false};
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='race'||state==='count')){pausedFrom=state;state='paused';mus(null)}});
-window.ChariotGame={show(){active=true;if(!K){K=KINGDOMS[sel];buildTrack(sel)}loop()},pause(){active=false;keys.left=keys.right=keys.brake=false;if(state==='race'||state==='count'){pausedFrom=state;state='paused';mus(null)}draw()},
+window.ChariotGame={show(){gal=0;active=true;if(!K){K=KINGDOMS[sel];buildTrack(sel)}loop()},pause(){active=false;hum(0);keys.left=keys.right=keys.brake=false;if(state==='race'||state==='count'){pausedFrom=state;state='paused';mus(null)}draw()},
   _s:()=>({state,pos,px,speed,lap,place:state==='title'?0:place(),boost,boostT,crash,cars,results,raceT,trackLen,segs:segs.length,unlocked,keys,start:startRace,why:()=>crashWhy,setPos:z=>{pos=wrap(z)},ahead:n=>{const b=findSeg(pz()).index,out=[];for(let i=1;i<=n;i++){const sg=segs[(b+i)%segs.length];sg.haz.forEach(h=>{if(!h.gone&&!h.ball)out.push({i,o:h.o,k:'h'})});sg.cars.forEach(c=>out.push({i,o:c.o,k:'c',v:c.v}))}return out}})};
 })();
