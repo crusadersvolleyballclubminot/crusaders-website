@@ -49,11 +49,11 @@ const FX={
   correct:t=>{tone(sfxBus,'square',hz('E5'),0,t,0.09,0.25);tone(sfxBus,'square',hz('A5'),0,t+0.09,0.2,0.25)},
   wrong:t=>tone(sfxBus,'square',150,110,t,0.25,0.22),
   neigh:t=>{/* a horse whinny: a buzzy voice that jumps up, wobbles fast and slides down */
-    const o2=ac.createOscillator(),v=ac.createOscillator(),vg=ac.createGain(),am=ac.createOscillator(),ag=ac.createGain(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain(),tr=ac.createGain(),k=0.9+Math.random()*0.25;
-    o2.type='sawtooth';o2.frequency.setValueAtTime(620*k,t);o2.frequency.exponentialRampToValueAtTime(1150*k,t+0.12);o2.frequency.setValueAtTime(1150*k,t+0.3);o2.frequency.exponentialRampToValueAtTime(780*k,t+0.75);o2.frequency.exponentialRampToValueAtTime(430*k,t+1.15);
-    v.frequency.setValueAtTime(14,t);v.frequency.linearRampToValueAtTime(24,t+1.1);vg.gain.setValueAtTime(25,t);vg.gain.linearRampToValueAtTime(110,t+1.1);v.connect(vg);vg.connect(o2.frequency);
+    const o2=ac.createOscillator(),v=ac.createOscillator(),vg=ac.createGain(),am=ac.createOscillator(),ag=ac.createGain(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain(),tr=ac.createGain(),k=0.92+Math.random()*0.16;
+    o2.type='sawtooth';o2.frequency.setValueAtTime(330*k,t);o2.frequency.exponentialRampToValueAtTime(640*k,t+0.12);o2.frequency.setValueAtTime(640*k,t+0.3);o2.frequency.exponentialRampToValueAtTime(430*k,t+0.75);o2.frequency.exponentialRampToValueAtTime(230*k,t+1.15);
+    v.frequency.setValueAtTime(14,t);v.frequency.linearRampToValueAtTime(24,t+1.1);vg.gain.setValueAtTime(14,t);vg.gain.linearRampToValueAtTime(60,t+1.1);v.connect(vg);vg.connect(o2.frequency);
     am.frequency.setValueAtTime(11,t);am.frequency.linearRampToValueAtTime(19,t+1.1);ag.gain.value=0.45;am.connect(ag);ag.connect(tr.gain);tr.gain.value=0.55;
-    bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=1.6;lp.type='lowpass';lp.frequency.value=3200;
+    bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=1.2;lp.type='lowpass';lp.frequency.value=2000;
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.05);g.gain.setValueAtTime(0.5,t+0.8);g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
     o2.connect(bp);bp.connect(lp);lp.connect(tr);tr.connect(g);g.connect(sfxBus);[o2,v,am].forEach(x=>{x.start(t);x.stop(t+1.25)});
     noise(sfxBus,t+1.12,0.22,0.25,700,0.8)},
