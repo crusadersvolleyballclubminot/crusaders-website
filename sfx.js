@@ -122,9 +122,19 @@ function schedule(){
     nextT+=spb;stepI++;
   }
 }
+/* recorded music loops for some games; the chiptune version plays until the recording has loaded */
+const REC={race:['audio/m_race.mp3',28],fight:['audio/m_fight.mp3',21.3333],maze:['audio/m_maze.mp3',28]},recBuf={},recP={};let recNow=null;
+function recStop(){if(!recNow)return;const r=recNow;recNow=null;try{r.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.12);r.s.stop(ac.currentTime+0.7)}catch(e){}}
+function recStart(name){if(!recBuf[name]||!st.music)return;recStop();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=recBuf[name];s.loop=true;s.loopStart=0.5;s.loopEnd=0.5+REC[name][1];
+  g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+0.6);s.connect(g);g.connect(master);s.start(ac.currentTime+0.02,0.5);recNow={s,g,name}}
+function recLoad(name){if(recBuf[name]||recP[name])return;recP[name]=fetch(REC[name][0]).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>{recBuf[name]=buf;
+  if(curName===name&&st.music){if(timer){clearInterval(timer);timer=null}cur=null;recStart(name)}}).catch(()=>{recP[name]=null})}
 function music(name){
   for(const k in playing)if(playing[k])stopSample(k);lazyWant=null;
+  if(name&&name===curName&&recNow&&recNow.name===name)return;
   if(name===curName&&timer)return;
+  recStop();
+  if(name&&REC[name]&&st.music&&ctx()){if(timer){clearInterval(timer);timer=null}cur=null;curName=name;if(window.HolidayMusic)window.HolidayMusic.stop();if(recBuf[name]){recStart(name);return}recLoad(name)}
   if(timer){clearInterval(timer);timer=null}cur=null;curName=name||null;
   if(!name||!st.music||!TR[name])return;if(!ctx())return;
   if(window.HolidayMusic)window.HolidayMusic.stop();
