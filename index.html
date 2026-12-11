@@ -369,7 +369,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <button class="btn shop" type="submit">Send message</button>
     <p class="cf-status" id="cf-status" role="status"></p>
   </form>
-  <p class="reach">crusadersvolleyballclub@gmail.com · (701) 552-5041</p>
+  <p class="reach">crusadersvolleyballclub@gmail.com · (701) 552-5451</p>
   <p>Follow us: <a class="social" href="https://www.instagram.com/crusadersvolleyballclub/">Instagram</a> · <a class="social" href="https://www.facebook.com/minotcrusadersboysvolleyball">Facebook</a> · <a class="social" href="https://www.youtube.com/@CrusadersVolleyballClub">YouTube</a></p>
 </div></section>
 
@@ -394,7 +394,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)});
         if(!r.ok) throw new Error();
         f.reset();st.textContent='Thanks! Your message was sent. We\'ll get back to you soon.';st.classList.add('ok');
-      }catch(_){st.textContent='Something went wrong. Please email crusadersvolleyballclub@gmail.com or call (701) 552-5041.';st.classList.add('err')}
+      }catch(_){st.textContent='Something went wrong. Please email crusadersvolleyballclub@gmail.com or call (701) 552-5451.';st.classList.add('err')}
     }else{
       const body='Name: '+val('cf-name')+'\nI am a: '+val('cf-who')+'\nEmail: '+val('cf-email')+'\nPhone: '+val('cf-phone')+'\n\n'+val('cf-msg');
       location.href='mailto:crusadersvolleyballclub@gmail.com?subject='+encodeURIComponent('Website message from '+val('cf-name'))+'&body='+encodeURIComponent(body);
