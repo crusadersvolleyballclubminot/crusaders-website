@@ -342,13 +342,13 @@ function render(){
   dust.forEach(d=>{g.fillStyle=d.c;g.fillRect(Math.round(d.x),Math.round(d.y),2,2)});
   if(boostT>0){g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<10;i++){const a=(i/10)*6.283+t*0.1,r1=60+((t*7+i*13)%60);g.fillRect(OW/2+Math.cos(a)*r1*1.6,OH/2+Math.sin(a)*r1*0.8,2,2)}}
 }
-function txt(s,x,y,size,align,col,font){ctx.font=size+'px '+(font||'Anton, Impact, sans-serif');ctx.textAlign=align||'center';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
+function txt(s,x,y,size,align,col,font,maxW){const fam=font||'Anton, Impact, sans-serif';ctx.font=size+'px '+fam;if(maxW){let sz=size;while(sz>8&&ctx.measureText(s).width>maxW){sz--;ctx.font=sz+'px '+fam}size=sz}ctx.textAlign=align||'center';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,size/6);ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
 function wrapT(s,x,y,maxW,lh,size,col){ctx.font=size+'px Anton, Impact, sans-serif';const words=s.split(' ');let line='',yy=y;for(const w of words){const tl=line?line+' '+w:w;if(ctx.measureText(tl).width>maxW&&line){txt(line,x,yy,size,'center',col);line=w;yy+=lh}else line=tl}if(line)txt(line,x,yy,size,'center',col);return yy+lh}
-function button(r,label,on,dis,cur){ctx.fillStyle=dis?'#333':on?RED:'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle=cur?GOLD:dis?'#666':'#fff';ctx.lineWidth=cur?4:3;ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2+8,r.h<46?18:22,'center',dis?'#888':'#fff')}
+function button(r,label,on,dis,cur){ctx.fillStyle=dis?'#333':on?RED:'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle=cur?GOLD:dis?'#666':'#fff';ctx.lineWidth=cur?4:3;ctx.stroke();txt(label,r.x+r.w/2,r.y+r.h/2+8,r.h<46?18:22,'center',dis?'#888':'#fff',undefined,r.w-16)}
 const KBTN=i=>({x:40+(i%2)*370,y:150+Math.floor(i/2)*92,w:350,h:80});
 const RB3=[{x:60,y:392,w:220,h:46},{x:290,y:392,w:220,h:46},{x:520,y:392,w:220,h:46}];
 function btns(){const L=[];
-  if(state==='title'){[['CRUSADE CUP','All 4 kingdoms in a row. Most points wins the trophy.',startCup],['SINGLE RACE','Pick a kingdom and race the pack.',()=>{mode='single';state='kingdoms';bi=Math.min(sel,unlocked)}],['TIME TRIAL','Race your own ghost and beat your best lap.',()=>{mode='trial';state='kingdoms';bi=Math.min(sel,unlocked)}],['GARAGE','Chariot: '+C().name+'  ·  '+PAINTS[SV.paint][0],()=>{state='garage';gc=SV.car}]].forEach((b,i)=>L.push({r:KBTN(i),label:b[0],sub:b[1],act:b[2],big:1}));
+  if(state==='title'){[['CRUSADE CUP','All 4 kingdoms. Most points wins the trophy.',startCup],['SINGLE RACE','Pick a kingdom and race the pack.',()=>{mode='single';state='kingdoms';bi=Math.min(sel,unlocked)}],['TIME TRIAL','Race your own ghost and beat your best lap.',()=>{mode='trial';state='kingdoms';bi=Math.min(sel,unlocked)}],['GARAGE','Chariot: '+C().name+'  ·  '+PAINTS[SV.paint][0],()=>{state='garage';gc=SV.car}]].forEach((b,i)=>L.push({r:KBTN(i),label:b[0],sub:b[1],act:b[2],big:1}));
     DIFFS.forEach((d,i)=>L.push({r:{x:40+i*126,y:352,w:116,h:40},label:d.name,on:SV.diff===i,act:()=>{SV.diff=i;saveSV();snd('key')}}));
     if(SV.cupWon)L.push({r:{x:W-250,y:352,w:210,h:40},label:'MIRROR: '+(SV.mirror?'ON':'OFF'),on:!!SV.mirror,act:()=>{SV.mirror=SV.mirror?0:1;saveSV();buildTrack(sel);snd('key')}});return L}
   if(state==='kingdoms'){KINGDOMS.forEach((k,i)=>{const lock=i>unlocked;const g2=mode==='trial'&&store.get(ghostKey(i),null);L.push({r:KBTN(i),label:(i+1)+'. '+k.name.toUpperCase()+(lock?'  (LOCKED)':''),sub:lock?'Finish top 3 in '+KINGDOMS[i-1].name+' to unlock':mode==='trial'?(g2?'Ghost best lap '+fmt(g2.t):'No ghost yet. Set a time!'):k.sub+(best[i]?'  ·  Best '+fmt(best[i]):''),big:1,dis:lock,act:()=>{if(lock){snd('wrong');return}startRace(i)}})});
@@ -363,7 +363,7 @@ function btns(){const L=[];
   return L}
 function toTitle(){window.Snd&&Snd.stopSample&&Snd.stopSample('fanfare');state='title';results=null;mus(null);mi=0;snd('click');K=KINGDOMS[sel];mode='single';buildTrack(sel)}
 function drawBtns(cur){btns().forEach((b,i)=>{if(b.big){const r=b.r,on=i===cur;ctx.fillStyle=b.dis?'#222':on?RED:'#000';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fill();ctx.strokeStyle=on?GOLD:b.dis?'#555':'#fff';ctx.lineWidth=on?4:2;ctx.stroke();
-    txt(b.label,r.x+20,r.y+34,24,'left',b.dis?'#888':'#fff');txt(b.sub,r.x+20,r.y+60,14,'left',b.dis?'#777':'#e8e8e8','Montserrat, sans-serif')}else button(b.r,b.label,b.on,b.dis,i===cur)})}
+    txt(b.label,r.x+20,r.y+34,24,'left',b.dis?'#888':'#fff',undefined,r.w-36);txt(b.sub,r.x+20,r.y+60,13,'left',b.dis?'#777':'#e8e8e8','Montserrat, sans-serif',r.w-36)}else button(b.r,b.label,b.on,b.dis,i===cur)})}
 function podiumDraw(list,cx,by,sc){const spots=[[1,cx-150*sc,58],[0,cx,84],[2,cx+150*sc,40]];ctx.imageSmoothingEnabled=false;
   spots.forEach(([k,x,h])=>{const o=list[k];if(!o)return;const hh=h*sc;ctx.fillStyle=k===0?GOLD:k===1?'#c0c4cc':'#c8803a';ctx.fillRect(x-60*sc,by-hh,120*sc,hh);ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeRect(x-60*sc,by-hh,120*sc,hh);
     txt(String(k+1),x,by-hh/2+14*sc,34*sc,'center','#000','BPimperial, Impact, sans-serif');const cw=36*3*sc,ch2=30*3*sc;ctx.drawImage(chFrame(o.set,(t>>3)%2,0),x-cw/2,by-hh-ch2,cw,ch2);
@@ -374,16 +374,16 @@ function draw(){
   render();ctx.imageSmoothingEnabled=false;
   if(slow>0&&state==='race'){const z=1.1;ctx.drawImage(off,OW*(1-1/z)/2,OH*(1-1/z),OW/z,OH/z,sh,sh,W,H)}else ctx.drawImage(off,sh,sh,W,H);
   if(flash>0){ctx.fillStyle='rgba(255,255,255,'+(flash/10)+')';ctx.fillRect(0,0,W,H)}
-  if(state==='title'){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);txt('CRUSADER CHARIOT',W/2,64,46,'center','#fff','BPimperial, Impact, sans-serif');txt('Race through the four kingdoms of the Crusaders world.',W/2,98,17,'center','#ddd','Montserrat, sans-serif');
-    txt('Cup wins: '+(SV.cupBest[SV.diff]===1?'yes on '+DIFFS[SV.diff].name:'not yet on '+DIFFS[SV.diff].name)+(SV.cupWon?'':'   ·   Win the Cup to unlock more'),W/2,126,14,'center',GOLD,'Montserrat, sans-serif');
-    drawBtns(mi);txt(DIFFS[SV.diff].desc,W/2,416,15,'center','#e8e8e8','Montserrat, sans-serif');txt('Arrows to choose, Space or Enter to pick. Or just tap.',W/2,H-10,13,'center','#bbb','Montserrat, sans-serif');return}
+  if(state==='title'){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);txt('CRUSADER CHARIOT',W/2,64,46,'center','#fff','BPimperial, Impact, sans-serif');txt('Race through the four kingdoms of the Crusaders world.',W/2,98,17,'center','#ddd','Montserrat, sans-serif',W-40);
+    txt('Cup wins: '+(SV.cupBest[SV.diff]===1?'yes on '+DIFFS[SV.diff].name:'not yet on '+DIFFS[SV.diff].name)+(SV.cupWon?'':'   ·   Win the Cup to unlock more'),W/2,126,14,'center',GOLD,'Montserrat, sans-serif',W-40);
+    drawBtns(mi);txt(DIFFS[SV.diff].desc,W/2,416,15,'center','#e8e8e8','Montserrat, sans-serif',W-40);txt('Arrows to choose, Space or Enter to pick. Or just tap.',W/2,H-10,13,'center','#bbb','Montserrat, sans-serif',W-40);return}
   if(state==='kingdoms'){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);txt(mode==='trial'?'TIME TRIAL':'SINGLE RACE',W/2,70,44,'center','#fff','BPimperial, Impact, sans-serif');
-    txt(mode==='trial'?'No rivals. Beat your ghost: the see-through chariot is your best lap.':'Finish in the top 3 to unlock the next kingdom.  ·  '+DIFFS[SV.diff].name+(SV.mirror?'  ·  MIRROR':''),W/2,108,16,'center','#ddd','Montserrat, sans-serif');drawBtns(bi);return}
+    txt(mode==='trial'?'No rivals. Beat your ghost: the see-through chariot is your best lap.':'Finish in the top 3 to unlock the next kingdom.  ·  '+DIFFS[SV.diff].name+(SV.mirror?'  ·  MIRROR':''),W/2,108,16,'center','#ddd','Montserrat, sans-serif',W-40);drawBtns(bi);return}
   if(state==='garage'){ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,0,W,H);const cr=CARS[gc],ok=carOK(gc);txt('GARAGE',W/2,44,36,'center','#fff','BPimperial, Impact, sans-serif');
     if(ok)drawChariotBig(chariotSet(PAINTS[SV.paint][1],PAINTS[SV.paint][2],cr.horse),W/2,262,4.3);else{ctx.globalAlpha=.25;drawChariotBig(chariotSet('#000000','#000000',['#000000','#111111']),W/2,262,4.3);ctx.globalAlpha=1;txt('LOCKED',W/2,205,40,'center','#888','BPimperial, Impact, sans-serif')}
-    txt(cr.name,W/2,82,28,'center',ok?GOLD:'#888');txt(ok?cr.sub:cr.lock,W/2,106,16,'center','#e8e8e8','Montserrat, sans-serif');
+    txt(cr.name,W/2,82,28,'center',ok?GOLD:'#888');txt(ok?cr.sub:cr.lock,W/2,106,16,'center','#e8e8e8','Montserrat, sans-serif',W-40);
     ['SPEED','ACCEL','GRIP','BOOST'].forEach((n,k)=>{const x0=W/2-330+k*170;txt(n,x0+50,298,14,'right');for(let j=0;j<5;j++){ctx.fillStyle=j<cr.stats[k]?RED:'#333';ctx.fillRect(x0+58+j*18,288,14,10)}});
-    txt(ok&&SV.car===gc?'SELECTED':'',W/2,330,18,'center',GOLD);txt(SV.gold?'':'GOLD paint: win the Cup on HARD',W/2,360,14,'center','#bbb','Montserrat, sans-serif');drawBtns(-1);return}
+    txt(ok&&SV.car===gc?'SELECTED':'',W/2,330,18,'center',GOLD);txt(SV.gold?'':'GOLD paint: win the Cup on HARD',W/2,360,14,'center','#bbb','Montserrat, sans-serif',W-40);drawBtns(-1);return}
   if(state!=='podium'&&state!=='standings'){
   if(mode==='trial'){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,52);txt('TIME TRIAL',20,36,26,'left',GOLD);
     if(ghost&&lap>=1&&state==='race'){const d=ghost.d,mz=pz();let gt=null;for(let i=0;i<d.length;i++)if(d[i][1]>=mz&&d[i][1]-mz<SEG*20){gt=d[i][0];break}if(gt!=null){const dl=lapT-gt;txt((dl<0?'-':'+')+Math.abs(dl).toFixed(2),190,36,22,'left',dl<0?'#7fe07f':'#ff6a6a')}}}
@@ -398,7 +398,7 @@ function draw(){
   pops.slice(-3).forEach((q,i)=>{ctx.globalAlpha=Math.min(1,q.t/20);txt(q.txt,W/2,140+i*28,20,'center',q.col);ctx.globalAlpha=1});
   if(banner&&banner.t>0&&(state==='race'||state==='done'||state==='count')){ctx.globalAlpha=Math.min(1,banner.t/20);txt(banner.txt,W/2,206,banner.txt.length>16?42:54,'center','#fff','BPimperial, Impact, sans-serif');ctx.globalAlpha=1}
   if(state==='count'){const n=Math.ceil(cd/60);txt(n>0?String(n):'',W/2,300,80,'center',GOLD,'BPimperial, Impact, sans-serif');txt((mode==='cup'?'CUP RACE '+(cupI+1)+': ':'')+KINGDOMS[kIdx].name.toUpperCase()+(mirror?' (MIRROR)':''),W/2,118,30,'center','#fff','BPimperial, Impact, sans-serif');
-    if(mode==='trial')txt(ghost?'Beat your ghost: best lap '+fmt(ghost.t):'Set a lap time. Your best lap becomes your ghost.',W/2,150,17,'center','#eee','Montserrat, sans-serif');
+    if(mode==='trial')txt(ghost?'Beat your ghost: best lap '+fmt(ghost.t):'Set a lap time. Your best lap becomes your ghost.',W/2,150,17,'center','#eee','Montserrat, sans-serif',W-40);
     else{const gr=cars.find(c=>c.grudge);txt('GRUDGE MATCH: '+gr.name.toUpperCase(),W/2,152,20,'center','#ff6a6a');wrapT('“'+TAUNTS[gr.idx]+'”',W/2,178,600,22,17,'#ffffff')}}
   }
   if(state==='paused'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,200,50,'center','#fff','BPimperial, Impact, sans-serif');drawBtns(bi);return}
@@ -407,17 +407,17 @@ function draw(){
       txt(r.ghostNew?'NEW BEST LAP! Your ghost has been saved.':'Ghost best lap: '+(ghost?fmt(ghost.t):'none'),W/2,230,20,'center',r.ghostNew?'#7fe07f':'#ddd');drawBtns(bi);return}
     const champ=mode==='single'&&r.won&&kIdx===KINGDOMS.length-1;
     txt(mode==='cup'?'CUP RACE '+(cupI+1)+': '+ord(r.place).toUpperCase()+' PLACE':champ?'CHAMPION OF THE FOUR KINGDOMS!':r.won?ord(r.place).toUpperCase()+' PLACE! '+KINGDOMS[kIdx].name.toUpperCase()+' CONQUERED':ord(r.place).toUpperCase()+' PLACE',W/2,46,champ?32:30,'center',r.won?GOLD:'#fff','BPimperial, Impact, sans-serif');
-    txt('Time '+fmt(r.time)+(r.bestLap?'  ·  Best lap '+fmt(r.bestLap):'')+'  ·  Takedowns '+r.takedowns+(r.photo?'  ·  PHOTO FINISH':''),W/2,74,15,'center','#ddd','Montserrat, sans-serif');
+    txt('Time '+fmt(r.time)+(r.bestLap?'  ·  Best lap '+fmt(r.bestLap):'')+'  ·  Takedowns '+r.takedowns+(r.photo?'  ·  PHOTO FINISH':''),W/2,74,15,'center','#ddd','Montserrat, sans-serif',W-40);
     podiumDraw(r.order.slice(0,3).map(o=>({name:o.name,set:o.set,me:o.me})),190,330,0.8);
     r.order.forEach((o,i)=>{const y=106+i*32;ctx.fillStyle=o.me?'rgba(205,11,63,.55)':'rgba(255,255,255,.06)';ctx.fillRect(400,y-21,360,27);ctx.fillStyle=o.col;ctx.fillRect(410,y-15,14,14);txt(ord(i+1),440,y,16,'left',i<3?GOLD:'#fff');txt(o.name.toUpperCase(),484,y,16,'left',o.me?'#fff':'#ddd');if(mode==='cup')txt('+'+(PTS[i]||0),750,y,16,'right',GOLD)});
     (r.unl||[]).forEach((u,i)=>txt('NEW: '+u,W/2,374-i*17,14,'center','#7fd0ff'));drawBtns(bi);return}
-  if(state==='standings'){ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,W,H);txt('CRUSADE CUP STANDINGS',W/2,50,34,'center',GOLD,'BPimperial, Impact, sans-serif');txt('After race '+(cupI+1)+' of 4  ·  '+DIFFS[SV.diff].name,W/2,76,15,'center','#ddd','Montserrat, sans-serif');
+  if(state==='standings'){ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,W,H);txt('CRUSADE CUP STANDINGS',W/2,50,34,'center',GOLD,'BPimperial, Impact, sans-serif');txt('After race '+(cupI+1)+' of 4  ·  '+DIFFS[SV.diff].name,W/2,76,15,'center','#ddd','Montserrat, sans-serif',W-40);
     standings().forEach((o,i)=>{const y=110+i*32;ctx.fillStyle=o.me?'rgba(205,11,63,.55)':'rgba(255,255,255,.06)';ctx.fillRect(170,y-21,460,27);ctx.fillStyle=o.col;ctx.fillRect(180,y-15,14,14);txt(ord(i+1),210,y,16,'left',i<3?GOLD:'#fff');txt(o.name.toUpperCase(),256,y,16,'left');txt(o.pts+' PTS',600,y,16,'right',GOLD);txt('+'+o.gain,622,y,13,'right','#9fd')});
     drawBtns(bi);return}
   if(state==='podium'){const r=results;ctx.fillStyle='rgba(0,0,0,.82)';ctx.fillRect(0,0,W,H);conf.forEach(c=>{ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,5,5)});
     txt(r.rank===1?'CRUSADE CUP CHAMPIONS!':'CRUSADE CUP: '+ord(r.rank).toUpperCase()+' PLACE',W/2,50,r.rank===1?40:34,'center',r.rank===1?GOLD:'#fff','BPimperial, Impact, sans-serif');
-    txt(DIFFS[SV.diff].name+(SV.mirror?'  ·  MIRROR':'')+'  ·  '+r.st.find(s=>s.me).pts+' points',W/2,78,16,'center','#ddd','Montserrat, sans-serif');
-    podiumDraw(r.st.slice(0,3),W/2,330,1);r.unl.forEach((u,i)=>txt('NEW: '+u,W/2,110+i*22,17,'center','#7fd0ff'));if(r.rank>1&&!r.unl.length)txt('Win the Cup to unlock the Golden Lance and Mirror tracks.',W/2,112,16,'center','#ddd','Montserrat, sans-serif');drawBtns(bi);return}
+    txt(DIFFS[SV.diff].name+(SV.mirror?'  ·  MIRROR':'')+'  ·  '+r.st.find(s=>s.me).pts+' points',W/2,78,16,'center','#ddd','Montserrat, sans-serif',W-40);
+    podiumDraw(r.st.slice(0,3),W/2,330,1);r.unl.forEach((u,i)=>txt('NEW: '+u,W/2,110+i*22,17,'center','#7fd0ff'));if(r.rank>1&&!r.unl.length)txt('Win the Cup to unlock the Golden Lance and Mirror tracks.',W/2,112,16,'center','#ddd','Montserrat, sans-serif',W-40);drawBtns(bi);return}
 }
 
 /* ---------- loop and input ---------- */
