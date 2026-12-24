@@ -42,6 +42,7 @@ nav .back{font:400 16px Anton,Impact,sans-serif;letter-spacing:.06em;text-transf
 .sndbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tabs a{font:400 17px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#fff;padding:12px 18px;border-radius:12px 12px 0 0;background:#00000033;min-height:44px;display:inline-flex;align-items:center}
 .tabs a[aria-current="page"]{background:var(--bg);color:var(--ink)}
+@media(max-width:600px){body[data-game=home] .tabs{display:none}body[data-game=home] .title{padding-bottom:20px}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(5vw,16px))}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none}}
 main{max-width:1140px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 56px}
 .panel[hidden]{display:none}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:12px}
@@ -371,6 +372,7 @@ function route(){
   if(window.RotationGame){ if(cur==='rotation') RotationGame.show(); else RotationGame.pause(); }
   if(window.IQGame){ if(cur==='iq') IQGame.show(); else IQGame.pause(); }
   if(window.ColorGame){ if(cur==='color') ColorGame.show(); else ColorGame.pause(); }
+  document.body.dataset.game=cur;{const tb=$('tab-'+cur);if(tb)tb.parentNode.scrollLeft=tb.offsetLeft-tb.parentNode.offsetLeft-60}
   if(cur!=='home'&&location.hash){const pn=$('panel-'+cur);if(pn&&pn.getBoundingClientRect().top<0)pn.scrollIntoView({block:'start'})}
 }
 window.addEventListener('hashchange',route);

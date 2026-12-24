@@ -133,6 +133,14 @@ nav .links a:hover{opacity:1;text-decoration:underline}
 .dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffffff77}
 .dots button[aria-current="true"]::before{background:#fff}
 .dots button:focus-visible{outline:2px solid #fff;border-radius:50%}
+/* join and give */
+.btn.line{border:2px solid var(--ink);color:var(--ink)}
+.cta.join{padding:4px 0 0}
+.give{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;background:var(--bg);border:3px solid var(--red);border-radius:16px;padding:22px;margin:20px 0 30px}
+.give>div{flex:1 1 300px}.give p{margin:6px 0 0}
+.reach{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;max-width:none}
+.reach a{white-space:nowrap;text-decoration:none}
+@media(max-width:480px){.reach{font-size:clamp(13px,4vw,16px)}}
 /* motion */
 .btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #00000033;filter:brightness(1.05)}
@@ -188,7 +196,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <nav><div class="in">
   <a class="logo" href="#top"><img class="nav-logo" src="img/logo.jpg" alt="">Crusaders Volleyball Club</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navlinks"><i aria-hidden="true"></i>Menu</button>
-  <div class="links" id="navlinks"><a href="#about">About</a><a href="#values">Our values</a><a href="#play">Play</a><a href="#coaches">Staff</a><a href="#photos">Photos</a><a href="#merch">Merch</a><a href="games.html">Arcade</a><a href="families.html">Families</a><a href="#sponsor">Sponsor</a><a href="#contact">Contact</a></div>
+  <div class="links" id="navlinks"><a href="#about">About</a><a href="#values">Our values</a><a href="#play">Play</a><a href="#coaches">Staff</a><a href="#photos">Photos</a><a href="#merch">Merch</a><a href="games.html">Arcade</a><a href="families.html">Families</a><a href="#sponsor">Donate</a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero" id="top"><div class="in">
@@ -258,15 +266,16 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <section class="band" id="play"><div class="in">
   <h2>Come play. Make history.</h2>
   <p>Never played before? Perfect. Many of our players started with zero volleyball experience. If you're a boy in grades 6–12 in the Minot area, there's a spot for you.</p>
+  <div class="cta join"><a class="btn shop" href="#contact" data-join>Message us to join</a><a class="btn line" href="sms:+17015525451">Text us</a></div>
   <div class="grid3">
-    <div class="card"><h3>Who</h3><p>Boys in grades 6–12, all skill levels. No experience needed. This season we compete as a 17/18U team because of the age of our oldest players.</p></div>
+    <div class="card"><h3>Who</h3><p>Boys in grades 6–12, all skill levels. No experience needed. Any boy who signs up can come to our practices and workshops. Our tournament team this season is 17/18U because of our players' ages. If enough boys sign up in another age group, we'll make a team for them too.</p></div>
     <div class="card"><h3>When and where</h3><p>Season runs December to early May, with practices two to three times a week in Minot.</p></div>
     <div class="card"><h3>The season</h3><p>We compete in tournaments across Canada and the Midwest and play exhibition games to show off boys' volleyball. Schedules and updates go out through the SportsYou app.</p></div>
     <div class="card"><h3>Cost</h3><p><b>$250 for new players, $190 for returning Crusaders.</b> Covers uniforms, team events, home games and tournaments, and staff travel. Families cover their own travel and hotels; with shared rooms, hotels usually run about $40–50 per trip. Need-based scholarships available.</p></div>
   </div>
   <h3 style="margin-top:34px">How to join</h3>
   <ol class="steps">
-    <li><div><b>Reach out.</b> Message us on social media or email us (see below).</div></li>
+    <li><div><b>Reach out.</b> <a href="#contact" data-join>Send us a message</a>, <a href="sms:+17015525451">text us</a> or <a href="mailto:crusadersvolleyballclub@gmail.com?subject=Joining%20the%20Crusaders">email us</a>. Parents and players can both ask.</div></li>
     <li><div><b>Come to a practice.</b> Bring athletic shoes, water and a friend if you like.</div></li>
     <li><div><b>Sign up.</b> After we get to know you, including your character and conduct, fill out the registration and parent forms and choose a payment option.</div></li>
   </ol>
@@ -325,6 +334,8 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <section class="band soft" id="sponsor"><div class="in">
   <h2>Support the Crusaders</h2>
+  <div class="give"><div><h3>Make a donation</h3><p>Give any amount, once or on a repeating schedule. It opens our donation page on Zeffy.</p></div><a class="btn shop" href="https://www.zeffy.com/en-US/donation-form/support-boys-volleyball-in-nd" target="_blank" rel="noopener">Donate now</a></div>
+  <h3>Sponsor the team</h3>
   <p>Local sponsors keep the club affordable for every family and help us travel to tournaments. Every sponsor gets a thank-you on our social media and a short end-of-season report with photos and results.</p>
   <div class="tiers">
     <div class="tier"><b>$1,000</b><h3>Diamond Crusader</h3><p>Limited to two sponsors. Logo on team warmups, banner at home events, featured posts all season.</p></div>
@@ -369,7 +380,7 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <button class="btn shop" type="submit">Send message</button>
     <p class="cf-status" id="cf-status" role="status"></p>
   </form>
-  <p class="reach">crusadersvolleyballclub@gmail.com · (701) 552-5451</p>
+  <p class="reach"><a href="mailto:crusadersvolleyballclub@gmail.com">crusadersvolleyballclub@gmail.com</a> <a href="tel:+17015525451">(701) 552-5451</a></p>
   <p>Follow us: <a class="social" href="https://www.instagram.com/crusadersvolleyballclub/">Instagram</a> · <a class="social" href="https://www.facebook.com/minotcrusadersboysvolleyball">Facebook</a> · <a class="social" href="https://www.youtube.com/@CrusadersVolleyballClub">YouTube</a></p>
 </div></section>
 
@@ -380,6 +391,9 @@ footer .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <script>
 {
   const f=document.getElementById('cform'), st=document.getElementById('cf-status');
+  document.querySelectorAll('[data-join]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
+    const m=document.getElementById('cf-msg'),n=document.getElementById('cf-name');if(!m.value)m.value="Hi! I'd like to know more about joining the Crusaders. Player's grade: ";
+    f.scrollIntoView({block:'start'});n.focus({preventScroll:true})}));
   const val=id=>document.getElementById(id).value.trim();
   /* Paste a Formspree endpoint here (e.g. https://formspree.io/f/abcd1234) to send messages straight to the club inbox.
      Left empty, the form opens the visitor's email app instead. */
