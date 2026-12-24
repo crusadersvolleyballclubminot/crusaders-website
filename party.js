@@ -13,7 +13,7 @@ function looper(isActive,step,draw){let raf=0;const f=()=>{raf=0;if(!isActive()|
 
 /* ================= ROTATION PUZZLE ================= */
 (()=>{
-  const cv=document.getElementById('rcv');if(!cv)return;const c=cv.getContext('2d');
+  const cv=document.getElementById('rpcv');if(!cv)return;const c=cv.getContext('2d');
   const ORDERS={'5-1':['S','OH1','MB1','OPP','OH2','MB2'],'6-2':['S1','OH1','MB1','S2','OH2','MB2']}, SEQ=[1,2,3,4,5,6];
   let ORDER=ORDERS['5-1'];
   const NAME={S:'the setter',S1:'Setter 1',S2:'Setter 2',OH1:'Outside 1',MB1:'Middle 1',OPP:'the opposite',OH2:'Outside 2',MB2:'Middle 2'};
